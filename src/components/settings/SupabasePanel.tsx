@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { TFunction } from 'i18next';
-import { Cloud, DownloadCloud, RefreshCw, Save, UploadCloud } from 'lucide-react';
+import { Cloud, DownloadCloud, RefreshCw, Save, Store, UploadCloud } from 'lucide-react';
 import type { SupabaseConfig } from '../../types';
 import { ZIRR_CLOUD, isZirrCloud } from '../../lib/supabase/zirrCloud';
 
@@ -12,7 +13,7 @@ export interface SupabasePanelProps {
   sbAuthPassword: string;
   sbEnabled: boolean;
   sbStoreId: string;
-  busy: null | 'test' | 'link' | 'push' | 'pull';
+  busy: null | 'test' | 'link' | 'push' | 'pull' | 'start';
   onSbUrlChange(value: string): void;
   onSbKeyChange(value: string): void;
   onSbAuthEmailChange(value: string): void;
@@ -23,6 +24,7 @@ export interface SupabasePanelProps {
   onTest(): void | Promise<void>;
   onPull(): void | Promise<void>;
   onPush(): void | Promise<void>;
+  onStartShop(company: string, storeName: string): void | Promise<void>;
 }
 
 /**
@@ -49,7 +51,11 @@ export function SupabasePanel({
   onTest,
   onPull,
   onPush,
+  onStartShop,
 }: SupabasePanelProps) {
+  const [shopCompany, setShopCompany] = useState('');
+  const [shopStore, setShopStore] = useState('');
+  const zirr = isZirrCloud(sbUrl);
   return (
     <div className="bg-card border border-border rounded-xl max-w-3xl mx-auto overflow-hidden shadow-2xs">
       <div className="px-5 py-3.5 border-b border-border bg-secondary/20 flex items-center justify-between">
@@ -85,7 +91,7 @@ export function SupabasePanel({
       <div className="p-5 space-y-5">
         <div className="rounded-xl border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
           <p className="flex-1 min-w-[14rem] text-[11px] text-muted-foreground leading-relaxed">
-            {isZirrCloud(sbUrl) ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
+            {zirr ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
           </p>
           <button
             type="button"
@@ -93,7 +99,7 @@ export function SupabasePanel({
               onSbUrlChange(ZIRR_CLOUD.url);
               onSbKeyChange(ZIRR_CLOUD.anonKey);
             }}
-            disabled={busy !== null || isZirrCloud(sbUrl)}
+            disabled={busy !== null || zirr}
             className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
           >
             <Cloud size={14} />
@@ -205,6 +211,61 @@ export function SupabasePanel({
             {t('settings.storeIdHint')}
           </p>
         </div>
+
+        {zirr && !sbStoreId.trim() && (
+          <div className="rounded-xl border border-border p-4 bg-secondary/15 space-y-3">
+            <div>
+              <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                <Store size={14} className="text-muted-foreground" />
+                {t('settings.startShopTitle')}
+              </h4>
+              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                {t('settings.startShopHint')}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label
+                  htmlFor="set-shop-company"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
+                  {t('settings.startShopCompany')}
+                </label>
+                <input
+                  id="set-shop-company"
+                  type="text"
+                  value={shopCompany}
+                  onChange={(e) => setShopCompany(e.target.value)}
+                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="set-shop-store"
+                  className="block text-xs font-medium text-muted-foreground mb-1.5"
+                >
+                  {t('settings.startShopStore')}
+                </label>
+                <input
+                  id="set-shop-store"
+                  type="text"
+                  value={shopStore}
+                  onChange={(e) => setShopStore(e.target.value)}
+                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onStartShop(shopCompany, shopStore)}
+              disabled={busy !== null}
+              className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
+            >
+              <Store size={14} />
+              {busy === 'start' ? t('settings.startShopWorking') : t('settings.startShop')}
+            </button>
+          </div>
+        )}
 
         <label className="flex items-start gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
           <input

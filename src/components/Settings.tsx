@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { zirrCloudGap } from '../lib/supabase/zirrCloud';
+import { startZirrShop } from '../lib/supabase/startShop';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Settings as SettingsIcon,
@@ -244,7 +246,7 @@ export default function Settings() {
   const [sbAuthPassword, setSbAuthPassword] = useState(supabaseConfig.authPassword ?? '');
   const [sbEnabled, setSbEnabled] = useState(supabaseConfig.enabled);
   const [sbStoreId, setSbStoreId] = useState(storeId);
-  const [busy, setBusy] = useState<null | 'test' | 'link' | 'push' | 'pull'>(null);
+  const [busy, setBusy] = useState<null | 'test' | 'link' | 'push' | 'pull' | 'start'>(null);
 
   const handleUpdateSetting = (key: keyof StoreSettings, value: string | number) => {
     setSettings({ ...settings, [key]: value });
@@ -414,9 +416,68 @@ export default function Settings() {
   };
 
   const hasCreds = () => {
-    if (sbUrl.trim() && sbKey.trim()) return true;
-    notify(t('settings.missingCreds'));
-    return false;
+    if (!sbUrl.trim() || !sbKey.trim()) {
+      notify(t('settings.missingCreds'));
+      return false;
+    }
+    // Zirr Cloud is store-scoped for every terminal, so a till with no device
+    // account or no Store ID can reach the project and still not sync a row.
+    // Name the missing piece here instead of letting the upload fail later
+    // with a message that reads like a network problem.
+    const gap = zirrCloudGap({
+      url: sbUrl,
+      authEmail: sbAuthEmail,
+      authPassword: sbAuthPassword,
+      storeId: sbStoreId,
+    });
+    if (gap) {
+      notify(
+        t(gap === 'device' ? 'settings.zirrCloudNeedsDevice' : 'settings.zirrCloudNeedsStore'),
+        'error',
+      );
+      return false;
+    }
+    // The Store ID in the form is the one the operator means to sync as, so it
+    // takes effect now rather than only on Save.
+    if (sbStoreId.trim() !== storeId) setStoreId(sbStoreId.trim());
+    return true;
+  };
+
+  /** Opens a Zirr Cloud shop for this account and makes this terminal its first till. */
+  const handleStartShop = async (company: string, storeName: string) => {
+    if (!company.trim() || !storeName.trim()) {
+      notify(t('settings.startShopMissing'), 'error');
+      return;
+    }
+    if (!sbAuthEmail.trim() || !sbAuthPassword) {
+      notify(t('settings.zirrCloudNeedsDevice'), 'error');
+      return;
+    }
+    setBusy('start');
+    const result = await startZirrShop({
+      authEmail: sbAuthEmail,
+      authPassword: sbAuthPassword,
+      company,
+      storeName,
+    });
+    setBusy(null);
+    if (!result.ok) {
+      notify(
+        t(
+          result.reason === 'signin'
+            ? 'settings.startShopSignIn'
+            : result.reason === 'taken'
+              ? 'settings.startShopTaken'
+              : 'settings.startShopFailed',
+        ),
+        'error',
+      );
+      return;
+    }
+    setSbStoreId(result.storeId);
+    setStoreId(result.storeId);
+    persistConfig(supabaseConfig.status);
+    notify(t('settings.startShopDone', { store: storeName.trim() }));
   };
 
   const handleSaveConfig = async () => {
@@ -794,6 +855,7 @@ export default function Settings() {
                   onToggleEnabled={handleToggleEnabled}
                   onSaveConfig={handleSaveConfig}
                   onTest={handleTest}
+                  onStartShop={handleStartShop}
                   onPull={handlePull}
                   onPush={handlePush}
                 />

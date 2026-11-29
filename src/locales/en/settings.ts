@@ -78,6 +78,22 @@ export const settings = {
   useZirrCloud: 'Use Zirr Cloud',
   zirrCloudHint:
     'Sync through Zirr Cloud, hosted by Arandas Tech, instead of your own Supabase project. Sign the terminal in with its device account and enter its Store ID.',
+  zirrCloudNeedsDevice:
+    "Zirr Cloud needs this terminal's device account. Enter its email and password (your Zirr login works too).",
+  zirrCloudNeedsStore:
+    'Zirr Cloud needs a Store ID. Enter it, or start your shop below to get one.',
+  startShopTitle: 'New to Zirr Cloud? Start your shop',
+  startShopHint:
+    'Signs in with the email and password above, creates your company with Zirr POS and its first store, and makes you its admin. This terminal then syncs as that store.',
+  startShopCompany: 'Company name',
+  startShopStore: 'First store name',
+  startShop: 'Start my shop',
+  startShopWorking: 'Starting…',
+  startShopMissing: 'Enter a company name and a store name.',
+  startShopSignIn: 'Could not sign in with that email and password.',
+  startShopTaken: 'That store id is taken. Press Start my shop again.',
+  startShopFailed: 'Could not start the shop. Check the connection and try again.',
+  startShopDone: '{{store}} is open on Zirr Cloud. Press Test Connection to upload this terminal.',
   zirrCloudActive:
     'This terminal syncs through Zirr Cloud. It needs its device account and its Store ID; without them it will not sync.',
   deviceAuthHint:
