@@ -20,6 +20,11 @@ const DEVICE_PASSWORD = process.env.SUPABASE_DEVICE_PASSWORD;
 // door around it. Left empty for a single-store database, which has no store
 // dimension to stamp.
 const STORE_ID = process.env.SUPABASE_STORE_ID || '';
+// Zirr Cloud keeps POS in the `pos` schema (src/lib/supabase/zirrCloud.ts); a self-hosted project uses public.
+const ZIRR_CLOUD_URL = 'https://ufczuhyignnvbrzalaqv.supabase.co';
+const DB_SCHEMA =
+  process.env.SUPABASE_SCHEMA ||
+  ((SUPABASE_URL || '').replace(/\/+$/, '').toLowerCase() === ZIRR_CLOUD_URL ? 'pos' : 'public');
 
 // The export to import, always one you point at: a device backup is a store's
 // live catalogue — names, costs, purchase prices, margins — and never belongs
@@ -62,6 +67,7 @@ export async function uploadData() {
   console.log('Connecting to Supabase at:', SUPABASE_URL);
   const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false },
+    db: { schema: DB_SCHEMA },
   });
 
   console.log('Signing in with device account:', DEVICE_EMAIL);
@@ -78,6 +84,7 @@ export async function uploadData() {
   console.log('✅ Device authenticated! User ID:', authData.user.id);
   const authedClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false },
+    db: { schema: DB_SCHEMA },
   });
   await authedClient.auth.setSession(authData.session);
 

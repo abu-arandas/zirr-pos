@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { schemaFor } from './zirrCloud';
 
 let supabaseInstance: SupabaseClient | null = null;
 let currentUrl = '';
@@ -23,11 +24,15 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
     currentUrl = url;
     currentKey = anonKey;
     authedEmail = ''; // new client starts anonymous
+    // Zirr Cloud keeps POS in its own schema; a self-hosted project uses public.
     supabaseInstance = createClient(url, anonKey, {
       auth: {
         persistSession: false,
       },
-    });
+      db: { schema: schemaFor(url) },
+      // The rest of the app is written against the default client type; the schema only changes which tables
+      // the same names resolve to.
+    }) as unknown as SupabaseClient;
     return supabaseInstance;
   } catch (error) {
     console.error('Failed to initialize Supabase client:', error);

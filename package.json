@@ -21,7 +21,10 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css,mjs}\" \"electron/*.{cjs,mjs}\" \"scripts/*.mjs\" \".github/**/*.yml\" \"*.{ts,js,cjs,json,md}\"",
     "portable": "vite build --config vite.portable.config.ts",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,mjs}\" \"electron/*.{cjs,mjs}\" \"scripts/*.mjs\" \".github/**/*.yml\" \"*.{ts,js,cjs,json,md}\"",
-    "check:locales": "node scripts/check_locales.mjs"
+    "check:locales": "node scripts/check_locales.mjs",
+    "build:cloud-schema": "node scripts/build_cloud_schema.mjs",
+    "check:cloud-schema": "node scripts/build_cloud_schema.mjs --check",
+    "check:cloud-sql": "bash scripts/check_cloud_sql.sh"
   },
   "engines": {
     "node": ">=22.22.2"

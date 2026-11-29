@@ -236,6 +236,33 @@ quiet, so an honest typo today does not count against tomorrow.
 
 ## Cloud sync (optional)
 
+There are two ways to sync: **Zirr Cloud**, the Supabase project Arandas Tech runs for every Zirr product, or
+**your own Supabase project**. Either way the app works offline first, and sync is off until you turn it on.
+
+### Zirr Cloud
+
+Every Zirr product shares one Supabase project and one sign-in. POS keeps its tables there in the `pos` schema
+(`supabase/migrations/20261129200000_pos.sql`), and it is store-scoped from the first row: every row belongs to a
+store, every store belongs to a company in `zirr.companies`, and a company reaches its stores only while its Zirr
+POS subscription is open. One company's terminals never see another's catalogue, staff or sales.
+
+1. The owner signs in to Zirr and calls `pos.start(company, store_id, store_name)` once. That makes the company
+   with a Zirr POS trial, opens the first store and makes the owner its super-admin, so the app shows the fleet
+   board.
+2. Each till gets a device account (a Supabase Auth user). The owner adds it to a store from the fleet board, which
+   calls `pos.set_membership` and makes the device a member of the company.
+3. In the app, open **Settings → Supabase Sync**, press **Use Zirr Cloud**, enter the device account and the
+   **Store ID**, then **Test Connection**. On Zirr Cloud a terminal always needs both: staff PIN login runs only
+   for a signed-in device of that store.
+
+The app picks the `pos` schema from the project URL (`src/lib/supabase/zirrCloud.ts`); a self-hosted project keeps
+`public`. The migration is generated from the `src/db` scripts by `npm run build:cloud-schema`, so the two never
+drift; `npm run check:cloud-schema` fails when it is stale, and `npm run check:cloud-sql` builds it on a local
+Postgres and runs `supabase/tests` (the isolation tests in `pos_cloud_test.sql` and the policy contract in
+`verify_policies_test.sql`).
+
+### Your own Supabase project
+
 The app runs fully offline by default on IndexedDB, with sync **off and unconfigured** — no URL,
 no key and no device credentials ship in a build.
 

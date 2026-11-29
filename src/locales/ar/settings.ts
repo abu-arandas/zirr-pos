@@ -74,7 +74,13 @@ export const settings = {
   statusConnected: 'متصل',
   statusDisconnected: 'غير متصل',
   statusError: 'خطأ',
-  syncSetupHint: 'شغّل src/db/schema.sql في محرر SQL الخاص بـ Supabase قبل المزامنة.',
+  syncSetupHint:
+    'تستخدم مشروع Supabase خاصاً بك؟ شغّل src/db/schema.sql في محرر SQL الخاص به قبل المزامنة.',
+  useZirrCloud: 'استخدم Zirr Cloud',
+  zirrCloudHint:
+    'زامن عبر Zirr Cloud الذي تستضيفه Arandas Tech بدلاً من مشروع Supabase خاص بك. سجّل دخول الجهاز بحسابه وأدخل معرّف المتجر.',
+  zirrCloudActive:
+    'هذا الجهاز يزامن عبر Zirr Cloud. يحتاج إلى حساب الجهاز ومعرّف المتجر، ولن يزامن بدونهما.',
   deviceAuthHint:
     'تسجيل دخول اختياري للجهاز. مطلوب عند تفعيل أمان مستوى الصفوف: يسجّل الطرفية الدخول بهذا الحساب لتعمل المزامنة.',
   deviceEmail: 'بريد الجهاز',

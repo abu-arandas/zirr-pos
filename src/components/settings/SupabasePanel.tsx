@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { Cloud, DownloadCloud, RefreshCw, Save, UploadCloud } from 'lucide-react';
 import type { SupabaseConfig } from '../../types';
+import { ZIRR_CLOUD, isZirrCloud } from '../../lib/supabase/zirrCloud';
 
 export interface SupabasePanelProps {
   t: TFunction;
@@ -82,6 +83,24 @@ export function SupabasePanel({
       </div>
 
       <div className="p-5 space-y-5">
+        <div className="rounded-xl border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
+          <p className="flex-1 min-w-[14rem] text-[11px] text-muted-foreground leading-relaxed">
+            {isZirrCloud(sbUrl) ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onSbUrlChange(ZIRR_CLOUD.url);
+              onSbKeyChange(ZIRR_CLOUD.anonKey);
+            }}
+            disabled={busy !== null || isZirrCloud(sbUrl)}
+            className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
+          >
+            <Cloud size={14} />
+            {t('settings.useZirrCloud')}
+          </button>
+        </div>
+
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t('settings.syncSetupHint')}
         </p>
