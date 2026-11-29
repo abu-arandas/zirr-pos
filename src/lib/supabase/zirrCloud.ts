@@ -32,3 +32,30 @@ export function isZirrCloud(url: string): boolean {
 export function schemaFor(url: string): string {
   return isZirrCloud(url) ? ZIRR_CLOUD.schema : 'public';
 }
+
+/** What a terminal still lacks before it can sync through Zirr Cloud, or null when nothing. */
+export function zirrCloudGap(cfg: {
+  url: string;
+  authEmail: string;
+  authPassword: string;
+  storeId: string;
+}): 'device' | 'store' | null {
+  if (!isZirrCloud(cfg.url)) return null;
+  if (!cfg.authEmail.trim() || !cfg.authPassword) return 'device';
+  if (!cfg.storeId.trim()) return 'store';
+  return null;
+}
+
+/** A store id from a store's name: readable, and unique on the shared project. */
+export function newStoreId(storeName: string): string {
+  const slug = storeName
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24);
+  const suffix = (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2))
+    .replace(/-/g, '')
+    .slice(0, 6);
+  return `${slug || 'store'}-${suffix}`;
+}

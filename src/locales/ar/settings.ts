@@ -79,6 +79,22 @@ export const settings = {
   useZirrCloud: 'استخدم Zirr Cloud',
   zirrCloudHint:
     'زامن عبر Zirr Cloud الذي تستضيفه Arandas Tech بدلاً من مشروع Supabase خاص بك. سجّل دخول الجهاز بحسابه وأدخل معرّف المتجر.',
+  zirrCloudNeedsDevice:
+    'يحتاج Zirr Cloud إلى حساب هذا الجهاز. أدخل بريده وكلمة مروره (يعمل حساب Zirr الخاص بك أيضاً).',
+  zirrCloudNeedsStore:
+    'يحتاج Zirr Cloud إلى معرّف المتجر. أدخله، أو ابدأ متجرك بالأسفل للحصول على واحد.',
+  startShopTitle: 'جديد على Zirr Cloud؟ ابدأ متجرك',
+  startShopHint:
+    'يسجّل الدخول بالبريد وكلمة المرور أعلاه، وينشئ شركتك مع Zirr POS وأول متجر لها، ويجعلك مديرها. بعدها يزامن هذا الجهاز كذلك المتجر.',
+  startShopCompany: 'اسم الشركة',
+  startShopStore: 'اسم أول متجر',
+  startShop: 'ابدأ متجري',
+  startShopWorking: 'جارٍ البدء…',
+  startShopMissing: 'أدخل اسم الشركة واسم المتجر.',
+  startShopSignIn: 'تعذّر تسجيل الدخول بهذا البريد وكلمة المرور.',
+  startShopTaken: 'معرّف المتجر هذا مستخدم. اضغط ابدأ متجري مرة أخرى.',
+  startShopFailed: 'تعذّر بدء المتجر. تحقق من الاتصال وحاول مرة أخرى.',
+  startShopDone: '{{store}} مفتوح الآن على Zirr Cloud. اضغط اختبار الاتصال لرفع بيانات هذا الجهاز.',
   zirrCloudActive:
     'هذا الجهاز يزامن عبر Zirr Cloud. يحتاج إلى حساب الجهاز ومعرّف المتجر، ولن يزامن بدونهما.',
   deviceAuthHint:
