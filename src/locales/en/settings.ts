@@ -74,7 +74,12 @@ export const settings = {
   statusConnected: 'Connected',
   statusDisconnected: 'Disconnected',
   statusError: 'Error',
-  syncSetupHint: 'Run src/db/schema.sql in your Supabase SQL editor before syncing.',
+  syncSetupHint: 'Own Supabase project? Run src/db/schema.sql in its SQL editor before syncing.',
+  useZirrCloud: 'Use Zirr Cloud',
+  zirrCloudHint:
+    'Sync through Zirr Cloud, hosted by Arandas Tech, instead of your own Supabase project. Sign the terminal in with its device account and enter its Store ID.',
+  zirrCloudActive:
+    'This terminal syncs through Zirr Cloud. It needs its device account and its Store ID; without them it will not sync.',
   deviceAuthHint:
     'Optional device sign-in. Required once Row Level Security is enabled: the terminal signs in with this Supabase Auth account so sync works.',
   deviceEmail: 'Device Email',

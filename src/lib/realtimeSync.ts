@@ -10,6 +10,7 @@ import {
   pullUserAccounts,
 } from './supabase';
 import { isSyncBlocked } from './supabase/storeScope';
+import { schemaFor } from './supabase/zirrCloud';
 import { pendingPushIds, queuedDeleteIds } from './outbox';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useProductStore } from '../stores/productStore';
@@ -476,12 +477,14 @@ export async function startRealtimeSync(): Promise<boolean> {
     scheduleBatch(BATCH_WINDOW_MS, BATCH_MAX_WAIT_MS);
   };
 
+  // Changes arrive from the schema the client reads: `pos` on Zirr Cloud.
+  const schema = schemaFor(supabaseConfig.url);
   const ch = client.channel('pos-realtime');
   for (const table of SYNCED_TABLES) {
     ch.on(
       // supabase-js types this event union loosely; the string literal is valid.
       'postgres_changes' as never,
-      { event: '*', schema: 'public', table } as never,
+      { event: '*', schema, table } as never,
       () => refresh([table]),
     );
   }
