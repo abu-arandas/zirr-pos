@@ -31,6 +31,22 @@ begin
     'the owner sees their store in the fleet summary';
 end $$;
 
+-- A terminal pushes its staff the way the app does (src/lib/supabase/accounts.ts): DO NOTHING for new rows, then
+-- a plain UPDATE. A real upsert would read EXCLUDED.pin, which the API role may write but never read.
+insert into pos.user_accounts (id, name, role, pin, store_id) values ('staff-a', 'Sara', 'cashier', 'hash-9999', 'store-a1')
+  on conflict (id) do nothing;
+update pos.user_accounts set name = 'Sara K', pin = 'hash-1234' where id = 'staff-a';
+do $$
+begin
+  begin
+    insert into pos.user_accounts (id, name, role, pin, store_id) values ('staff-a', 'Sara', 'cashier', 'x', 'store-a1')
+      on conflict (id) do update set pin = excluded.pin;
+    raise exception 'the API role read a PIN hash through EXCLUDED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+update pos.user_accounts set name = 'Sara' where id = 'staff-a';
+
 -- A adds Dana as the store's till.
 select pos.set_membership('dddddddd-0000-4000-8000-000000000004', :'a', 'store-a1', 'cashier');
 

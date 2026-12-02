@@ -60,8 +60,20 @@ export async function pushUserAccounts(
       })),
       storeId,
     );
-    const { error } = await client.from('user_accounts').upsert(records);
+    // Not a plain upsert: ON CONFLICT DO UPDATE reads EXCLUDED.pin, and the API role may write the PIN hash
+    // but never read it (schema.sql grants SELECT without `pin`), so Postgres refuses the whole statement.
+    // New accounts go in with DO NOTHING; existing ones are then updated row by row, which reads only `id`.
+    const { error } = await client
+      .from('user_accounts')
+      .upsert(records, { onConflict: 'id', ignoreDuplicates: true });
     if (error) throw error;
+    const results = await Promise.all(
+      records.map(({ id, ...changes }) =>
+        client.from('user_accounts').update(changes).eq('id', id),
+      ),
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw failed.error;
     return true;
   } catch (err) {
     console.error('Failed pushing user accounts:', err);
