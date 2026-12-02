@@ -76,7 +76,11 @@ export function TransactionDetailPanel({
           <div className="text-center border-b border-dashed border-border pb-4 mb-4">
             <div className="flex justify-center mb-2">
               {logoUrl ? (
-                <img src={logoUrl} alt="Logo" className="h-8 w-auto object-contain" />
+                <img
+                  src={logoUrl}
+                  alt={t('history.storeLogo')}
+                  className="h-8 w-auto object-contain"
+                />
               ) : (
                 <ShoppingBag size={24} className="text-muted-foreground" />
               )}
@@ -119,9 +123,9 @@ export function TransactionDetailPanel({
 
           <div className="space-y-2 border-b border-dashed border-border pb-4 mb-4">
             <div className="grid grid-cols-12 text-muted-foreground font-semibold mb-1 text-[10px]">
-              <span className="col-span-8">ITEM</span>
-              <span className="col-span-2 text-center">QTY</span>
-              <span className="col-span-2 text-end">TOT</span>
+              <span className="col-span-8">{t('history.colItem')}</span>
+              <span className="col-span-2 text-center">{t('history.colQty')}</span>
+              <span className="col-span-2 text-end">{t('history.colTotal')}</span>
             </div>
             {transaction.items.map((item, idx) => (
               <div key={idx} className="grid grid-cols-12">
@@ -173,7 +177,11 @@ export function TransactionDetailPanel({
           </div>
 
           <div className="space-y-1 text-center text-[10px] text-muted-foreground">
-            <p>PAID VIA {transaction.paymentMethod.toUpperCase()}</p>
+            <p>
+              {t('history.paidVia', {
+                method: t(`history.method_${transaction.paymentMethod}`),
+              })}
+            </p>
             <p className="mt-1 font-semibold uppercase">{receiptLayout.footer}</p>
           </div>
         </div>

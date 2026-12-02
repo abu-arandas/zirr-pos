@@ -143,7 +143,7 @@ export function RefundModal({
             <span>{t('history.loyaltyAdjustment')}</span>
             <span className="font-mono">
               {computed.pointsReversal > 0 ? '+' : ''}
-              {computed.pointsReversal} pts
+              {t('history.points', { count: computed.pointsReversal })}
             </span>
           </div>
         )}

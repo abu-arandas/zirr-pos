@@ -15,15 +15,10 @@ interface CashMovementModalProps {
   onClose: () => void;
 }
 
+/** Quick-pick reasons, as translation keys under `shift.reasons`. The chosen text is saved in the operator's language. */
 const COMMON_REASONS: Record<CashMovementType, string[]> = {
-  pay_in: ['Drawer Float Top-up', 'Bank Coin Roll', 'Change replenishment', 'Customer Overpayment'],
-  pay_out: [
-    'Supplier CoD Cash',
-    'Grocery/Ingredient Run',
-    'Staff Tips Payout',
-    'Cleaning Supplies',
-    'Courier Fee',
-  ],
+  pay_in: ['floatTopUp', 'coinRoll', 'changeTopUp', 'overpayment'],
+  pay_out: ['supplierCash', 'ingredientRun', 'tipsPayout', 'cleaningSupplies', 'courierFee'],
 };
 
 const PRESET_AMOUNTS = [10, 20, 50, 100];
@@ -136,7 +131,7 @@ export function CashMovementModal({
             }`}
           >
             <ArrowDownLeft size={14} />
-            <span>Pay In (Deposit)</span>
+            <span>{t('shift.payInDeposit')}</span>
           </button>
           <button
             type="button"
@@ -148,24 +143,28 @@ export function CashMovementModal({
             }`}
           >
             <ArrowUpRight size={14} />
-            <span>Pay Out (Expense)</span>
+            <span>{t('shift.payOutExpense')}</span>
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Amount input */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-1">
-              Amount ({settings.currency}) *
+            <label
+              htmlFor="cash-movement-amount"
+              className="text-xs font-medium text-muted-foreground block mb-1"
+            >
+              {t('shift.amountLabel', { currency: settings.currency })}
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 start-3 flex items-center text-muted-foreground font-mono text-base">
                 {settings.currency}
               </span>
               <input
+                id="cash-movement-amount"
                 type="number"
                 step={moneyStep}
-                min="0.01"
+                min={moneyStep}
                 required
                 autoFocus
                 placeholder="0.00"
@@ -193,13 +192,17 @@ export function CashMovementModal({
 
           {/* Reason input */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground block mb-1">
-              Reason / Memo *
+            <label
+              htmlFor="cash-movement-reason"
+              className="text-xs font-medium text-muted-foreground block mb-1"
+            >
+              {t('shift.reasonLabel')}
             </label>
             <input
+              id="cash-movement-reason"
               type="text"
               required
-              placeholder="e.g. Milk & Coffee beans run"
+              placeholder={t('shift.reasonPlaceholder')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-foreground mb-2"
@@ -211,10 +214,10 @@ export function CashMovementModal({
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => setReason(preset)}
+                  onClick={() => setReason(t(`shift.reasons.${preset}`))}
                   className="text-[10px] px-2 py-0.5 rounded-md border border-border/80 bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {preset}
+                  {t(`shift.reasons.${preset}`)}
                 </button>
               ))}
             </div>

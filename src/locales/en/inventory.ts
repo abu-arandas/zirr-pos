@@ -148,4 +148,10 @@ export const inventory = {
   multiSelect: 'Multi',
   optionNamePlaceholder: 'Option name',
   addOption: 'Add Option',
+  removeGroup: 'Remove group',
+  removeOption: 'Remove option',
+  productNamePlaceholder: 'e.g. White Mocha Latte',
+  skuPlaceholder: 'e.g. BEV-MOC-01',
+  imagePreview: 'Image preview',
+  categoryNamePlaceholder: 'e.g. Beverages',
 };

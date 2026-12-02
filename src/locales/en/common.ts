@@ -6,4 +6,7 @@ export const common = {
   promptValue: 'Value',
   required: 'Required',
   optional: 'Optional',
+  close: 'Close',
+  dismiss: 'Dismiss notification',
+  id: 'ID: {{id}}',
 };

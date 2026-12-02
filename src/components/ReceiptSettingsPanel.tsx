@@ -113,7 +113,7 @@ export default function ReceiptSettingsPanel({
             <input
               value={layout.footer}
               onChange={(e) => setField('footer', e.target.value)}
-              placeholder="Thank you!"
+              placeholder={t('receiptCfg.footerPlaceholder')}
               className={INPUT}
             />
           </Labeled>

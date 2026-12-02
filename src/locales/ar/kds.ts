@@ -24,4 +24,5 @@ export const kds = {
   guest: 'الضيف: {{name}}',
   server: 'الموظف: {{name}}',
   note: 'ملاحظة:',
+  activeCount: 'النشطة: {{count}}',
 };

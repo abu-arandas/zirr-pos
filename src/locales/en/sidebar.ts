@@ -23,4 +23,5 @@ export const sidebar = {
     '{{count}} change is saved on this terminal and not yet in the cloud. It will send itself when the connection returns.',
   syncPendingHint_other:
     '{{count}} changes are saved on this terminal and not yet in the cloud. They will send themselves when the connection returns.',
+  posTerminal: 'POS terminal',
 };

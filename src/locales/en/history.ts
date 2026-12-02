@@ -74,4 +74,16 @@ export const history = {
   each: 'each',
   standardPrintBlocked:
     'Standard Print Blocked: Please allow popups for direct hardware system receipts formatting!',
+  storeLogo: 'Store logo',
+  colItem: 'Item',
+  colQty: 'Qty',
+  colTotal: 'Total',
+  paidVia: 'Paid by {{method}}',
+  method_cash: 'cash',
+  method_card: 'card',
+  method_mobile: 'mobile wallet',
+  method_gift: 'gift card',
+  method_loyalty: 'loyalty points',
+  points_one: '{{count}} pt',
+  points_other: '{{count}} pts',
 };

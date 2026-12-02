@@ -38,4 +38,6 @@ export const storeAdmin = {
   rlsTitle: 'Enforce store isolation',
   rlsBody:
     'Store scoping is advisory until you flip on row-level security. Once every terminal has a Store ID and membership, run the opt-in script:',
+  namePlaceholder: 'e.g. Abdali branch',
+  role_superadmin: 'Super admin',
 };

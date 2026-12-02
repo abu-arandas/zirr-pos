@@ -75,7 +75,7 @@
 
 @theme {
   --font-sans: 'Rubik', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'JetBrains Mono', 'Rubik', ui-monospace, SFMono-Regular, monospace;
 
   /* Tailwind's zinc greys, retuned to the Zirr neutrals: cotton and stone at
      the light end, the indigo-ink night surfaces at the dark end. Every
@@ -424,7 +424,7 @@ input[type='number'] {
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Rubik', monospace;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -825,7 +825,7 @@ select {
   justify-content: center;
   padding: 2px 6px;
   border-radius: 5px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Rubik', monospace;
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

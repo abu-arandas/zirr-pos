@@ -37,4 +37,7 @@ export const customers = {
     'This cannot be undone. All of this customer’s loyalty history is removed with them.',
   delete: 'Delete',
   pointsShort: 'pts',
+  namePlaceholder: 'e.g. Sara Haddad',
+  phonePlaceholder: 'e.g. 0791234567',
+  emailPlaceholder: 'e.g. sara@example.com',
 };

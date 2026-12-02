@@ -12,4 +12,12 @@ export const cfd = {
   thankYouTitle: 'شكراً لطلبك!',
   thankYouBody: 'تمت معالجة الدفع بنجاح. يرجى استلام إيصالك.',
   footer: 'شكراً لتسوقك معنا',
+  totalPaid: 'المبلغ المدفوع:',
+  change: 'الباقي:',
+  order: 'الطلب:',
+  orderSummary: 'ملخص الطلب',
+  subtotal: 'المجموع الفرعي:',
+  discounts: 'الخصومات:',
+  tax: 'الضريبة:',
+  totalDue: 'المبلغ المستحق',
 };

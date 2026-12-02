@@ -88,7 +88,7 @@ export function TabsModal({
                   <Receipt size={15} />
                 </div>
                 {t('register.openTabs')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-0.2 rounded-full text-[10px] ms-1">
+                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-[10px] ms-1">
                   {live.length}
                 </span>
               </h3>

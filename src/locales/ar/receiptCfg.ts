@@ -31,4 +31,5 @@ export const receiptCfg = {
   tg_changeDue: 'النقد / الباقي',
   tg_loyalty: 'نقاط الولاء',
   tg_barcode: 'الباركود',
+  footerPlaceholder: 'شكرًا لزيارتكم!',
 };

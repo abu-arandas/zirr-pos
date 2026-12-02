@@ -158,7 +158,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                 <button
                   type="button"
                   onClick={() => removeGroup(group.id)}
-                  aria-label="Remove Group"
+                  aria-label={t('inventory.removeGroup')}
                   className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
                 >
                   <Trash2 size={13} />
@@ -197,7 +197,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                     <button
                       type="button"
                       onClick={() => removeOption(group.id, opt.id)}
-                      aria-label="Remove option"
+                      aria-label={t('inventory.removeOption')}
                       className="size-6 inline-flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
                     >
                       <X size={12} />
