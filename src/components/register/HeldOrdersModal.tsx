@@ -60,7 +60,7 @@ export function HeldOrdersModal({
                   <Clock size={15} />
                 </div>
                 {t('register.heldOrders')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-0.2 rounded-full text-[10px] ms-1">
+                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-[10px] ms-1">
                   {heldOrders.length}
                 </span>
               </h3>

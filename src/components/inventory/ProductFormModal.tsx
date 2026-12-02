@@ -134,7 +134,7 @@ export function ProductFormModal({
                   id="form-prod-name"
                   type="text"
                   required
-                  placeholder="e.g. White Mocha Latte"
+                  placeholder={t('inventory.productNamePlaceholder')}
                   value={prodName}
                   onChange={(e) => onNameChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
@@ -152,7 +152,7 @@ export function ProductFormModal({
                   id="form-prod-sku"
                   type="text"
                   required
-                  placeholder="e.g. BEV-MOC-01"
+                  placeholder={t('inventory.skuPlaceholder')}
                   value={prodSku}
                   onChange={(e) => onSkuChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
@@ -313,7 +313,11 @@ export function ProductFormModal({
             <div className="flex items-center gap-3">
               <div className="size-16 rounded-xl bg-secondary border border-border flex items-center justify-center overflow-hidden shrink-0">
                 {productPreviewUrl ? (
-                  <img src={productPreviewUrl} alt="Preview" className="size-full object-cover" />
+                  <img
+                    src={productPreviewUrl}
+                    alt={t('inventory.imagePreview')}
+                    className="size-full object-cover"
+                  />
                 ) : (
                   <ImageIcon className="text-muted-foreground" size={24} />
                 )}

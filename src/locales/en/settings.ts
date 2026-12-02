@@ -211,4 +211,6 @@ export const settings = {
   openCustomerDisplay: 'Open display',
   soundEffects: 'Sound effects',
   soundEffectsHint: 'Cart blips, keypad ticks, the checkout chime and the kitchen bell.',
+  loyaltyRatePlaceholder: 'e.g. 1 point per 1 spent',
+  loyaltyValuePlaceholder: 'e.g. 0.05',
 };

@@ -76,7 +76,9 @@ export function InventoryCategoriesTab({
                   <Trash2 size={14} />
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground font-mono">ID: {cat.id}</p>
+              <p className="text-[10px] text-muted-foreground font-mono">
+                {t('common.id', { id: cat.id })}
+              </p>
             </div>
 
             <div className="flex justify-between items-center pt-3 mt-3 border-t border-border">

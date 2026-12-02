@@ -327,7 +327,13 @@ export default function Lockscreen() {
         className="w-full max-w-sm rounded-2xl bg-card border border-border shadow-xl overflow-hidden z-10"
       >
         {users.length === 0 ? (
-          <div className="p-6">
+          <form
+            className="p-6"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleFirstRunSetup();
+            }}
+          >
             <h2 className="text-sm font-semibold text-foreground mb-1 text-center">
               {t('lockscreen.setupTitle')}
             </h2>
@@ -370,13 +376,12 @@ export default function Lockscreen() {
               </p>
             )}
             <button
-              type="button"
-              onClick={handleFirstRunSetup}
+              type="submit"
               className="btn-primary mt-5 w-full py-2.5 rounded-xl text-xs font-medium"
             >
               {t('lockscreen.setupButton')}
             </button>
-          </div>
+          </form>
         ) : (
           <AnimatePresence mode="wait">
             {!selectedUser ? (
@@ -418,9 +423,9 @@ export default function Lockscreen() {
                               {user.name}
                             </p>
                             <span
-                              className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.2 rounded border ${cfg.badge} mt-1 inline-block`}
+                              className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-px rounded border ${cfg.badge} mt-1 inline-block`}
                             >
-                              {user.role}
+                              {t(`storeAdmin.role_${user.role}`)}
                             </span>
                           </div>
                         </div>
@@ -457,9 +462,9 @@ export default function Lockscreen() {
                     <div className="text-end">
                       <p className="text-foreground text-xs font-semibold">{selectedUser.name}</p>
                       <span
-                        className={`text-[9px] font-mono uppercase tracking-wider ${roleCfg.badge} px-1.5 py-0.2 rounded border inline-block mt-0.5`}
+                        className={`text-[9px] font-mono uppercase tracking-wider ${roleCfg.badge} px-1.5 py-px rounded border inline-block mt-0.5`}
                       >
-                        {selectedUser.role}
+                        {t(`storeAdmin.role_${selectedUser.role}`)}
                       </span>
                     </div>
                     <div className="size-7 rounded-md bg-foreground text-background flex items-center justify-center font-bold text-[11px] shrink-0">

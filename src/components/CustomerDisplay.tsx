@@ -138,7 +138,7 @@ export function CustomerDisplay() {
 
               <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 min-w-[320px] max-w-sm space-y-3 font-mono">
                 <div className="flex justify-between items-center text-sm text-zinc-400">
-                  <span>Total Paid:</span>
+                  <span>{t('cfd.totalPaid')}</span>
                   <span className="font-bold text-zinc-100">
                     {cfdData.currency}
                     {fmtAmount(cfdData.paidAmount ?? cfdData.total)}
@@ -146,7 +146,7 @@ export function CustomerDisplay() {
                 </div>
                 {cfdData.changeDue !== undefined && cfdData.changeDue > 0 && (
                   <div className="flex justify-between items-center text-sm text-emerald-400 border-t border-dashed border-zinc-800 pt-2">
-                    <span>Change Returned:</span>
+                    <span>{t('cfd.change')}</span>
                     <span className="font-bold">
                       {cfdData.currency}
                       {fmtAmount(cfdData.changeDue)}
@@ -155,7 +155,7 @@ export function CustomerDisplay() {
                 )}
                 {cfdData.orderNumber && (
                   <div className="flex justify-between items-center text-xs text-zinc-500 border-t border-zinc-800 pt-2">
-                    <span>Order:</span>
+                    <span>{t('cfd.order')}</span>
                     <span className="font-bold text-zinc-300">{cfdData.orderNumber}</span>
                   </div>
                 )}
@@ -293,12 +293,12 @@ export function CustomerDisplay() {
               <div className="w-full lg:w-96 flex flex-col justify-between p-6 bg-zinc-900/30">
                 <div className="space-y-4">
                   <h3 className="font-semibold text-xs uppercase tracking-wider text-zinc-400">
-                    Order Summary
+                    {t('cfd.orderSummary')}
                   </h3>
 
                   <div className="space-y-2.5 font-mono text-sm">
                     <div className="flex justify-between items-center text-zinc-400">
-                      <span>Subtotal:</span>
+                      <span>{t('cfd.subtotal')}</span>
                       <span className="text-zinc-200">
                         {cfdData.currency}
                         {fmtAmount(cfdData.subtotal)}
@@ -306,7 +306,7 @@ export function CustomerDisplay() {
                     </div>
                     {cfdData.discount > 0 && (
                       <div className="flex justify-between items-center text-emerald-400">
-                        <span>Discounts / Promos:</span>
+                        <span>{t('cfd.discounts')}</span>
                         <span>
                           -{cfdData.currency}
                           {fmtAmount(cfdData.discount)}
@@ -315,7 +315,7 @@ export function CustomerDisplay() {
                     )}
                     {cfdData.tax > 0 && (
                       <div className="flex justify-between items-center text-zinc-400">
-                        <span>Sales Tax:</span>
+                        <span>{t('cfd.tax')}</span>
                         <span className="text-zinc-200">
                           {cfdData.currency}
                           {fmtAmount(cfdData.tax)}
@@ -327,7 +327,7 @@ export function CustomerDisplay() {
                   {/* Big Total Box */}
                   <div className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-1">
                     <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 block">
-                      Total Due
+                      {t('cfd.totalDue')}
                     </span>
                     <span className="font-mono font-extrabold text-4xl text-zinc-100 tracking-tight block num">
                       {cfdData.currency}

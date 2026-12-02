@@ -211,4 +211,6 @@ export const settings = {
   openCustomerDisplay: 'فتح الشاشة',
   soundEffects: 'المؤثرات الصوتية',
   soundEffectsHint: 'أصوات إضافة الأصناف ولوحة الأرقام ونغمة إتمام البيع وجرس المطبخ.',
+  loyaltyRatePlaceholder: 'مثال: نقطة لكل 1 يُنفق',
+  loyaltyValuePlaceholder: 'مثال: 0.05',
 };

@@ -6,4 +6,7 @@ export const common = {
   promptValue: 'القيمة',
   required: 'مطلوب',
   optional: 'اختياري',
+  close: 'إغلاق',
+  dismiss: 'إغلاق الإشعار',
+  id: 'المعرّف: {{id}}',
 };

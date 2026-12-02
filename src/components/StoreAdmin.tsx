@@ -262,7 +262,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   className={FLD}
-                  placeholder="Downtown Flagship"
+                  placeholder={t('storeAdmin.namePlaceholder')}
                 />
               </Field>
               <Field label={t('storeAdmin.address')}>
@@ -280,7 +280,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                   value={draft.timezone}
                   onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
                   className={FLD}
-                  placeholder="America/Los_Angeles"
+                  placeholder="Asia/Amman"
                 />
               </Field>
               <Field

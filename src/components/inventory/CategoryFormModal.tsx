@@ -69,7 +69,7 @@ export function CategoryFormModal({
             id="new-cat-name-input"
             type="text"
             required
-            placeholder="e.g. Beverages"
+            placeholder={t('inventory.categoryNamePlaceholder')}
             value={newCatName}
             onChange={(e) => onNameChange(e.target.value)}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors font-medium"

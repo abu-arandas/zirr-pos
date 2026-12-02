@@ -13,6 +13,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
 
 const SRC = path.resolve('src');
 const LOCALES = path.join(SRC, 'locales');
@@ -90,6 +91,56 @@ report(
     .map(([key, file]) => `${key} (${file})`)
     .sort(),
 );
+
+// Words written straight into JSX never reach the catalogue, so the two checks above cannot see them: the
+// Arabic till showed "Available:", "Seat & Order" and "Total Due" in English for months. Every visible text
+// node and every placeholder / title / aria-label / alt literal with Latin words must go through t(). The
+// allowlist is for text that is the same in every language: names, codes, units and technical examples.
+const LITERAL_OK = new Set([
+  'Zirr',
+  'Esc',
+  'English',
+  'CSV',
+  '58mm',
+  '80mm',
+  'USD',
+  'Asia/Amman',
+  'https://YOUR_PROJECT.supabase.co',
+  'eyJhbGciOi...',
+  'terminal@store.com',
+  'src/db/multi-store-rls-enforce.sql',
+]);
+const LITERAL_ATTRS = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label']);
+const hardCoded = [];
+for (const file of sourceFiles(SRC).filter((f) => f.endsWith('.tsx'))) {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const at = (node) =>
+    `${path.relative(SRC, file)}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.JsxText) {
+      const text = node.getText().replace(/\s+/g, ' ').trim();
+      if (/[A-Za-z]{2,}/.test(text) && !LITERAL_OK.has(text))
+        hardCoded.push(`${at(node)}  "${text}"`);
+    } else if (
+      ts.isJsxAttribute(node) &&
+      LITERAL_ATTRS.has(node.name.getText()) &&
+      node.initializer &&
+      ts.isStringLiteral(node.initializer) &&
+      /[A-Za-z]{2,}/.test(node.initializer.text) &&
+      !LITERAL_OK.has(node.initializer.text)
+    ) {
+      hardCoded.push(`${at(node)}  ${node.name.getText()}="${node.initializer.text}"`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+}
+report('Hard-coded text in JSX (use t())', hardCoded);
 
 if (problems.length) {
   console.log(problems.join('\n\n'));

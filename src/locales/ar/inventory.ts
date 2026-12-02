@@ -146,4 +146,10 @@ export const inventory = {
   multiSelect: 'متعدد',
   optionNamePlaceholder: 'اسم الخيار',
   addOption: 'إضافة خيار',
+  removeGroup: 'حذف المجموعة',
+  removeOption: 'حذف الخيار',
+  productNamePlaceholder: 'مثال: لاتيه موكا بيضاء',
+  skuPlaceholder: 'مثال: BEV-MOC-01',
+  imagePreview: 'معاينة الصورة',
+  categoryNamePlaceholder: 'مثال: مشروبات',
 };

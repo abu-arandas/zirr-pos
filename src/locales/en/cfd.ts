@@ -13,4 +13,12 @@ export const cfd = {
   thankYouTitle: 'Thank you for your order!',
   thankYouBody: 'Your payment was processed successfully. Please collect your receipt.',
   footer: 'Thank you for shopping with us',
+  totalPaid: 'Total paid:',
+  change: 'Change:',
+  order: 'Order:',
+  orderSummary: 'Order summary',
+  subtotal: 'Subtotal:',
+  discounts: 'Discounts:',
+  tax: 'Tax:',
+  totalDue: 'Total due',
 };

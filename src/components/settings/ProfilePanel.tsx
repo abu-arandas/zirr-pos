@@ -350,7 +350,7 @@ export function ProfilePanel({
                   onUpdateSetting('loyaltyPointsRate', parseFloat(e.target.value) || 0)
                 }
                 className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
-                placeholder="e.g. 1 point per $1"
+                placeholder={t('settings.loyaltyRatePlaceholder')}
               />
             </div>
             <div>
@@ -374,7 +374,7 @@ export function ProfilePanel({
                     onUpdateSetting('loyaltyPointValue', parseFloat(e.target.value) || 0)
                   }
                   className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors ps-7"
-                  placeholder="e.g. $0.05"
+                  placeholder={t('settings.loyaltyValuePlaceholder')}
                 />
               </div>
             </div>

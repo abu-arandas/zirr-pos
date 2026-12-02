@@ -112,6 +112,7 @@ export default function QRMenu() {
           <div className="bg-white p-5 rounded-2xl shadow-2xs border border-border mb-6">
             <QRCodeSVG
               value={menuUrl}
+              title={t('qrmenu.scanToOrder')}
               size={220}
               level="H"
               includeMargin={false}

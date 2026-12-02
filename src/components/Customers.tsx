@@ -380,7 +380,7 @@ export default function Customers() {
                     {activeCustomer.name}
                   </h3>
                   <span className="text-[11px] font-mono text-muted-foreground mt-0.5 block">
-                    ID: {activeCustomer.id.substring(0, 8)}
+                    {t('common.id', { id: activeCustomer.id.substring(0, 8) })}
                   </span>
                 </div>
               </div>
@@ -455,7 +455,7 @@ export default function Customers() {
                               {fmtAmount(tx.total)}
                             </span>
                             <span
-                              className={`text-[9px] uppercase font-semibold px-1 py-0.2 rounded border ${
+                              className={`text-[9px] uppercase font-semibold px-1 py-px rounded border ${
                                 tx.status === 'refunded'
                                   ? 'bg-destructive/10 text-destructive border-destructive/20'
                                   : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
@@ -535,7 +535,7 @@ export default function Customers() {
                       id="form-cust-name"
                       type="text"
                       required
-                      placeholder="e.g. Eleanor Vance"
+                      placeholder={t('customers.namePlaceholder')}
                       value={custName}
                       onChange={(e) => setCustName(e.target.value)}
                       className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
@@ -552,7 +552,7 @@ export default function Customers() {
                     <input
                       id="form-cust-phone"
                       type="tel"
-                      placeholder="e.g. 555-1234"
+                      placeholder={t('customers.phonePlaceholder')}
                       value={custPhone}
                       onChange={(e) => setCustPhone(e.target.value)}
                       className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
@@ -569,7 +569,7 @@ export default function Customers() {
                     <input
                       id="form-cust-email"
                       type="email"
-                      placeholder="e.g. eleanor@example.com"
+                      placeholder={t('customers.emailPlaceholder')}
                       value={custEmail}
                       onChange={(e) => setCustEmail(e.target.value)}
                       className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"

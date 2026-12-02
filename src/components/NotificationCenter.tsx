@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNotificationStore } from '../stores/notificationStore';
 
 const toneClasses = {
@@ -11,6 +12,7 @@ const toneClasses = {
  * Renders the active toasts. Mounted once at the app root.
  */
 export default function NotificationCenter() {
+  const { t } = useTranslation();
   const notifications = useNotificationStore((state) => state.notifications);
   const remove = useNotificationStore((state) => state.remove);
 
@@ -30,7 +32,7 @@ export default function NotificationCenter() {
           <button
             type="button"
             onClick={() => remove(notice.id)}
-            aria-label="Dismiss notification"
+            aria-label={t('common.dismiss')}
             className="shrink-0 rounded-md p-1 opacity-70 hover:bg-white/10 hover:opacity-100"
           >
             <X size={15} />

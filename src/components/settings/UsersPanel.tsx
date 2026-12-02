@@ -73,7 +73,7 @@ export function UsersPanel({
                     {u.name}
                   </span>
                   {currentUser?.id === u.id && (
-                    <span className="text-[10px] uppercase font-semibold text-foreground bg-foreground/10 px-1.5 py-0.2 rounded border border-foreground/20">
+                    <span className="text-[10px] uppercase font-semibold text-foreground bg-foreground/10 px-1.5 py-px rounded border border-foreground/20">
                       {t('settings.youBadge')}
                     </span>
                   )}

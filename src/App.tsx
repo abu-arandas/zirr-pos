@@ -177,6 +177,8 @@ export default function App() {
   useEffect(() => {
     i18n.changeLanguage(language);
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    // Screen readers pick their voice from `lang`; left at the page's "en", Arabic was read with an English voice.
+    document.documentElement.lang = language;
     if (language === 'ar') {
       document.documentElement.classList.add('font-arabic');
     } else {
@@ -344,7 +346,7 @@ export default function App() {
       case 'fleet':
         return superadminOrg ? <FleetView orgId={superadminOrg} /> : <Register />;
       default:
-        return <div className="p-8 font-mono text-xs">VIEW ROUTING ERROR</div>;
+        return <Register />;
     }
   };
 
@@ -407,7 +409,7 @@ export default function App() {
                 {settings.storeName}
               </h1>
               <span className="text-[10px] uppercase font-mono font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border">
-                {currentUser.role}
+                {t(`storeAdmin.role_${currentUser.role}`)}
               </span>
             </div>
 
@@ -461,6 +463,7 @@ export default function App() {
                         setScreen(item.id);
                         setMobileMenuOpen(false);
                       }}
+                      aria-current={isSel ? 'page' : undefined}
                       className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                         isSel
                           ? 'bg-foreground text-background font-semibold shadow-xs'
@@ -476,7 +479,7 @@ export default function App() {
                       </div>
                       {item.badge !== undefined && (
                         <span
-                          className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
+                          className={`font-mono text-[10px] px-1.5 py-px rounded-full font-medium ${
                             isSel
                               ? 'bg-background/20 text-background'
                               : 'bg-muted text-muted-foreground border border-border'

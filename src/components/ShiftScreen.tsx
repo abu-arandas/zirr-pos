@@ -332,7 +332,7 @@ export default function ShiftScreen() {
                         className="h-8 px-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
                       >
                         <ArrowDownLeft size={13} />
-                        <span>Pay-In</span>
+                        <span>{t('shift.payIn')}</span>
                       </button>
                       <button
                         onClick={() => {
@@ -342,14 +342,14 @@ export default function ShiftScreen() {
                         className="h-8 px-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
                       >
                         <ArrowUpRight size={13} />
-                        <span>Pay-Out</span>
+                        <span>{t('shift.payOut')}</span>
                       </button>
                       <button
                         onClick={() => setShareMenuOpen(true)}
                         className="h-8 px-3 rounded-lg btn-secondary text-xs font-medium flex items-center gap-1.5"
                       >
                         <Share2 size={13} />
-                        <span>Daily Report</span>
+                        <span>{t('shift.dailyReport')}</span>
                       </button>
                     </div>
                   </div>
@@ -397,14 +397,11 @@ export default function ShiftScreen() {
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-semibold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                       <DollarSign size={14} className="text-muted-foreground" />
-                      Drawer Cash Activity & Petty Cash Log ({currentShiftMovements.length})
+                      {t('shift.movementsLog', { count: currentShiftMovements.length })}
                     </h4>
                   </div>
                   {currentShiftMovements.length === 0 ? (
-                    <p className="text-xs text-muted-foreground py-2">
-                      No petty cash movements recorded this shift. Use Pay-In or Pay-Out to record
-                      drawer deposits or expenses.
-                    </p>
+                    <p className="text-xs text-muted-foreground py-2">{t('shift.noMovements')}</p>
                   ) : (
                     <div className="space-y-2">
                       {currentShiftMovements.map((m) => (
@@ -481,7 +478,7 @@ export default function ShiftScreen() {
                     </div>
                     {totalPayIns > 0 && (
                       <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                        <span className="text-muted-foreground">Cash Deposits (Pay-In)</span>
+                        <span className="text-muted-foreground">{t('shift.cashDeposits')}</span>
                         <span className="num font-medium text-emerald-500">
                           +{cur}
                           {fmtAmount(totalPayIns)}
@@ -490,7 +487,7 @@ export default function ShiftScreen() {
                     )}
                     {totalPayOuts > 0 && (
                       <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                        <span className="text-muted-foreground">Petty Cash (Pay-Out)</span>
+                        <span className="text-muted-foreground">{t('shift.pettyCash')}</span>
                         <span className="num font-medium text-amber-500">
                           -{cur}
                           {fmtAmount(totalPayOuts)}
@@ -744,7 +741,7 @@ export default function ShiftScreen() {
                     className="btn-secondary h-9 px-3.5 rounded-xl text-xs flex items-center gap-1.5"
                   >
                     <Copy size={13} />
-                    <span>Copy Text</span>
+                    <span>{t('shift.copyText')}</span>
                   </button>
 
                   <button
@@ -758,12 +755,15 @@ export default function ShiftScreen() {
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
                       });
-                      shareViaEmail(`${settings.storeName || 'POS'} - Daily Summary Report`, text);
+                      shareViaEmail(
+                        t('shift.emailSubject', { store: settings.storeName || 'Zirr POS' }),
+                        text,
+                      );
                     }}
                     className="btn-secondary h-9 px-3.5 rounded-xl text-xs flex items-center gap-1.5"
                   >
                     <Mail size={13} />
-                    <span>Email</span>
+                    <span>{t('shift.email')}</span>
                   </button>
 
                   <button
@@ -782,7 +782,7 @@ export default function ShiftScreen() {
                     className="h-9 px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
                   >
                     <Send size={13} />
-                    <span>WhatsApp</span>
+                    <span>{t('shift.whatsapp')}</span>
                   </button>
                 </div>
               </>

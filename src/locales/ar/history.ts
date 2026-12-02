@@ -79,4 +79,15 @@ export const history = {
   each: 'للوحدة',
   standardPrintBlocked:
     'تم حظر الطباعة القياسية: يرجى السماح بالنوافذ المنبثقة لتنسيق إيصالات نظام الأجهزة المباشر!',
+  storeLogo: 'شعار المتجر',
+  colItem: 'الصنف',
+  colQty: 'الكمية',
+  colTotal: 'المجموع',
+  paidVia: 'الدفع: {{method}}',
+  method_cash: 'نقدًا',
+  method_card: 'بطاقة',
+  method_mobile: 'محفظة إلكترونية',
+  method_gift: 'بطاقة هدية',
+  method_loyalty: 'نقاط الولاء',
+  points: '{{count}} نقطة',
 };

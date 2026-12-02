@@ -143,7 +143,7 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
             <div className="flex items-center gap-1.5 mt-1">
               <span className="size-1.5 bg-emerald-500 rounded-full" />
               <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                POS Terminal
+                {t('sidebar.posTerminal')}
               </span>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
                   {currentUser.name.split(' ')[0]}
                 </p>
                 <span className="text-[9px] font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wide inline-block">
-                  {currentUser.role}
+                  {t(`storeAdmin.role_${currentUser.role}`)}
                 </span>
               </div>
             </div>

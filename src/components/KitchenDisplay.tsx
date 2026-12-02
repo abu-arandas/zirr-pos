@@ -132,7 +132,7 @@ export function KitchenDisplay() {
             <div className="flex items-center gap-2">
               <h1 className="font-semibold text-base tracking-tight">{t('kds.title')}</h1>
               <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-secondary text-muted-foreground border border-border">
-                {stats.total} active
+                {t('kds.activeCount', { count: stats.total })}
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground">{t('kds.subtitle')}</p>
@@ -257,9 +257,9 @@ export function KitchenDisplay() {
             <div className="size-16 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground mb-4 border border-border">
               <Utensils size={28} />
             </div>
-            <h3 className="font-semibold text-lg text-foreground mb-1">
+            <h2 className="font-semibold text-lg text-foreground mb-1">
               {t('kds.noTicketsTitle')}
-            </h3>
+            </h2>
             <p className="text-sm text-muted-foreground max-w-sm">{t('kds.noTicketsDesc')}</p>
           </div>
         ) : (
@@ -351,9 +351,9 @@ export function KitchenDisplay() {
                                 {item.quantity}
                               </span>
                               <div>
-                                <h4 className="font-semibold text-xs text-foreground leading-snug">
+                                <h2 className="font-semibold text-xs text-foreground leading-snug">
                                   {item.productName}
-                                </h4>
+                                </h2>
                                 {item.variantName && (
                                   <span className="text-[11px] text-muted-foreground block">
                                     {item.variantName}

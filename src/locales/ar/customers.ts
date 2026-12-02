@@ -35,4 +35,7 @@ export const customers = {
   deleteIrreversible: 'لا يمكن التراجع عن هذا. سيُحذف سجل ولاء العميل بالكامل معه.',
   delete: 'حذف',
   pointsShort: 'نقطة',
+  namePlaceholder: 'مثال: سارة حداد',
+  phonePlaceholder: 'مثال: 0791234567',
+  emailPlaceholder: 'مثال: sara@example.com',
 };
