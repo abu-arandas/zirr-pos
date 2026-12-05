@@ -3,11 +3,13 @@
 Zirr POS is the React (Vite + TypeScript) and Electron app of Arandas Tech's Zirr line, on the shared Zirr Supabase project. Arabic first, English second.
 
 ## Reviews and skills
+
 - React changes: use `/react-review` (or the `react-reviewer` agent) and `/react-build` for build errors, if the ECC pack is installed.
 - SQL and Supabase changes: use the `database-reviewer` agent or `postgres-patterns`. RLS on every table, `(select auth.uid())` in policies.
 - Translations: follow `i18n-sync` against `src/locales/ar` and `src/locales/en`.
 
 ## Before a PR
+
 - `npm run lint` (tsc + eslint)
 - `npm run check:locales` (every key in Arabic and English)
 - `npm run check:cloud-schema` and `npm run check:cloud-sql` when `supabase/` changes
