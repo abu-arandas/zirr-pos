@@ -1,0 +1,388 @@
+# Builds the native Windows installer (.exe) for Zirr POS on GitHub's own
+# windows-latest runner, which has the unrestricted internet access
+# electron-builder needs to fetch the Electron runtime + NSIS/winCodeSign
+# toolchain. The finished installer is uploaded as a workflow artifact and,
+# when it is signed, published as a GitHub Release asset for direct download.
+#
+# Signing is what makes the download trusted. Two paths are supported, and
+# electron-builder.config.cjs picks between them from the environment:
+#
+#   Azure Trusted Signing  AZURE_* secrets + WINDOWS_PUBLISHER_NAME. The path
+#                          that works with a certificate bought today.
+#   .pfx via signtool      WINDOWS_CSC_LINK + WINDOWS_CSC_KEY_PASSWORD. Only
+#                          usable with an existing exportable certificate.
+
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Deliberately input-free: build provenance only holds if the build output
+  # cannot be steered by run parameters. Manually dispatching this workflow is
+  # itself the signal that a human wants the result published — see the
+  # publish-release condition below.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancelling is scoped to pull requests deliberately. A run on main can reach
+# publish-release, and killing that half-way could leave a release tagged with
+# only some of its assets uploaded.
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Everything the README tells a contributor to run by hand before opening a
+  # pull request. It ran nowhere, so a type error, a lint failure, a
+  # misformatted file or a blown bundle budget reached main whenever somebody
+  # forgot — and the pull-request build stayed green, because packaging an
+  # installer does not typecheck the renderer.
+  #
+  # Kept off the Windows runner and out of build-windows's way: it is the fast
+  # signal (a couple of minutes on Linux), it runs in parallel with the
+  # installer build, and publish-release below waits for both.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `lint` is `tsc --noEmit && eslint .`, so this is the typecheck too.
+      - name: Lint and typecheck
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Check translations
+        run: npm run check:locales
+
+      # perf:check reads dist/, so the build has to come first. It is also the
+      # renderer build the installer job repeats — cheap enough to do twice,
+      # and it keeps the two jobs independent.
+      - name: Build renderer
+        run: npm run build
+
+      - name: Assert bundle budget
+        run: npm run perf:check
+
+  build-windows:
+    runs-on: windows-latest
+    # Generous: a cold runner fetches the Electron runtime plus the NSIS and
+    # winCodeSign toolchains, and Azure Trusted Signing adds a round trip per
+    # signed artifact.
+    timeout-minutes: 60
+    outputs:
+      signing_mode: ${{ steps.signing.outputs.mode }}
+      signed: ${{ steps.signing.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Resolved by the same module the build itself uses, so CI can never
+      # disagree with electron-builder about whether this build is signed.
+      - name: Resolve code-signing configuration
+        id: signing
+        shell: bash
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_CODE_SIGNING_ENDPOINT: ${{ secrets.AZURE_CODE_SIGNING_ENDPOINT }}
+          AZURE_CODE_SIGNING_ACCOUNT_NAME: ${{ secrets.AZURE_CODE_SIGNING_ACCOUNT_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: |
+          mode=$(node -e "process.stdout.write(require('./electron/windowsSigning.cjs').resolveWindowsSigning(process.env).mode)")
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = "none" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No code-signing certificate is configured, so this installer is UNSIGNED. Windows SmartScreen and Chrome/Edge will warn users. Set the AZURE_* secrets or CSC_LINK/CSC_KEY_PASSWORD to sign it."
+          else
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Signing via: $mode"
+          fi
+
+      - name: Build renderer (Vite)
+        # The repository variable SENTRY_DSN, when set, turns on error reports
+        # (README, "Error reports"). Unset, the build sends nothing.
+        env:
+          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: npm run build
+
+      - name: Package Windows installer (electron-builder)
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_CODE_SIGNING_ENDPOINT: ${{ secrets.AZURE_CODE_SIGNING_ENDPOINT }}
+          AZURE_CODE_SIGNING_ACCOUNT_NAME: ${{ secrets.AZURE_CODE_SIGNING_ACCOUNT_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: npx electron-builder --win --config electron-builder.config.cjs --publish never
+
+      # A signed build that failed to sign must not reach a Release looking like
+      # a signed one, so this is a hard failure rather than a warning.
+      - name: Verify Authenticode signature
+        if: steps.signing.outputs.signed == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+        run: |
+          $installer = Get-ChildItem release/Zirr-POS-Setup-*.exe | Select-Object -First 1
+          if ($null -eq $installer) { throw "Installer was not produced." }
+          $signature = Get-AuthenticodeSignature -FilePath $installer.FullName
+          if ($signature.Status -ne 'Valid') {
+            throw "Installer signature is not valid: $($signature.Status)"
+          }
+
+          # A valid signature is not enough. electron-builder writes
+          # WINDOWS_PUBLISHER_NAME into app-update.yml, and `verifyUpdateCodeSignature`
+          # makes electron-updater compare it against the signer of the downloaded
+          # installer. If the two disagree the release still publishes and still
+          # verifies here, but every installed terminal silently refuses the
+          # update -- a failure that only shows up in the field. Catch it on the
+          # runner instead, where the fix is one secret.
+          $expected = $env:WINDOWS_PUBLISHER_NAME
+          $signer = $signature.SignerCertificate.GetNameInfo(
+            [System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+          if (-not [string]::IsNullOrWhiteSpace($expected) -and $signer -ne $expected) {
+            $detail = "electron-updater compares these, so installed terminals would reject this installer."
+            throw "Certificate signer '$signer' does not match WINDOWS_PUBLISHER_NAME '$expected'. $detail"
+          }
+          Write-Host "Verified publisher: $($signature.SignerCertificate.Subject)"
+
+      # The release notes below tell people to compare a SHA-256 checksum before
+      # running the installer. Publishing one is what makes that possible — and
+      # it is the only integrity check available at all on an unsigned build.
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release/Zirr-POS-Setup-*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $installer) { throw "Installer was not produced." }
+          # latest.yml is what electron-updater reads to discover a new version.
+          # Missing it means installed terminals would never see this release, so
+          # fail here rather than publishing a release nothing can find.
+          $latest = Get-ChildItem release/latest.yml -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $latest) { throw "latest.yml was not produced — electron-updater could not discover this release." }
+          $lines = @($installer, $latest) | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content -Path release/SHA256SUMS.txt -Encoding ascii
+          Write-Host ($lines -join "`n")
+          "## Windows installer" >> $env:GITHUB_STEP_SUMMARY
+          "Signing: ``${{ steps.signing.outputs.mode }}``" >> $env:GITHUB_STEP_SUMMARY
+          '```' >> $env:GITHUB_STEP_SUMMARY
+          $lines | ForEach-Object { $_ >> $env:GITHUB_STEP_SUMMARY }
+          '```' >> $env:GITHUB_STEP_SUMMARY
+
+      - name: List build output
+        shell: bash
+        run: ls -la release/
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Zirr-POS-Windows-Installer
+          path: |
+            release/Zirr-POS-Setup-*.exe
+            release/latest.yml
+            release/SHA256SUMS.txt
+            release/*.blockmap
+          if-no-files-found: error
+
+  publish-release:
+    # A non-PR run on main publishes the generated installer the first time its
+    # package.json version is seen; once `v<version>` exists, further pushes skip
+    # publishing without failing (see the tag check below). Signed builds are
+    # normal releases; unsigned builds are explicitly marked as pre-releases so
+    # electron-updater does not offer them to installed terminals. This keeps a
+    # push to main useful even before the repository's signing secrets exist.
+    #
+    # The ref check is what keeps `workflow_dispatch` from turning any branch or
+    # tag into a customer-visible installer. Dispatch stays enabled -- it is the
+    # signal that a human wants a build published -- but only from main, so a
+    # release always corresponds to reviewed code. Without it, dispatching on a
+    # feature branch publishes a release under the same version tag, and
+    # electron-updater offers it to every installed terminal.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build-windows, verify]
+    runs-on: ubuntu-latest
+    # Downloads one artifact and calls `gh release create`; minutes, not tens.
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Zirr-POS-Windows-Installer
+          path: release
+
+      # Only the hand-written notes for this version are needed, read from the
+      # same commit the installer was built from.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: src
+          sparse-checkout: release-notes
+          persist-credentials: false
+
+      - name: Publish GitHub release with installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          SIGNED: ${{ needs.build-windows.outputs.signed }}
+          SIGNING_MODE: ${{ needs.build-windows.outputs.signing_mode }}
+        run: |
+          shopt -s nullglob
+          assets=(release/Zirr-POS-Setup-*.exe release/latest.yml release/SHA256SUMS.txt release/*.blockmap)
+          if (( ${#assets[@]} < 3 )); then
+            echo "::error::Missing installer, checksums, or Electron update metadata in release/."
+            exit 1
+          fi
+          # Tag with the application version, not the run number: that is what
+          # electron-updater compares, and what the release engineer bumps in
+          # package.json. A run-number tag left no way to tell which build
+          # carried which version.
+          # Exactly one installer, or stop. `basename a.exe b.exe` reads the
+          # second argument as a SUFFIX, so a second match would be silently
+          # ignored and the tag derived from whichever sorted first — a release
+          # published under the wrong version. Adding an architecture is the
+          # realistic way that happens.
+          installers=(release/Zirr-POS-Setup-*.exe)
+          if (( ${#installers[@]} != 1 )); then
+            echo "::error::Expected exactly one installer in release/, found ${#installers[@]}: ${installers[*]}"
+            exit 1
+          fi
+          installer=$(basename "${installers[0]}")
+          version="${installer#Zirr-POS-Setup-}"
+          version="${version%.exe}"
+          if [[ -z "$version" ]]; then
+            echo "::error::Could not derive the version from $installer."
+            exit 1
+          fi
+          tag="v${version}"
+          # A release is cut by bumping package.json, not by every merge. Most
+          # pushes to main (docs, tests, dependency bumps) leave the version
+          # alone, so "this version is already released" is the normal state of
+          # the branch, not a failure: the build and verify jobs above already
+          # proved the commit, and failing here painted every such push red.
+          #
+          # A manual dispatch is the opposite signal. Someone asked for a
+          # release, so quietly publishing nothing would hide that the request
+          # was not honoured — that one stays a hard error.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::error::Release $tag already exists, so this manual publish did nothing. Bump the version in package.json — electron-updater compares application versions, not tags."
+              exit 1
+            fi
+            echo "::notice::Release $tag already exists, so this push publishes nothing. Bump the version in package.json to ship a new release."
+            {
+              echo "## Release skipped"
+              echo "\`$tag\` is already published. Bump \`version\` in package.json to cut a new release."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          checksums=$(cat release/SHA256SUMS.txt)
+          # Hand-written notes for this version (release-notes/<version>.md),
+          # when there are any, go above the generated text.
+          whats_new=""
+          if [[ -f "src/release-notes/${version}.md" ]]; then
+            whats_new="$(cat "src/release-notes/${version}.md")
+
+          ---
+
+          "
+          fi
+          if [[ "$SIGNED" == "true" ]]; then
+            title="Zirr POS ${version}"
+            prerelease=""
+            notes="${whats_new}Signed Windows installer for version ${version}, built from ${GITHUB_SHA}.
+
+          Code signing: \`${SIGNING_MODE}\`. The Authenticode signature was verified on the runner before publishing.
+
+          Includes \`latest.yml\` and the blockmap metadata electron-updater needs to discover this version, verify the download hash, and resume large downloads.
+
+          ### SHA-256
+
+          \`\`\`
+          ${checksums}
+          \`\`\`
+
+          Compare that against \`Get-FileHash .\\${installer} -Algorithm SHA256\` before running the installer."
+          else
+            title="Zirr POS ${version} (unsigned test build)"
+            prerelease="--prerelease"
+            notes="${whats_new}**This installer is UNSIGNED.** Windows SmartScreen will warn that the publisher is unrecognised, and Chrome/Edge may block the download. It is published for internal testing only — do not distribute it to customers.
+
+          Built from ${GITHUB_SHA}. Marked as a pre-release so electron-updater does not offer it to installed terminals.
+
+          Verify the download against its checksum before running it:
+
+          ### SHA-256
+
+          \`\`\`
+          ${checksums}
+          \`\`\`
+
+          Compare that against \`Get-FileHash .\\${installer} -Algorithm SHA256\` before running the installer.
+
+          To produce a trusted installer, configure code signing: the AZURE_* secrets plus WINDOWS_PUBLISHER_NAME, or CSC_LINK and CSC_KEY_PASSWORD."
+          fi
+
+          # A publish that fails must fail the job. This used to end in
+          # `|| echo "::warning::..."`, which swallowed EVERY error — a network
+          # blip, a rejected asset upload, an API outage — and exited 0, so the
+          # workflow went green with no release behind it and a warning nobody
+          # reads. It also named the one cause that cannot occur here: this job
+          # declares `permissions: contents: write` above.
+          #
+          # The escape hatch is kept for the case it was actually meant for — an
+          # org policy that withholds write from the workflow token regardless of
+          # the declaration — but narrowed to that, identified from the error
+          # itself rather than assumed of anything that goes wrong.
+          set +e
+          output=$(gh release create "$tag" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$title" \
+            $prerelease \
+            --notes "$notes" 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+          if (( status != 0 )); then
+            if grep -qiE 'resource not accessible|HTTP 403|must have admin rights' <<<"$output"; then
+              echo "::warning::Release publish skipped — the workflow token was denied contents:write by policy. Download the installer from this run's artifacts instead."
+            else
+              echo "::error::Release publish failed for $tag (exit $status). See the output above."
+              exit "$status"
+            fi
+          fi

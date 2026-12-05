@@ -1,0 +1,974 @@
+@import 'tailwindcss';
+
+/* ─── Webfonts (self-hosted) ───────────────────────────────────────────────
+   These used to come from fonts.googleapis.com. A POS terminal is offline-first
+   and commonly runs on a café LAN with no internet, so a CDN import meant a
+   render-blocking request that failed on every launch, and it leaked a request
+   to a third party from a payment device.
+
+   Rubik is the Zirr house face: one family that draws Latin and Arabic, so the
+   till looks the same in both languages and RTL never falls back to a system
+   font. Variable woff2 (weights 300 to 900), latin + latin-ext + arabic only.
+   JetBrains Mono stays for receipts and figures.
+
+   Changing a family or subset means re-fetching the woff2 files into
+   src/assets/fonts/ and updating the @font-face blocks below by hand. */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/rubik-latin-ext-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/rubik-latin-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/rubik-arabic-normal.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011,
+    U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E,
+    U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22,
+    U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49,
+    U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F,
+    U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E,
+    U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin-ext-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Rubik', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Rubik', ui-monospace, SFMono-Regular, monospace;
+
+  /* Tailwind's zinc greys, retuned to the Zirr neutrals: cotton and stone at
+     the light end, the indigo-ink night surfaces at the dark end. Every
+     zinc-* class in the app picks these up, so the chrome matches the brand
+     without touching each component. */
+  --color-zinc-50: #f7f5f0;
+  --color-zinc-100: #efece5;
+  --color-zinc-200: #e2ded4;
+  --color-zinc-300: #c9c6be;
+  --color-zinc-400: #9aa5ba;
+  --color-zinc-500: #6b7385;
+  --color-zinc-600: #5a6170;
+  --color-zinc-700: #3a4660;
+  --color-zinc-800: #2a3448;
+  --color-zinc-900: #151c2a;
+  --color-zinc-950: #0d121c;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+}
+
+/* ─── Arabic Font ─────────────────────────────────────────────────────────── */
+/* Rubik already carries Arabic; the class stays so RTL screens keep one hook. */
+.font-arabic {
+  font-family: 'Rubik', ui-sans-serif, system-ui, sans-serif !important;
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+  background-clip: padding-box;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ─── CSS Custom Properties ───────────────────────────────────────────────── */
+:root {
+  --color-emerald: #10b981;
+  --color-emerald-dim: rgba(16, 185, 129, 0.15);
+  --color-emerald-glow: rgba(16, 185, 129, 0.3);
+  --color-rose: #f43f5e;
+  --color-rose-dim: rgba(244, 63, 94, 0.15);
+  --color-amber: #f59e0b;
+  --color-amber-dim: rgba(245, 158, 11, 0.15);
+  --color-blue: #3b82f6;
+  --color-blue-dim: rgba(59, 130, 246, 0.15);
+
+  /* ── Extended palette ─────────────────────────────────────────────────── */
+  --color-violet: #8b5cf6;
+  --color-violet-dim: rgba(139, 92, 246, 0.15);
+
+  /* Semantic intent aliases — operational state rather than hue */
+  --color-success: var(--color-emerald);
+  --color-success-dim: var(--color-emerald-dim);
+  --color-warning: var(--color-amber);
+  --color-warning-dim: var(--color-amber-dim);
+  --color-error: var(--color-rose);
+  --color-error-dim: var(--color-rose-dim);
+  --color-info: var(--color-blue);
+  --color-info-dim: var(--color-blue-dim);
+
+  /* Sync / connectivity state badge tokens */
+  --sync-online-bg: rgba(16, 185, 129, 0.12);
+  --sync-online-border: rgba(16, 185, 129, 0.28);
+  --sync-online-text: #059669;
+  --sync-online-dot: #10b981;
+  --sync-offline-bg: rgba(100, 116, 139, 0.12);
+  --sync-offline-border: rgba(100, 116, 139, 0.24);
+  --sync-offline-text: #475569;
+  --sync-offline-dot: #94a3b8;
+  --sync-syncing-bg: rgba(59, 130, 246, 0.12);
+  --sync-syncing-border: rgba(59, 130, 246, 0.28);
+  --sync-syncing-text: #2563eb;
+  --sync-syncing-dot: #3b82f6;
+  --sync-error-bg: rgba(244, 63, 94, 0.12);
+  --sync-error-border: rgba(244, 63, 94, 0.28);
+  --sync-error-text: #e11d48;
+  --sync-error-dot: #f43f5e;
+  --sync-queued-bg: rgba(245, 158, 11, 0.12);
+  --sync-queued-border: rgba(245, 158, 11, 0.28);
+  --sync-queued-text: #b45309;
+  --sync-queued-dot: #f59e0b;
+
+  /* ── Zirr brand: denim for actions, thread orange for the one highlight. ── */
+  /* Thread orange carries dark text only; white on it fails contrast.        */
+  --brand-denim: #2b4c8c;
+  --brand-thread: #ee7b30;
+  --brand-holes: #f7f5f0;
+
+  /* ── Core design system color variables (Tailwind tokens) ─────────────── */
+  --background: #f7f5f0;
+  --foreground: #18202e;
+
+  --card: #ffffff;
+  --card-foreground: #18202e;
+
+  --popover: #ffffff;
+  --popover-foreground: #18202e;
+
+  --primary: #2b4c8c;
+  --primary-foreground: #ffffff;
+
+  --secondary: #efece5;
+  --secondary-foreground: #18202e;
+
+  --muted: #efece5;
+  --muted-foreground: #5a6170;
+
+  --accent: #efece5;
+  --accent-foreground: #18202e;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+
+  --border: #e2ded4;
+  --input: #e2ded4;
+  --ring: #2b4c8c;
+
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+
+  /* Semantic surface/border tokens — light theme (default). One place to
+     tune every elevated panel, input, and hairline in the app. */
+  --surface-1: #ffffff; /* elevated card / panel */
+  --surface-2: #f5f3ee; /* inset areas, table headers */
+  --surface-hover: #efece5; /* row/card hover */
+  --border-subtle: rgba(24, 32, 46, 0.08);
+  --border-strong: rgba(24, 32, 46, 0.16);
+  --input-bg: #ffffff;
+  --input-border: rgba(24, 32, 46, 0.13);
+
+  /* Operational canvas + chrome. */
+  --app-bg: #f7f5f0; /* full-screen canvas */
+  --panel-bg: #ffffff; /* sidebar / cart rail */
+  --panel-border: rgba(24, 32, 46, 0.08);
+  --receipt-bg: #ffffff; /* on-screen thermal receipt card */
+  --text-strong: #18202e; /* highest-contrast body text */
+  --chip-text: #5a6170; /* inactive chip / toolbar label */
+
+  /* Precision layered elevation — crisp, clean, no muddy blur */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  --shadow-card: var(--shadow-sm);
+  --shadow-glow-emerald: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  --shadow-glow-rose: 0 0 0 2px rgba(244, 63, 94, 0.2);
+
+  --radius-card: 0.875rem; /* 14px sleek contemporary radius */
+  --radius-btn: 0.625rem; /* 10px button radius */
+  --transition-fast: 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-spring: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark theme token overrides. */
+.dark {
+  --brand-denim: #8eaef0;
+  --brand-thread: #ff9f5a;
+  --brand-holes: #0d121c;
+
+  --background: #0d121c;
+  --foreground: #eef2fa;
+
+  --card: #151c2a;
+  --card-foreground: #eef2fa;
+
+  --popover: #151c2a;
+  --popover-foreground: #eef2fa;
+
+  --primary: #8eaef0;
+  --primary-foreground: #0d121c;
+
+  --secondary: #1e2737;
+  --secondary-foreground: #eef2fa;
+
+  --muted: #1e2737;
+  --muted-foreground: #9aa5ba;
+
+  --accent: #1e2737;
+  --accent-foreground: #eef2fa;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+
+  --border: #2a3448;
+  --input: #2a3448;
+  --ring: #8eaef0;
+
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.6), 0 1px 2px -1px rgba(0, 0, 0, 0.5);
+
+  --surface-1: #151c2a; /* refined matte dark surface */
+  --surface-2: #1e2737; /* inset well / secondary surface */
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --border-subtle: #2a3448;
+  --border-strong: #3a4660;
+  --input-bg: #111826;
+  --input-border: #2a3448;
+  --app-bg: #0d121c; /* deep obsidian canvas */
+  --panel-bg: #111725;
+  --panel-border: #2a3448;
+  --receipt-bg: #151c2a;
+  --text-strong: #eef2fa;
+  --chip-text: #9aa5ba;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.75);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  /* Dark sync badge tokens */
+  --sync-online-text: #34d399;
+  --sync-offline-text: #94a3b8;
+  --sync-syncing-text: #60a5fa;
+  --sync-error-text: #fb7185;
+  --sync-queued-text: #fbbf24;
+}
+
+/* ─── Number Inputs — remove arrows ──────────────────────────────────────── */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* ─── Selection Color ─────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(238, 123, 48, 0.32);
+  color: inherit;
+}
+
+/* ─── Focus Ring ──────────────────────────────────────────────────────────── */
+
+/* Keyboard-only focus indicator for every interactive element. :where() keeps
+   specificity at zero so intentional per-component focus styles still win. */
+:where(button, [role='button'], a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ─── Reduced Motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-28px) scale(1.04);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANIMATION UTILITY CLASSES
+═══════════════════════════════════════════════════════════════════════════ */
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+/* Hide scrollbars but keep scrolling (used in tab strips / rails). */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BADGE COMPONENTS
+═══════════════════════════════════════════════════════════════════════════ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', 'Rubik', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+}
+
+.badge-rose {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.24);
+}
+
+.badge-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.24);
+}
+
+.badge-blue {
+  background: rgba(59, 130, 246, 0.14);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.24);
+}
+
+.badge-slate {
+  background: rgba(100, 116, 139, 0.14);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.24);
+}
+
+.badge-purple {
+  background: rgba(139, 92, 246, 0.14);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.24);
+}
+
+/* The badge text above is the 400 shade, made for the dark theme. On the light
+   theme it would fall well below the 4.5:1 contrast WCAG AA asks for, so the
+   light theme uses the 700 shade instead. */
+html:not(.dark) .badge-emerald {
+  color: #047857;
+}
+html:not(.dark) .badge-rose {
+  color: #be123c;
+}
+html:not(.dark) .badge-amber {
+  color: #b45309;
+}
+html:not(.dark) .badge-blue {
+  color: #1d4ed8;
+}
+html:not(.dark) .badge-slate {
+  color: #475569;
+}
+html:not(.dark) .badge-purple {
+  color: #6d28d9;
+}
+
+/* ─── Sync / connectivity state badges ────────────────────────────────────── */
+
+/* Base shared styles — each modifier provides the three color values. */
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.sync-badge .sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sync-online {
+  background: var(--sync-online-bg);
+  border-color: var(--sync-online-border);
+  color: var(--sync-online-text);
+}
+.sync-online .sync-dot {
+  background: var(--sync-online-dot);
+}
+
+.sync-offline {
+  background: var(--sync-offline-bg);
+  border-color: var(--sync-offline-border);
+  color: var(--sync-offline-text);
+}
+.sync-offline .sync-dot {
+  background: var(--sync-offline-dot);
+}
+
+.sync-syncing {
+  background: var(--sync-syncing-bg);
+  border-color: var(--sync-syncing-border);
+  color: var(--sync-syncing-text);
+}
+.sync-syncing .sync-dot {
+  background: var(--sync-syncing-dot);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+.sync-error {
+  background: var(--sync-error-bg);
+  border-color: var(--sync-error-border);
+  color: var(--sync-error-text);
+}
+.sync-error .sync-dot {
+  background: var(--sync-error-dot);
+}
+
+.sync-queued {
+  background: var(--sync-queued-bg);
+  border-color: var(--sync-queued-border);
+  color: var(--sync-queued-text);
+}
+.sync-queued .sync-dot {
+  background: var(--sync-queued-dot);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODAL BACKDROP
+═══════════════════════════════════════════════════════════════════════════ */
+
+.modal-backdrop {
+  background: rgba(2, 6, 23, 0.88);
+  backdrop-filter: blur(10px) saturate(0.8);
+  -webkit-backdrop-filter: blur(10px) saturate(0.8);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHART TOOLTIPS (Recharts override)
+═══════════════════════════════════════════════════════════════════════════ */
+
+.recharts-tooltip-wrapper {
+  outline: none !important;
+}
+
+.recharts-default-tooltip {
+  background: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SELECT OVERRIDE
+═══════════════════════════════════════════════════════════════════════════ */
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIALOG / MODAL BASE
+═══════════════════════════════════════════════════════════════════════════ */
+
+.modal-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAYMENT METHOD BUTTON
+═══════════════════════════════════════════════════════════════════════════ */
+
+.pay-method-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms ease;
+  letter-spacing: 0.02em;
+}
+
+.pay-method-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-3, var(--surface-2));
+  color: var(--foreground);
+}
+
+.pay-method-btn.active-cash,
+.pay-method-btn.active-card,
+.pay-method-btn.active-mobile,
+.pay-method-btn.active-gift {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: var(--shadow-xs);
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT SHELLS, MODAL CHROME & FORM PRIMITIVES
+   ───────────────────────────────────────────────────────────────────────────
+   Every class below replaced an inline `style={{ … }}` object in a component.
+
+   Most of them were not merely untidy — they were a light-mode bug. The modals
+   hard-coded hairlines as `rgba(255,255,255,0.07)`, which is exactly the *dark*
+   value of --border-subtle frozen in place. Under the light theme that draws
+   white on a white panel, so every divider in the payment, customer and receipt
+   modals disappeared. Same story for the `rgba(255,255,255,0.04/0.05/0.09)`
+   fills and borders: all of them are dark-theme values of --surface-2,
+   --input-bg and --input-border. Reading the tokens instead is what makes the
+   theme toggle actually reach these screens.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── App-level shells ────────────────────────────────────────────────────── */
+
+/* Full-screen canvas a screen paints on (Register). */
+.app-canvas {
+  background: var(--app-bg);
+}
+
+/* Sidebar, cart rail, mobile top bar and mobile nav sheet — the persistent
+   chrome around the active screen. */
+.app-panel {
+  background: var(--panel-bg);
+  border-color: var(--panel-border);
+}
+
+/* ─── Modal chrome ────────────────────────────────────────────────────────── */
+
+.modal-divider-top {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.modal-divider-bottom {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* The on-screen thermal receipt card. */
+.receipt-card {
+  background: var(--receipt-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ─── Form primitives ─────────────────────────────────────────────────────── */
+
+/* Wrapper around a control that should read as an inset well: the split-payment
+   row, the icon buttons beside it, the toolbar in ProductGrid. */
+.field-shell {
+  background: var(--surface-2);
+  border: 1px solid var(--input-border);
+}
+
+/* Divider between two controls sharing one shell (the method <select> and the
+   amount <input>). Logical, not `border-right` — the app ships an Arabic RTL
+   layout, where a physical right border lands on the wrong edge. */
+.field-shell-divider {
+  border-inline-end: 1px solid var(--border-strong);
+}
+
+/* A text/number input that carries its own background and border. */
+.input-shell {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-strong, inherit);
+}
+
+/* The focus treatment used to be two JS handlers per input, assigning
+   `e.target.style.borderColor` on focus and restoring the hard-coded resting
+   colour on blur. That is the same inline styling by another route, and the
+   restored value was the dark-theme border, so a focused-then-blurred input
+   kept a border the light theme never uses. */
+.input-shell:focus,
+.input-shell:focus-within {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
+}
+
+/* The single confirming action in a modal or primary trigger */
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: all var(--transition-fast);
+}
+
+.dark .btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-0.5px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn-secondary {
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* "+ Add payment" / "+ Add line" — an outlined, dashed affordance for
+   appending a row to a list. */
+.btn-dashed-add {
+  color: var(--primary);
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, transparent);
+  transition: background var(--transition-fast);
+}
+
+.btn-dashed-add:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* Explicit disabled state: cursor + dimming rather than relying on
+   component-level opacity utilities alone. */
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Destructive actions (delete, wipe, void, close shift with variance). */
+.btn-destructive {
+  background: #e11d48;
+  color: #ffffff;
+  border: 1px solid rgba(225, 29, 72, 0.3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: all var(--transition-fast);
+}
+
+.btn-destructive:hover:not(:disabled) {
+  background: #be123c;
+}
+
+.btn-destructive:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ─── Numeric display ──────────────────────────────────────────────────────── */
+
+/* Apply to any element that carries a financial or quantity value.
+   JetBrains Mono already provides tabular figures; this makes them opt-in for
+   spans that use a different font stack but still need stable alignment. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ─── Keyboard shortcut chip ──────────────────────────────────────────────── */
+
+/* Inline label for a keyboard shortcut or quick-cash denomination. Monospaced,
+   bordered, compact — POS terminal aesthetic without decorative weight. */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', 'Rubik', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--chip-text);
+  letter-spacing: 0.02em;
+}
+
+/* A pill that switches between two states (split payment on/off, a category
+   filter, edit mode). Base is the resting state; `.is-active`
+   are the engaged ones. */
+.toggle-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--chip-text);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.toggle-pill.is-active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  color: var(--primary);
+}
+
+.toggle-pill.is-selected {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-foreground);
+}
+
+/* ─── Cash tendering ──────────────────────────────────────────────────────── */
+
+.quick-cash-btn {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--chip-text);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.quick-cash-btn.is-active {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+/* Change-due readout. Fixed height so it lines up with the tendered input
+   beside it, whose height comes from its own padding. */
+.change-due-box {
+  height: 48px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+/* ─── Data-driven values ──────────────────────────────────────────────────── */
+/* These carry a value that only the component knows — a percentage from a
+   computed total, a per-category colour, a paper width in millimetres. The
+   value still arrives through the `style` attribute, but as a custom property,
+   so the rule that consumes it lives here with everything else rather than
+   being spelled out at each call site. */
+
+/* Product card in the register grid. The lifted stacking order and ghosting
+   while a card is dragged are the app's own decisions, so they live here;
+   only dnd-kit's per-frame transform stays on the element.
+   
+   Deliberately no `opacity: 1` in the base rule. These declarations are
+   unlayered, and unlayered CSS outranks anything in a cascade layer whatever
+   its specificity — so an explicit `opacity: 1` here silently beat Tailwind's
+   `opacity-50` (which lives in @layer utilities) and unavailable products
+   rendered at full strength while still being unclickable. Confirmed in
+   Chromium: computed opacity was 1 with the base rule, 0.5 without it. The
+   resting value is the initial one anyway, so there is nothing to restore. */
+.product-card {
+  z-index: 1;
+}
+
+/* Same reasoning in reverse: this one *should* outrank the utility, because a
+   card being dragged is a stronger state than a card being out of stock. */
+.product-card.is-dragging {
+  z-index: 50;
+  opacity: 0.4;
+}
+
+/* Horizontal proportion bar (Dashboard best-sellers, per-operator revenue,
+   customer spend; Fleet store share). */
+.bar-fill {
+  width: var(--bar-width, 0%);
+}
+
+/* Legend/series swatch tinted by chart data. */
+.swatch {
+  background-color: var(--swatch-color, transparent);
+}
+
+/* Receipt preview iframe, sized to the configured paper width. */
+.preview-frame {
+  width: var(--preview-width, 100%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRINT
+   ───────────────────────────────────────────────────────────────────────────
+   The QR menu card is the only thing that prints the app's own document —
+   the Z-report, product labels and thermal receipts each write their own
+   window, so their styles travel with them and cannot live here.
+
+   Scoped on `body:has(#print-area)` rather than bare `body *`. As an injected
+   <style> inside QRMenu the blanket hide could only ever apply while that
+   screen was mounted; in a global sheet it would apply to *any* print, so a
+   Ctrl+P from another screen would render a blank page. The :has() guard
+   restores that limit — the rule only engages when a print area exists.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media print {
+  body:has(#print-area) * {
+    visibility: hidden;
+  }
+
+  body:has(#print-area) #print-area,
+  body:has(#print-area) #print-area * {
+    visibility: visible;
+  }
+
+  #print-area {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 600px;
+    box-shadow: none;
+    border: none;
+    background: #ffffff !important;
+  }
+
+  #print-area h3,
+  #print-area p {
+    color: #000000 !important;
+  }
+}
