@@ -22,18 +22,17 @@ sync when you want several terminals to agree.
 
 Taken from the demo store (Zirr Café) on 28 Nov 2026.
 
-| Register and cart | Receipt |
-| --- | --- |
+| Register and cart                                                      | Receipt                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------ |
 | ![Register with a three-item cart](docs/screenshots/register-cart.jpg) | ![Payment receipt](docs/screenshots/receipt.jpg) |
 
-| Transaction log | Dashboard |
-| --- | --- |
+| Transaction log                                                       | Dashboard                                                       |
+| --------------------------------------------------------------------- | --------------------------------------------------------------- |
 | ![Transaction log with five sales](docs/screenshots/transactions.jpg) | ![Business analytics dashboard](docs/screenshots/dashboard.jpg) |
 
-| Best sellers on a tablet | Inventory on a tablet |
-| --- | --- |
+| Best sellers on a tablet                                                     | Inventory on a tablet                                                 |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | ![Best sellers and sales by category](docs/screenshots/analytics-tablet.jpg) | ![Catalog and inventory table](docs/screenshots/inventory-tablet.jpg) |
-
 
 ---
 
