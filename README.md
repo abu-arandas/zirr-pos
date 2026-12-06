@@ -18,10 +18,28 @@ Built with React 19, Vite, Tailwind CSS v4, Zustand and Electron. It works **off
 every sale is committed locally before anything touches the network — with optional Supabase
 sync when you want several terminals to agree.
 
+## Screenshots
+
+Taken from the demo store (Zirr Café) on 28 Nov 2026.
+
+| Register and cart | Receipt |
+| --- | --- |
+| ![Register with a three-item cart](docs/screenshots/register-cart.jpg) | ![Payment receipt](docs/screenshots/receipt.jpg) |
+
+| Transaction log | Dashboard |
+| --- | --- |
+| ![Transaction log with five sales](docs/screenshots/transactions.jpg) | ![Business analytics dashboard](docs/screenshots/dashboard.jpg) |
+
+| Best sellers on a tablet | Inventory on a tablet |
+| --- | --- |
+| ![Best sellers and sales by category](docs/screenshots/analytics-tablet.jpg) | ![Catalog and inventory table](docs/screenshots/inventory-tablet.jpg) |
+
+
 ---
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [What it does](#what-it-does)
 - [Getting started](#getting-started)
 - [Building](#building)
