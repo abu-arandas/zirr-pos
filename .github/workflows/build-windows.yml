@@ -14,11 +14,16 @@
 
 name: Build Windows Installer
 
+# Docs-only changes (top-level Markdown and docs/) skip the Windows build: it is the
+# heaviest job here, and Windows minutes count twice if this repository is ever private.
+# release-notes/ is not ignored, so a release still builds.
 on:
   push:
     branches: [main]
+    paths-ignore: ['*.md', 'docs/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['*.md', 'docs/**']
   # Deliberately input-free: build provenance only holds if the build output
   # cannot be steered by run parameters. Manually dispatching this workflow is
   # itself the signal that a human wants the result published — see the
