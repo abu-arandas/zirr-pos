@@ -38,6 +38,21 @@ DROP INDEX IF EXISTS memberships_user_store_key;
 CREATE UNIQUE INDEX memberships_user_store_key
   ON memberships (user_id, org_id, COALESCE(store_id, '__org__'));
 
+-- A surrogate primary key, so every row has a stable identity (replication,
+-- the Supabase table editor and the advisor's no_primary_key lint all want
+-- one). The natural key above stays the uniqueness rule; nothing in the app
+-- reads or writes id, and existing rows get one from the default.
+ALTER TABLE memberships ADD COLUMN IF NOT EXISTS id UUID NOT NULL DEFAULT gen_random_uuid();
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.memberships'::regclass AND contype = 'p'
+  ) THEN
+    ALTER TABLE memberships ADD CONSTRAINT memberships_pkey PRIMARY KEY (id);
+  END IF;
+END $$;
+
 -- 2. store_id on every synced table (nullable → backfilled below) ---------
 ALTER TABLE products      ADD COLUMN IF NOT EXISTS store_id TEXT REFERENCES stores(id);
 ALTER TABLE categories    ADD COLUMN IF NOT EXISTS store_id TEXT REFERENCES stores(id);
@@ -364,8 +379,10 @@ CREATE POLICY stores_write ON stores FOR ALL TO authenticated
   WITH CHECK (is_superadmin(org_id));
 
 DROP POLICY IF EXISTS memberships_self_read ON memberships;
+-- (SELECT auth.uid()) is evaluated once per query; a bare auth.uid() is
+-- re-evaluated for every row (Supabase advisor lint auth_rls_initplan).
 CREATE POLICY memberships_self_read ON memberships FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR is_superadmin(org_id));
+  USING (user_id = (SELECT auth.uid()) OR is_superadmin(org_id));
 
 DROP POLICY IF EXISTS memberships_admin_write ON memberships;
 CREATE POLICY memberships_admin_write ON memberships FOR ALL TO authenticated
