@@ -754,6 +754,21 @@ DROP INDEX IF EXISTS memberships_user_store_key;
 CREATE UNIQUE INDEX memberships_user_store_key
   ON memberships (user_id, org_id, COALESCE(store_id, '__org__'));
 
+-- A surrogate primary key, so every row has a stable identity (replication,
+-- the Supabase table editor and the advisor's no_primary_key lint all want
+-- one). The natural key above stays the uniqueness rule; nothing in the app
+-- reads or writes id, and existing rows get one from the default.
+ALTER TABLE memberships ADD COLUMN IF NOT EXISTS id UUID NOT NULL DEFAULT gen_random_uuid();
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'pos.memberships'::regclass AND contype = 'p'
+  ) THEN
+    ALTER TABLE memberships ADD CONSTRAINT memberships_pkey PRIMARY KEY (id);
+  END IF;
+END $$;
+
 -- 2. store_id on every synced table (nullable → backfilled below) ---------
 ALTER TABLE products      ADD COLUMN IF NOT EXISTS store_id TEXT REFERENCES stores(id);
 ALTER TABLE categories    ADD COLUMN IF NOT EXISTS store_id TEXT REFERENCES stores(id);
@@ -1076,8 +1091,10 @@ CREATE POLICY stores_write ON stores FOR ALL TO authenticated
   WITH CHECK (is_superadmin(org_id));
 
 DROP POLICY IF EXISTS memberships_self_read ON memberships;
+-- (SELECT auth.uid()) is evaluated once per query; a bare auth.uid() is
+-- re-evaluated for every row (Supabase advisor lint auth_rls_initplan).
 CREATE POLICY memberships_self_read ON memberships FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR is_superadmin(org_id));
+  USING (user_id = (SELECT auth.uid()) OR is_superadmin(org_id));
 
 DROP POLICY IF EXISTS memberships_admin_write ON memberships;
 CREATE POLICY memberships_admin_write ON memberships FOR ALL TO authenticated
@@ -1471,6 +1488,8 @@ ALTER TABLE stores ADD COLUMN IF NOT EXISTS company_id UUID
 ALTER TABLE memberships ADD COLUMN IF NOT EXISTS company_id UUID
   GENERATED ALWAYS AS (org_id::uuid) STORED REFERENCES zirr.companies (id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS stores_company_idx ON stores (company_id);
+-- Postgres does not index a foreign key for you: deleting a company scanned memberships to find the rows to cascade.
+CREATE INDEX IF NOT EXISTS memberships_company_idx ON memberships (company_id);
 
 -- org ids arrive from the client as text; a value that is not a uuid is simply nobody's company.
 CREATE OR REPLACE FUNCTION pos.company_of(p_org TEXT)
