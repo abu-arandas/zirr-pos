@@ -75,6 +75,14 @@ export function CustomerDisplay() {
     return () => clearInterval(timer);
   }, [clockLocale]);
 
+  // An idle display gets no broadcasts, so also re-read the saved settings
+  // every 15 seconds; one small IndexedDB read keeps a language switched at
+  // the till from waiting for the next sale.
+  useEffect(() => {
+    const timer = setInterval(() => void useSettingsStore.persist.rehydrate(), 15_000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     const unsubscribe = subscribeToCfd((payload) => {
       setCfdData(payload);
