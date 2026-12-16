@@ -30,8 +30,19 @@ import { currencyDigits, formatAmount } from '../lib/money';
  * See {@link CfdPayload}.
  */
 export function CustomerDisplay() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const settings = useSettingsStore((s) => s.settings);
+  const language = useSettingsStore((s) => s.language);
+
+  // This window has its own entry point, so App's language effect never runs
+  // here: without this the display stayed in English and left to right on a
+  // till set to Arabic. Same steps as App: catalogue, direction, lang, font.
+  useEffect(() => {
+    void i18n.changeLanguage(language);
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    document.documentElement.classList.toggle('font-arabic', language === 'ar');
+  }, [language, i18n]);
 
   const [cfdData, setCfdData] = useState<CfdPayload>({
     type: 'CFD_UPDATE',
@@ -50,20 +61,36 @@ export function CustomerDisplay() {
   const fmtAmount = (n: number) => formatAmount(n, cfdData.digits ?? currencyDigits(settings));
 
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [time, setTime] = useState(() =>
-    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-  );
+  // The clock follows the till's language, not the browser's, with Western
+  // digits in Arabic to match every amount on this screen.
+  const clockLocale = language === 'ar' ? 'ar-JO-u-nu-latn' : language;
+  const readClock = () =>
+    new Date().toLocaleTimeString(clockLocale, { hour: '2-digit', minute: '2-digit' });
+  const [time, setTime] = useState(readClock);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      setTime(new Date().toLocaleTimeString(clockLocale, { hour: '2-digit', minute: '2-digit' }));
     }, 1000);
+    return () => clearInterval(timer);
+  }, [clockLocale]);
+
+  // An idle display gets no broadcasts, so also re-read the saved settings
+  // every 15 seconds; one small IndexedDB read keeps a language switched at
+  // the till from waiting for the next sale.
+  useEffect(() => {
+    const timer = setInterval(() => void useSettingsStore.persist.rehydrate(), 15_000);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
     const unsubscribe = subscribeToCfd((payload) => {
       setCfdData(payload);
+      // The till's settings live in IndexedDB, which tells no other window when
+      // it changes, so a language switched while this display stays open would
+      // never reach it. Re-reading the saved settings on each broadcast picks
+      // the change up by the next scan or sale.
+      void useSettingsStore.persist.rehydrate();
     });
     return unsubscribe;
   }, []);
@@ -202,7 +229,7 @@ export function CustomerDisplay() {
                   so every terminal running this build showed one shop's menu
                   item at a price nobody had set. Nothing here is invented. */}
               <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900/90 to-zinc-950 p-8 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                <div className="absolute top-0 end-0 p-8 opacity-10 pointer-events-none">
                   <Sparkles size={160} />
                 </div>
                 <h3 className="text-2xl font-bold text-zinc-100 mb-2">

@@ -9,4 +9,7 @@ export const common = {
   close: 'Close',
   dismiss: 'Dismiss notification',
   id: 'ID: {{id}}',
+  barcodeLabel: 'Barcode {{data}}',
+  menuServerFailed:
+    "The QR menu server couldn't start, so the menu won't open on customers' phones.",
 };

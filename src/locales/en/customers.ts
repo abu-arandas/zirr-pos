@@ -21,7 +21,7 @@ export const customers = {
   noLinkedSales: 'NO LINKED SALES ON FILE',
   completed: 'Completed',
   refunded: 'Refunded',
-  crmProfileOffline: 'CRM Profile Offline',
+  crmProfileOffline: 'No customer selected',
   selectClientCard:
     'Select any client card from the CRM directory list to audit loyalty logs and transaction logs.',
   editCustomerRecord: 'Edit Customer Record',

@@ -218,7 +218,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                 </div>
 
                 <div className="hidden lg:flex items-center justify-center pt-6 text-muted-foreground">
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} className="rtl:rotate-180" />
                 </div>
 
                 {/* Targets */}

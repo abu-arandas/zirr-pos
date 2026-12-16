@@ -31,7 +31,10 @@ import { useMoney } from '../lib/useMoney';
 export default function Customers() {
   const { amount: fmtAmount, digits } = useMoney();
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Dates follow the till's language, with Western digits in Arabic like every
+  // other figure on this screen.
+  const dateLocale = i18n.language === 'ar' ? 'ar-JO-u-nu-latn' : i18n.language;
   const { customers, handleAddCustomer, handleUpdateCustomer, handleDeleteCustomer } =
     useCustomerStore();
   const { transactions } = useTransactionStore();
@@ -308,7 +311,7 @@ export default function Customers() {
                           {cust.phone && (
                             <span className="flex items-center gap-1 font-mono">
                               <Phone size={11} className="text-muted-foreground shrink-0" />{' '}
-                              {cust.phone}
+                              <span dir="ltr">{cust.phone}</span>
                             </span>
                           )}
                         </div>
@@ -446,7 +449,7 @@ export default function Customers() {
                               #{tx.id.substring(0, 8)}
                             </span>
                             <span className="text-[10px] text-muted-foreground mt-0.5 block font-mono">
-                              {new Date(tx.date).toLocaleDateString()}
+                              {new Date(tx.date).toLocaleDateString(dateLocale)}
                             </span>
                           </div>
                           <div className="text-end">
@@ -552,6 +555,7 @@ export default function Customers() {
                     <input
                       id="form-cust-phone"
                       type="tel"
+                      dir="auto"
                       placeholder={t('customers.phonePlaceholder')}
                       value={custPhone}
                       onChange={(e) => setCustPhone(e.target.value)}
@@ -569,6 +573,7 @@ export default function Customers() {
                     <input
                       id="form-cust-email"
                       type="email"
+                      dir="auto"
                       placeholder={t('customers.emailPlaceholder')}
                       value={custEmail}
                       onChange={(e) => setCustEmail(e.target.value)}

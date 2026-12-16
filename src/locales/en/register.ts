@@ -55,6 +55,8 @@ export const register = {
   payMobile: 'Mobile',
   payGift: 'Gift Card',
   loyaltyPointsLabel: 'loyalty points',
+  pointsCount_one: '{{count}} pt',
+  pointsCount_other: '{{count}} pts',
   amountToPay: 'Amount to pay:',
   quickCashPay: 'Quick Cash Pay',
   cashTendered: 'Cash Tendered',
