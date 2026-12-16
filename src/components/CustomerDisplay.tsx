@@ -78,6 +78,11 @@ export function CustomerDisplay() {
   useEffect(() => {
     const unsubscribe = subscribeToCfd((payload) => {
       setCfdData(payload);
+      // The till's settings live in IndexedDB, which tells no other window when
+      // it changes, so a language switched while this display stays open would
+      // never reach it. Re-reading the saved settings on each broadcast picks
+      // the change up by the next scan or sale.
+      void useSettingsStore.persist.rehydrate();
     });
     return unsubscribe;
   }, []);
