@@ -13,6 +13,8 @@ ALTER TABLE stores ADD COLUMN IF NOT EXISTS company_id UUID
 ALTER TABLE memberships ADD COLUMN IF NOT EXISTS company_id UUID
   GENERATED ALWAYS AS (org_id::uuid) STORED REFERENCES zirr.companies (id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS stores_company_idx ON stores (company_id);
+-- Postgres does not index a foreign key for you: deleting a company scanned memberships to find the rows to cascade.
+CREATE INDEX IF NOT EXISTS memberships_company_idx ON memberships (company_id);
 
 -- org ids arrive from the client as text; a value that is not a uuid is simply nobody's company.
 CREATE OR REPLACE FUNCTION pos.company_of(p_org TEXT)
