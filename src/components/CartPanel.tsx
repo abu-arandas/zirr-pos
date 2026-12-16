@@ -371,7 +371,7 @@ const CartPanel = ({
                   ? `${discountInput}%`
                   : discountType === 'fixed'
                     ? `${settings.currency}${discountInput}`
-                    : `${loyaltyPointsToUse} pts`}
+                    : t('register.pointsCount', { count: loyaltyPointsToUse })}
               </strong>
             </span>
             <button
@@ -401,7 +401,7 @@ const CartPanel = ({
                   className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-medium transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <Percent size={11} />
-                  <span dir="ltr">{t('register.addPercent')}</span>
+                  <span>{t('register.addPercent')}</span>
                 </button>
                 <button
                   onClick={() => {

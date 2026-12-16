@@ -9,4 +9,6 @@ export const common = {
   close: 'إغلاق',
   dismiss: 'إغلاق الإشعار',
   id: 'المعرّف: {{id}}',
+  barcodeLabel: 'باركود {{data}}',
+  menuServerFailed: 'تعذّر تشغيل خادم قائمة QR، فلن تفتح القائمة على هواتف الزبائن.',
 };

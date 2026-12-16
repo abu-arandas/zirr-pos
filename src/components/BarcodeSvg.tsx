@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { code128Modules, BarcodeSvgOptions } from '../lib/printing/barcode';
 
 interface BarcodeSvgProps {
@@ -11,6 +12,7 @@ interface BarcodeSvgProps {
  * it prints crisply and needs no network fetch.
  */
 export function BarcodeSvg({ data, options = {} }: BarcodeSvgProps) {
+  const { t } = useTranslation();
   const height = options.height ?? 44;
   const mw = options.moduleWidth ?? 1.6;
 
@@ -48,9 +50,9 @@ export function BarcodeSvg({ data, options = {} }: BarcodeSvgProps) {
       fill="#000"
       shapeRendering="crispEdges"
       role="img"
-      aria-label={`Barcode ${data}`}
+      aria-label={t('common.barcodeLabel', { data })}
     >
-      <title>{`Barcode ${data}`}</title>
+      <title>{t('common.barcodeLabel', { data })}</title>
       {rects}
     </svg>
   );

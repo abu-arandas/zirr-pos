@@ -254,10 +254,12 @@ export default function App() {
   useEffect(() => {
     if (!window.electronAPI?.onMenuServerError) return;
     return window.electronAPI.onMenuServerError((msg) => {
+      // The main process sends a technical English line; the operator gets a
+      // translated one and the detail stays in the log.
       console.error('QR Menu Server Error:', msg);
-      notify(msg, 'error');
+      notify(t('common.menuServerFailed'), 'error');
     });
-  }, []);
+  }, [t]);
 
   // A screen is viewable if the terminal role allows it, the business profile
   // offers it, AND, for the super-admin Fleet board, the cloud account resolved
