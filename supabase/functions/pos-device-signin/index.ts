@@ -5,8 +5,9 @@
 // screen, and the Windows app runs from a file where the box cannot load. So the app calls this function instead
 // (src/lib/supabase/client.ts, signInDevice), which signs in with the service role: Supabase does not ask the service
 // role for a token. To keep this from becoming a way around the bot check, it only signs in accounts that use POS,
-// and stops an account after 5 wrong passwords and an address after 20, for 15 minutes (pos.device_signin_check,
-// supabase/zirr/bridge.sql section 10).
+// and every try is written down under a lock on its account before its password is checked, so an account gets 5 tries
+// and an address 20 in 15 minutes, however many are sent at once (pos.device_signin_begin, supabase/zirr/bridge.sql
+// section 10). A try that signs in is struck off again (pos.device_signin_passed).
 //
 // Deploy: supabase functions deploy pos-device-signin --no-verify-jwt
 // It needs nothing beyond the SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY every function is given.
@@ -39,7 +40,7 @@ const asService = {
 };
 
 /** Calls one of the pos schema's service-role functions. */
-async function rpc(name: string, args: Record<string, string>): Promise<unknown> {
+async function rpc(name: string, args: Record<string, string | number>): Promise<unknown> {
   const res = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: { ...asService, 'Content-Profile': 'pos' },
@@ -49,10 +50,16 @@ async function rpc(name: string, args: Record<string, string>): Promise<unknown>
   return res.status === 204 ? null : await res.json();
 }
 
-/** The caller's address, as Supabase's edge saw it. */
+/**
+ * The caller's address, from the headers Supabase's edge sets itself. X-Forwarded-For is not used: its first entry is
+ * whatever the caller sent. With neither header the address is 'unknown', and only the per-account limit applies.
+ */
 function callerIp(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for') ?? '';
-  return forwarded.split(',')[0].trim() || 'unknown';
+  for (const name of ['cf-connecting-ip', 'x-real-ip']) {
+    const value = (req.headers.get(name) ?? '').trim();
+    if (value && value.length <= 64 && !value.includes(',')) return value;
+  }
+  return 'unknown';
 }
 
 /** The body's email and password, or null when they are not plausible. */
@@ -81,26 +88,28 @@ Deno.serve(async (req) => {
   const ip = callerIp(req);
 
   try {
-    const verdict = await rpc('device_signin_check', { p_email: given.email, p_ip: ip });
-    if (verdict === 'wait') return reply(429, { error: 'wait' });
-    if (verdict !== 'ok') return reply(401, { error: 'invalid' });
+    const begun = (await rpc('device_signin_begin', { p_email: given.email, p_ip: ip })) as {
+      verdict?: unknown;
+      attempt?: unknown;
+    } | null;
+    if (begun?.verdict === 'wait') return reply(429, { error: 'wait' });
+    if (begun?.verdict !== 'ok' || typeof begun.attempt !== 'number') return reply(401, { error: 'invalid' });
 
     // The service role's own password grant: Supabase skips its CAPTCHA check for it.
     const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
       method: 'POST',
-      headers: { ...asService, 'X-Forwarded-For': ip },
+      headers: asService,
       body: JSON.stringify({ email: given.email, password: given.password }),
     });
-    if (res.status === 400 || res.status === 401 || res.status === 422) {
-      await rpc('device_signin_failed', { p_email: given.email, p_ip: ip });
-      return reply(401, { error: 'invalid' });
-    }
+    // A wrong password needs nothing more: its try is already written down.
+    if (res.status === 400 || res.status === 401 || res.status === 422) return reply(401, { error: 'invalid' });
     if (res.status === 429) return reply(429, { error: 'wait' });
     if (!res.ok) return reply(502, { error: 'unavailable' });
     const session = (await res.json()) as { access_token?: unknown; refresh_token?: unknown };
     if (typeof session.access_token !== 'string' || typeof session.refresh_token !== 'string') {
       return reply(502, { error: 'unavailable' });
     }
+    await rpc('device_signin_passed', { p_attempt: begun.attempt });
     return reply(200, { access_token: session.access_token, refresh_token: session.refresh_token });
   } catch (err) {
     console.error('pos-device-signin:', err instanceof Error ? err.message : err);
