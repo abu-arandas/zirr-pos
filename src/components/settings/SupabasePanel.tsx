@@ -3,6 +3,8 @@ import type { TFunction } from 'i18next';
 import { Cloud, DownloadCloud, RefreshCw, Save, Store, UploadCloud } from 'lucide-react';
 import type { SupabaseConfig } from '../../types';
 import { ZIRR_CLOUD, isZirrCloud } from '../../lib/supabase/zirrCloud';
+import { turnstileOn } from '../../lib/turnstile';
+import { TurnstileBox } from './TurnstileBox';
 
 export interface SupabasePanelProps {
   t: TFunction;
@@ -24,7 +26,8 @@ export interface SupabasePanelProps {
   onTest(): void | Promise<void>;
   onPull(): void | Promise<void>;
   onPush(): void | Promise<void>;
-  onStartShop(company: string, storeName: string): void | Promise<void>;
+  /** [captchaToken]: the Turnstile box's answer, in a build that shows it (src/lib/turnstile.ts). */
+  onStartShop(company: string, storeName: string, captchaToken?: string): void | Promise<void>;
 }
 
 /**
@@ -55,6 +58,14 @@ export function SupabasePanel({
 }: SupabasePanelProps) {
   const [shopCompany, setShopCompany] = useState('');
   const [shopStore, setShopStore] = useState('');
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanRound, setHumanRound] = useState(0);
+  const startShop = async () => {
+    const token = humanToken ?? undefined;
+    await onStartShop(shopCompany, shopStore, token);
+    // A token works once: the box asks again for the next try.
+    if (token) setHumanRound((r) => r + 1);
+  };
   const zirr = isZirrCloud(sbUrl);
   return (
     <div className="bg-card border border-border rounded-xl max-w-3xl mx-auto overflow-hidden shadow-2xs">
@@ -255,9 +266,17 @@ export function SupabasePanel({
                 />
               </div>
             </div>
+            {turnstileOn && (
+              <TurnstileBox
+                t={t}
+                action="pos-start-shop"
+                round={humanRound}
+                onToken={setHumanToken}
+              />
+            )}
             <button
               type="button"
-              onClick={() => onStartShop(shopCompany, shopStore)}
+              onClick={startShop}
               disabled={busy !== null}
               className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
             >

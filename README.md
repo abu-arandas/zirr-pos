@@ -275,8 +275,26 @@ POS subscription is open. One company's terminals never see another's catalogue,
 The app picks the `pos` schema from the project URL (`src/lib/supabase/zirrCloud.ts`); a self-hosted project keeps
 `public`. The migration is generated from the `src/db` scripts by `npm run build:cloud-schema`, so the two never
 drift; `npm run check:cloud-schema` fails when it is stale, and `npm run check:cloud-sql` builds it on a local
-Postgres and runs `supabase/tests` (the isolation tests in `pos_cloud_test.sql` and the policy contract in
-`verify_policies_test.sql`).
+Postgres and runs `supabase/tests` (the isolation tests in `pos_cloud_test.sql`, the policy contract in
+`verify_policies_test.sql` and the till sign-in limits in `device_signin_test.sql`).
+
+#### Bot check (Cloudflare Turnstile)
+
+The shared sign-in can ask every password sign-in for a Cloudflare Turnstile token (Supabase: Authentication →
+Attack Protection → CAPTCHA). A till has nobody to tick a box, and the Windows app runs from a file, where the box
+cannot load, so tills sign in another way:
+
+- When a password sign-in comes back `captcha_failed`, the terminal signs in through the `pos-device-signin` Edge
+  Function instead (`src/lib/supabase/client.ts`) and keeps doing so. The function signs in with the service role,
+  which Supabase asks for no token, but only accounts that use POS (a POS membership, or the owner or an admin of a
+  company with Zirr POS), and an account waits 15 minutes after 5 wrong passwords, an address after 20
+  (`pos.device_signin_check`, bridge.sql section 10). Deploy it before the switch goes on:
+  `supabase functions deploy pos-device-signin --no-verify-jwt`, then apply
+  `supabase/migrations/20261217120000_pos_device_signin.sql`.
+- A new owner's account has no POS yet, so the function refuses it. With the switch on, open the shop from the web
+  POS, built with `VITE_TURNSTILE_SITE_KEY` (the widget's public site key): **Start my shop** then shows the box.
+  The Windows app never shows it.
+- With the switch off, nothing changes: tills sign in with their password as before.
 
 ### Your own Supabase project
 
