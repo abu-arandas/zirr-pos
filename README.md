@@ -295,6 +295,8 @@ cannot load, so tills sign in another way:
   POS, built with `VITE_TURNSTILE_SITE_KEY` (the widget's public site key): **Start my shop** then shows the box.
   The Windows app never shows it.
 - With the switch off, nothing changes: tills sign in with their password as before.
+- Supabase Auth may count every sign-in through the function as one address. That is fine for a few dozen tills;
+  watch for `wait` answers as the fleet grows.
 
 ### Your own Supabase project
 
