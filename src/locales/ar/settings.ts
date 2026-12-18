@@ -92,6 +92,8 @@ export const settings = {
   startShopWorking: 'جارٍ البدء…',
   startShopMissing: 'أدخل اسم الشركة واسم المتجر.',
   startShopSignIn: 'تعذّر تسجيل الدخول بهذا البريد وكلمة المرور.',
+  humanCheckMissing: 'أشّر أولًا على المربع الذي يؤكد أنك شخص حقيقي.',
+  humanCheckNotLoaded: 'لم يُحمَّل التحقق من أنك شخص حقيقي. تحقّق من اتصالك وافتح الصفحة من جديد.',
   startShopTaken: 'معرّف المتجر هذا مستخدم. اضغط ابدأ متجري مرة أخرى.',
   startShopFailed: 'تعذّر بدء المتجر. تحقق من الاتصال وحاول مرة أخرى.',
   startShopDone: '{{store}} مفتوح الآن على Zirr Cloud. اضغط اختبار الاتصال لرفع بيانات هذا الجهاز.',

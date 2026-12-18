@@ -275,8 +275,30 @@ POS subscription is open. One company's terminals never see another's catalogue,
 The app picks the `pos` schema from the project URL (`src/lib/supabase/zirrCloud.ts`); a self-hosted project keeps
 `public`. The migration is generated from the `src/db` scripts by `npm run build:cloud-schema`, so the two never
 drift; `npm run check:cloud-schema` fails when it is stale, and `npm run check:cloud-sql` builds it on a local
-Postgres and runs `supabase/tests` (the isolation tests in `pos_cloud_test.sql` and the policy contract in
-`verify_policies_test.sql`).
+Postgres and runs `supabase/tests` (the isolation tests in `pos_cloud_test.sql`, the policy contract in
+`verify_policies_test.sql` and the till sign-in limits in `device_signin_test.sql`).
+
+#### Bot check (Cloudflare Turnstile)
+
+The shared sign-in can ask every password sign-in for a Cloudflare Turnstile token (Supabase: Authentication →
+Attack Protection → CAPTCHA). A till has nobody to tick a box, and the Windows app runs from a file, where the box
+cannot load, so tills sign in another way:
+
+- When a password sign-in comes back `captcha_failed`, the terminal signs in through the `pos-device-signin` Edge
+  Function instead (`src/lib/supabase/client.ts`) and keeps doing so. The function signs in with the service role,
+  which Supabase asks for no token, but only accounts that use POS (a POS membership, or the owner or an admin of a
+  company with Zirr POS). Every try is written down under a lock on its account before its password is checked, so
+  an account gets 5 tries and an address 20 in 15 minutes, even when they are sent at once; a try that signs in no
+  longer counts (`pos.device_signin_begin`, bridge.sql section 10). The address comes from the `cf-connecting-ip` or
+  `x-real-ip` header Supabase's edge sets, never from `X-Forwarded-For`. Deploy it before the switch goes on:
+  `supabase functions deploy pos-device-signin --no-verify-jwt`, then apply
+  `supabase/migrations/20261217120000_pos_device_signin.sql`.
+- A new owner's account has no POS yet, so the function refuses it. With the switch on, open the shop from the web
+  POS, built with `VITE_TURNSTILE_SITE_KEY` (the widget's public site key): **Start my shop** then shows the box.
+  The Windows app never shows it.
+- With the switch off, nothing changes: tills sign in with their password as before.
+- Supabase Auth may count every sign-in through the function as one address. That is fine for a few dozen tills;
+  watch for `wait` answers as the fleet grows.
 
 ### Your own Supabase project
 

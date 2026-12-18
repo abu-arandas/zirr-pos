@@ -91,6 +91,9 @@ export const settings = {
   startShopWorking: 'Starting…',
   startShopMissing: 'Enter a company name and a store name.',
   startShopSignIn: 'Could not sign in with that email and password.',
+  humanCheckMissing: 'Tick the box that says you are a person first.',
+  humanCheckNotLoaded:
+    'The check that you are a person did not load. Check your connection and open the page again.',
   startShopTaken: 'That store id is taken. Press Start my shop again.',
   startShopFailed: 'Could not start the shop. Check the connection and try again.',
   startShopDone: '{{store}} is open on Zirr Cloud. Press Test Connection to upload this terminal.',

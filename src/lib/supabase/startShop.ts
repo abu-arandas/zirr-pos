@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient, signInDevice } from './client';
 import { ZIRR_CLOUD, newStoreId } from './zirrCloud';
 
@@ -15,10 +16,16 @@ export async function startZirrShop(input: {
   authPassword: string;
   company: string;
   storeName: string;
+  /** The Turnstile box's answer, from a web build that shows it (src/lib/turnstile.ts). */
+  captchaToken?: string;
 }): Promise<StartShopResult> {
   const client = getSupabaseClient(ZIRR_CLOUD.url, ZIRR_CLOUD.anonKey);
   if (!client) return { ok: false, reason: 'failed' };
-  const signedIn = await signInDevice(client, input.authEmail.trim(), input.authPassword);
+  // A new owner's account has no POS yet, so the till sign-in function would refuse it: with the bot check on, the
+  // person proves themselves with the box instead.
+  const signedIn = input.captchaToken
+    ? await signInWithToken(client, input.authEmail.trim(), input.authPassword, input.captchaToken)
+    : await signInDevice(client, input.authEmail.trim(), input.authPassword);
   if (!signedIn || !input.authEmail.trim() || !input.authPassword) {
     return { ok: false, reason: 'signin' };
   }
@@ -34,4 +41,21 @@ export async function startZirrShop(input: {
     return { ok: false, reason: error.code === '23505' ? 'taken' : 'failed' };
   }
   return { ok: true, storeId };
+}
+
+/** A person's own sign-in with the Turnstile box's answer, for a project whose CAPTCHA protection is on. */
+async function signInWithToken(
+  client: SupabaseClient,
+  email: string,
+  password: string,
+  captchaToken: string,
+): Promise<boolean> {
+  if (!email || !password) return false;
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken },
+  });
+  if (error) console.warn('Supabase sign-in to start a shop failed:', error.message);
+  return !error;
 }
