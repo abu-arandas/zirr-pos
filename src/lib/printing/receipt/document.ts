@@ -1,4 +1,4 @@
-import i18n from '../../i18n';
+import { receiptIsRtl, receiptT } from '../receiptLanguage';
 import { escapeHtml as esc } from '../../utils/formatting';
 import { RECEIPT_MARGIN_MM, safeFontFamily } from '../receiptFormat';
 
@@ -23,7 +23,7 @@ export function receiptDocHtml(
   // data: URL, or the settings preview iframe — so it inherits nothing from the
   // app: not the <html dir>, not the bundled Rubik face. Both have to be
   // restated here or an Arabic receipt comes out unshaped and left-aligned.
-  const rtl = i18n.language === 'ar';
+  const rtl = receiptIsRtl();
   const lang = rtl ? 'ar' : 'en';
   // Arabic needs a face that actually has the script. The app's own Rubik is
   // not reachable from this document (separate origin for the data: URL, and
@@ -41,7 +41,7 @@ export function receiptDocHtml(
   return `<html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}">
       <head>
         <meta charset="utf-8" />
-        <title>${esc(i18n.t('receiptCfg.docTitle'))}</title>
+        <title>${esc(receiptT('receiptCfg.docTitle'))}</title>
         <style>
           /* The roll is a hard edge. Without border-box the padding below was
              ADDED to the roll width, so the document came out 2x${RECEIPT_MARGIN_MM}mm wider

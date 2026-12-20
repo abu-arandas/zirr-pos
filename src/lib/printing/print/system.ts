@@ -3,6 +3,7 @@ import { resolveCustomerLayout, resolveKitchenLayout } from '../receiptFormat';
 import { buildKitchenTicketHtml, buildReceiptHtml } from '../receipt/generator';
 import { openSystemPrintWindow } from './transport/system';
 import type { PrintOutcome } from './types';
+import { withReceiptLanguage } from '../receiptLanguage';
 
 /**
  * Opens a print window for one or more receipts on the "system" printer type;
@@ -20,10 +21,13 @@ export function printTransactions(
 
   const L = resolveCustomerLayout(layout, printerConfig);
   const rollWidth = printerConfig.paperSize === '58mm' ? '58mm' : '80mm';
-  const receiptsHtml = txs
-    .map((tx) => buildReceiptHtml(tx, settings, printerConfig, L))
-    .join('<div class="page-break"></div>');
-  return openSystemPrintWindow(receiptsHtml, rollWidth, L.fontFamily, L.fontSizePx);
+  // The print window's dir, lang and font stack follow the receipt, not the till.
+  return withReceiptLanguage(printerConfig, () => {
+    const receiptsHtml = txs
+      .map((tx) => buildReceiptHtml(tx, settings, printerConfig, L))
+      .join('<div class="page-break"></div>');
+    return openSystemPrintWindow(receiptsHtml, rollWidth, L.fontFamily, L.fontSizePx);
+  });
 }
 
 /**
@@ -40,10 +44,12 @@ export function printKitchenTicketSystem(
   if (printerConfig.type !== 'system') return 'esc-pos';
   const L = resolveKitchenLayout(layout);
   const rollWidth = printerConfig.paperSize === '58mm' ? '58mm' : '80mm';
-  return openSystemPrintWindow(
-    buildKitchenTicketHtml(tx, settings, stationName, L),
-    rollWidth,
-    L.fontFamily,
-    L.fontSizePx,
+  return withReceiptLanguage(printerConfig, () =>
+    openSystemPrintWindow(
+      buildKitchenTicketHtml(tx, settings, stationName, L),
+      rollWidth,
+      L.fontFamily,
+      L.fontSizePx,
+    ),
   );
 }

@@ -4,7 +4,7 @@
 // helpers. The renderers (escpos.ts, receipt/, print/) consume these.
 
 import { PrinterConfig, ReceiptLayout, ReceiptToggles } from '../../types';
-import i18n from '../i18n';
+import { receiptLanguage, receiptT, type ReceiptLang } from './receiptLanguage';
 
 /**
  * The TAX line's label, without its trailing colon.
@@ -22,7 +22,7 @@ import i18n from '../i18n';
  * either way.
  */
 export function taxLineLabel(taxRate: number | undefined): string {
-  const base = i18n.t('history.tax').replace(':', '');
+  const base = receiptT('history.tax').replace(':', '');
   return taxRate !== undefined && taxRate > 0 ? `${base} (${taxRate}%)` : base;
 }
 
@@ -31,8 +31,15 @@ export function taxLineLabel(taxRate: number | undefined): string {
  * tokens are matched first (yyyy before yy, MM before M, …) so patterns like
  * 'yyyy-MM-dd' and 'h:mm a' resolve correctly. Unknown characters pass through
  * as literal separators.
+ *
+ * `a` is the meridiem in the receipt's language: AM/PM in English, ص/م in
+ * Arabic, so an Arabic receipt carries no stray English word in its time.
  */
-export function formatDateTime(date: Date, pattern: string): string {
+export function formatDateTime(
+  date: Date,
+  pattern: string,
+  lang: ReceiptLang = receiptLanguage(),
+): string {
   const h24 = date.getHours();
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -51,7 +58,7 @@ export function formatDateTime(date: Date, pattern: string): string {
     m: String(date.getMinutes()),
     ss: pad(date.getSeconds()),
     s: String(date.getSeconds()),
-    a: h24 < 12 ? 'AM' : 'PM',
+    a: lang === 'ar' ? (h24 < 12 ? 'ص' : 'م') : h24 < 12 ? 'AM' : 'PM',
   };
   return pattern.replace(/yyyy|yy|MM|M|dd|d|HH|H|hh|h|mm|m|ss|s|a/g, (tok) => map[tok] ?? tok);
 }

@@ -2,6 +2,7 @@ import { SaleTransaction, StoreSettings, PrinterConfig, ReceiptLayout } from '..
 import { DocRow, buildReceiptDoc, buildKitchenDoc } from './receiptDoc';
 import { code128ModuleWidth } from './barcode';
 import { RASTER_WIDTH } from './escposRaster';
+import { withReceiptLanguage } from './receiptLanguage';
 
 // Minimal ESC/POS command encoder. Produces the raw byte stream a thermal
 // printer understands, independent of transport (Web Serial, network socket,
@@ -234,7 +235,8 @@ export function encodeKitchenTicket(
   const b = new EscPosBuilder();
   b.init();
   renderDoc(
-    buildKitchenDoc(tx, settings, stationName, layout),
+    // A kitchen ticket prints in the same language the store chose for receipts.
+    withReceiptLanguage(printerConfig, () => buildKitchenDoc(tx, settings, stationName, layout)),
     width,
     b,
     RASTER_WIDTH[printerConfig.paperSize],

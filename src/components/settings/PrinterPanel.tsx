@@ -1,9 +1,10 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { TFunction } from 'i18next';
 import { motion } from 'motion/react';
-import { Receipt, Save, type LucideIcon } from 'lucide-react';
+import { Printer, Receipt, Save, type LucideIcon } from 'lucide-react';
 import type { PrinterConfig, ReceiptLayout } from '../../types';
 import ReceiptSettingsPanel from '../ReceiptSettingsPanel';
+import { RECEIPT_LANGUAGES } from '../../lib/printing/receiptLanguage';
 import type { PrinterDiscovery } from './ConnectedPrinters';
 import { ConnectedPrinters, printerRowActionClass } from './ConnectedPrinters';
 
@@ -29,6 +30,8 @@ export interface PrinterPanelProps {
   onUseSystemPrinter(name: string): void;
   onAutoScanPrintersChange(value: boolean): void;
   onSavePrinter(): void;
+  /** Prints a sample sale with the unsaved form, so a setting can be tried first. */
+  onTestPrint(): void;
   onReceiptLayoutChange(value: ReceiptLayout): void;
 }
 
@@ -49,6 +52,7 @@ export function PrinterPanel({
   onUseSystemPrinter,
   onAutoScanPrintersChange,
   onSavePrinter,
+  onTestPrint,
   onReceiptLayoutChange,
 }: PrinterPanelProps) {
   // Also used outside the list: the OS-printer datalist and the auto-scan toggle.
@@ -161,6 +165,43 @@ export function PrinterPanel({
             <option value="58mm">58mm</option>
             <option value="80mm">80mm</option>
           </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="set-receipt-language"
+            className="block text-xs font-medium text-muted-foreground mb-1.5"
+          >
+            {t('settings.receiptLanguage')}
+          </label>
+          <select
+            id="set-receipt-language"
+            aria-describedby="set-receipt-language-hint"
+            value={printerForm.receiptLanguage ?? 'app'}
+            onChange={(e) =>
+              onPrinterFormChange({
+                ...printerForm,
+                receiptLanguage: e.target.value as NonNullable<PrinterConfig['receiptLanguage']>,
+              })
+            }
+            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+          >
+            {RECEIPT_LANGUAGES.map((lang) => (
+              <option key={lang} value={lang}>
+                {lang === 'app'
+                  ? t('settings.receiptLanguageApp')
+                  : lang === 'ar'
+                    ? t('settings.arabic')
+                    : t('settings.english')}
+              </option>
+            ))}
+          </select>
+          <p
+            id="set-receipt-language-hint"
+            className="mt-1.5 text-[11px] text-muted-foreground leading-relaxed"
+          >
+            {t('settings.receiptLanguageHint')}
+          </p>
         </div>
 
         {printerForm.type === 'network' && (
@@ -284,7 +325,19 @@ export function PrinterPanel({
         )}
       </div>
 
-      <div className="pt-2 flex justify-end">
+      <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
+        <p className="me-auto text-[11px] text-muted-foreground leading-relaxed">
+          {t('settings.testPrintHint')}
+        </p>
+        <button
+          id="test-print-btn"
+          type="button"
+          onClick={onTestPrint}
+          className="btn-secondary h-9 px-4 text-xs font-medium gap-1.5"
+        >
+          <Printer size={15} />
+          {t('settings.testPrint')}
+        </button>
         <button
           id="save-printer-btn"
           onClick={onSavePrinter}
@@ -306,6 +359,7 @@ export function PrinterPanel({
         </p>
         <ReceiptSettingsPanel
           kind="customer"
+          printerConfig={printerForm}
           layout={receiptLayout}
           onChange={onReceiptLayoutChange}
         />

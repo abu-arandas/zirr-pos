@@ -1,4 +1,4 @@
-import i18n from '../../../i18n';
+import { receiptT, withReceiptLanguage } from '../../receiptLanguage';
 import { currencyDigits, formatMoney } from '../../../money';
 import { code128SvgMm } from '../../barcode';
 import { escapeHtml as esc } from '../../../utils/formatting';
@@ -25,7 +25,7 @@ const FALLBACK_LOGO_SVG =
 // untranslated and reads as a stray English word on an Arabic receipt.
 function payMethodLabel(method: string): string {
   const key = `register.pay${method.charAt(0).toUpperCase()}${method.slice(1)}`;
-  return i18n.t(key, method.toUpperCase());
+  return receiptT(key, method.toUpperCase());
 }
 
 /**
@@ -85,6 +85,16 @@ export function buildReceiptHtml(
   printerConfig: PrinterConfig,
   layout?: ReceiptLayout,
 ): string {
+  // In the store's receipt language, whatever language the till is in.
+  return withReceiptLanguage(printerConfig, () => receiptHtml(tx, settings, printerConfig, layout));
+}
+
+function receiptHtml(
+  tx: SaleTransaction,
+  settings: StoreSettings,
+  printerConfig: PrinterConfig,
+  layout?: ReceiptLayout,
+): string {
   const cur = settings.currency;
   const d = new Date(tx.date);
   const itemCount = tx.items.reduce((s, i) => s + i.quantity, 0);
@@ -101,16 +111,20 @@ export function buildReceiptHtml(
   const logo = safeImageUrl(settings.storeLogo);
 
   const meta = [
-    S.date ? pairRow(i18n.t('history.date'), formatDateTime(d, L.dateFormat), { ltr: true }) : '',
+    S.date ? pairRow(receiptT('history.date'), formatDateTime(d, L.dateFormat), { ltr: true }) : '',
     S.time
-      ? pairRow(`${i18n.t('receiptCfg.tg_time').toUpperCase()}:`, formatDateTime(d, L.timeFormat), {
-          ltr: true,
-        })
+      ? pairRow(
+          `${receiptT('receiptCfg.tg_time').toUpperCase()}:`,
+          formatDateTime(d, L.timeFormat),
+          {
+            ltr: true,
+          },
+        )
       : '',
-    S.receiptNumber ? pairRow(i18n.t('history.receipt'), tx.id, { bold: true, ltr: true }) : '',
-    S.operator && tx.operatorName ? pairRow(i18n.t('history.operator'), tx.operatorName) : '',
+    S.receiptNumber ? pairRow(receiptT('history.receipt'), tx.id, { bold: true, ltr: true }) : '',
+    S.operator && tx.operatorName ? pairRow(receiptT('history.operator'), tx.operatorName) : '',
     S.customer && tx.customerName
-      ? pairRow(i18n.t('history.member'), tx.customerName, { bold: true })
+      ? pairRow(receiptT('history.member'), tx.customerName, { bold: true })
       : '',
   ].join('');
 
@@ -132,7 +146,7 @@ export function buildReceiptHtml(
         .join('');
       const unit =
         S.priceColumn && S.itemUnitPrice && item.quantity > 1
-          ? `<div class="item-unit ltr">@ ${esc(money(item.price))} ${esc(i18n.t('register.each'))}</div>`
+          ? `<div class="item-unit ltr">@ ${esc(money(item.price))} ${esc(receiptT('register.each'))}</div>`
           : '';
       return line + mods + unit;
     })
@@ -140,17 +154,17 @@ export function buildReceiptHtml(
 
   const totals = S.totals
     ? `<div class="totals">
-      ${pairRow(i18n.t('history.itemsUpper'), String(itemCount), { muted: true, ltr: true })}
-      ${pairRow(i18n.t('history.subtotal'), money(tx.subtotal), { ltr: true })}
-      ${tx.discount > 0 ? pairRow(i18n.t('history.discount'), `-${money(tx.discount)}`, { ltr: true }) : ''}
+      ${pairRow(receiptT('history.itemsUpper'), String(itemCount), { muted: true, ltr: true })}
+      ${pairRow(receiptT('history.subtotal'), money(tx.subtotal), { ltr: true })}
+      ${tx.discount > 0 ? pairRow(receiptT('history.discount'), `-${money(tx.discount)}`, { ltr: true }) : ''}
       ${pairRow(`${taxLabel}:`, money(tx.tax), { ltr: true })}
-      <div class="flex-row total-row"><span>${esc(i18n.t('history.totalPaid'))}</span><span class="num ltr">${esc(money(tx.total))}</span></div>
-      ${tx.discount > 0 ? `<div class="center savings">${esc(i18n.t('history.savings'))} <span class="num ltr">${esc(money(tx.discount))}</span></div>` : ''}
+      <div class="flex-row total-row"><span>${esc(receiptT('history.totalPaid'))}</span><span class="num ltr">${esc(money(tx.total))}</span></div>
+      ${tx.discount > 0 ? `<div class="center savings">${esc(receiptT('history.savings'))} <span class="num ltr">${esc(money(tx.discount))}</span></div>` : ''}
     </div>`
     : '';
 
   const payment = S.paymentDetails
-    ? pairRow(i18n.t('history.payMethod'), payMethodLabel(tx.paymentMethod), {
+    ? pairRow(receiptT('history.payMethod'), payMethodLabel(tx.paymentMethod), {
         bold: true,
       }) +
       (tx.payments && tx.payments.length > 1
@@ -168,8 +182,8 @@ export function buildReceiptHtml(
 
   const change =
     S.changeDue && isCash
-      ? pairRow(i18n.t('history.cashPaid'), money(tx.cashPaid ?? 0), { ltr: true }) +
-        pairRow(i18n.t('history.cashChange'), money(tx.cashChange ?? 0), {
+      ? pairRow(receiptT('history.cashPaid'), money(tx.cashPaid ?? 0), { ltr: true }) +
+        pairRow(receiptT('history.cashChange'), money(tx.cashChange ?? 0), {
           bold: true,
           ltr: true,
         })
@@ -177,7 +191,7 @@ export function buildReceiptHtml(
 
   const loyalty =
     S.loyalty && tx.customerName && (tx.pointsEarned ?? 0) > 0
-      ? pairRow(i18n.t('history.pointsEarned'), String(tx.pointsEarned), {
+      ? pairRow(receiptT('history.pointsEarned'), String(tx.pointsEarned), {
           bold: true,
           ltr: true,
         })
@@ -199,11 +213,11 @@ export function buildReceiptHtml(
     S.address && settings.storeAddress ? `<div>${esc(settings.storeAddress)}</div>` : '';
   const phoneLine =
     S.phone && settings.storePhone
-      ? `<div class="ltr">${esc(i18n.t('receipt.phone'))}: ${esc(settings.storePhone)}</div>`
+      ? `<div class="ltr">${esc(receiptT('receipt.phone'))}: ${esc(settings.storePhone)}</div>`
       : '';
   const taxLine =
     S.taxNumber && settings.taxNumber
-      ? `<div class="ltr">${esc(i18n.t('receipt.vat'))}: ${esc(settings.taxNumber)}</div>`
+      ? `<div class="ltr">${esc(receiptT('receipt.vat'))}: ${esc(settings.taxNumber)}</div>`
       : '';
 
   const storeHeader = `${headerLine}
@@ -218,13 +232,13 @@ export function buildReceiptHtml(
 
   const statusKey = `receipt.status_${tx.status}`;
   const refundDateLine = tx.refundDate
-    ? `<div class="center muted">${esc(i18n.t('history.refund'))} <span class="ltr">${esc(formatDateTime(new Date(tx.refundDate), L.dateFormat))}</span></div>`
+    ? `<div class="center muted">${esc(receiptT('history.refund'))} <span class="ltr">${esc(formatDateTime(new Date(tx.refundDate), L.dateFormat))}</span></div>`
     : '';
   const refundAuthLine = tx.refundAuthorizedBy
-    ? `<div class="center muted">${esc(i18n.t('history.refundAuthBy'))} ${esc(tx.refundAuthorizedBy)}</div>`
+    ? `<div class="center muted">${esc(receiptT('history.refundAuthBy'))} ${esc(tx.refundAuthorizedBy)}</div>`
     : '';
 
-  const statusLines = `<div class="center uppercase status-line status-${esc(tx.status)}">${esc(i18n.t(statusKey, tx.status))}</div>
+  const statusLines = `<div class="center uppercase status-line status-${esc(tx.status)}">${esc(receiptT(statusKey, tx.status))}</div>
       ${refundDateLine}
       ${refundAuthLine}`;
 

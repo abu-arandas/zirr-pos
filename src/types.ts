@@ -390,6 +390,10 @@ export interface PrinterConfig {
   // Also print a kitchen ticket (big-type items, no prices) at checkout.
   // Optional so configs persisted before this field existed stay valid.
   kitchenTicketOnCheckout?: boolean;
+  // The language customer receipts and kitchen tickets print in: 'app' follows
+  // the till's own language, 'ar' or 'en' fixes it whatever the cashier uses.
+  // Optional so configs saved before it existed keep following the app.
+  receiptLanguage?: 'app' | 'ar' | 'en';
 }
 
 // Keyboard-wedge barcode scanner tuning. Wedge scanners "type" the code as a

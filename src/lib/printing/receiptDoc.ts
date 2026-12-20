@@ -13,7 +13,7 @@ import {
   PrinterConfig,
   ReceiptLayout,
 } from '../../types';
-import i18n from '../i18n';
+import { receiptT, withReceiptLanguage } from './receiptLanguage';
 import { currencyDigits, formatMoney } from '../money';
 import { itemLabel, itemModifierNames } from './lineItem';
 import {
@@ -56,7 +56,7 @@ export type DocRow =
 // which reads as a stray English word on an Arabic receipt.
 function payLabel(method: string): string {
   const key = `register.pay${method.charAt(0).toUpperCase()}${method.slice(1)}`;
-  return i18n.t(key, method.toUpperCase());
+  return receiptT(key, method.toUpperCase());
 }
 
 const money = (cur: string, n: number, digits: number) => formatMoney(n, cur, digits);
@@ -94,13 +94,13 @@ function pushStoreHeader(rows: DocRow[], { settings, layout: L }: ReceiptContext
   if (S.phone && settings.storePhone)
     rows.push({
       kind: 'center',
-      text: `${i18n.t('receipt.phone')}: ${settings.storePhone}`,
+      text: `${receiptT('receipt.phone')}: ${settings.storePhone}`,
       style: 'muted',
     });
   if (S.taxNumber && settings.taxNumber)
     rows.push({
       kind: 'center',
-      text: `${i18n.t('receipt.vat')}: ${settings.taxNumber}`,
+      text: `${receiptT('receipt.vat')}: ${settings.taxNumber}`,
       style: 'muted',
     });
 }
@@ -116,13 +116,13 @@ function pushWhen(rows: DocRow[], layout: ReceiptLayout, date: Date): void {
   if (S.date)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.date'),
+      label: receiptT('history.date'),
       value: formatDateTime(date, layout.dateFormat),
     });
   if (S.time)
     rows.push({
       kind: 'pair',
-      label: `${i18n.t('receiptCfg.tg_time').toUpperCase()}:`,
+      label: `${receiptT('receiptCfg.tg_time').toUpperCase()}:`,
       value: formatDateTime(date, layout.timeFormat),
     });
 }
@@ -134,20 +134,20 @@ function pushSaleMeta(rows: DocRow[], { tx, layout: L, date: d }: ReceiptContext
   if (S.receiptNumber)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.receipt'),
+      label: receiptT('history.receipt'),
       value: tx.id,
       style: 'bold',
     });
   if (S.operator && tx.operatorName)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.operator'),
+      label: receiptT('history.operator'),
       value: tx.operatorName,
     });
   if (S.customer && tx.customerName)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.member'),
+      label: receiptT('history.member'),
       value: tx.customerName,
       style: 'bold',
     });
@@ -187,7 +187,7 @@ function pushItems(rows: DocRow[], { tx, layout: L, currency: cur, digits }: Rec
     if (S.itemUnitPrice && item.quantity > 1) {
       rows.push({
         kind: 'line',
-        text: `@ ${money(cur, item.price, digits)} ${i18n.t('register.each')}`,
+        text: `@ ${money(cur, item.price, digits)} ${receiptT('register.each')}`,
         style: 'muted',
       });
     }
@@ -201,19 +201,19 @@ function pushTotals(rows: DocRow[], ctx: ReceiptContext): void {
   const itemCount = tx.items.reduce((s, i) => s + i.quantity, 0);
   rows.push({
     kind: 'pair',
-    label: i18n.t('history.itemsUpper'),
+    label: receiptT('history.itemsUpper'),
     value: String(itemCount),
     style: 'muted',
   });
   rows.push({
     kind: 'pair',
-    label: i18n.t('history.subtotal'),
+    label: receiptT('history.subtotal'),
     value: money(cur, tx.subtotal, digits),
   });
   if (tx.discount > 0)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.discount'),
+      label: receiptT('history.discount'),
       value: `-${money(cur, tx.discount, digits)}`,
     });
   const taxLabel = taxLineLabel(tx.taxRate);
@@ -224,7 +224,7 @@ function pushTotals(rows: DocRow[], ctx: ReceiptContext): void {
   });
   rows.push({
     kind: 'pair',
-    label: i18n.t('history.totalPaid'),
+    label: receiptT('history.totalPaid'),
     value: money(cur, tx.total, digits),
     style: 'large',
     boxed: true,
@@ -232,7 +232,7 @@ function pushTotals(rows: DocRow[], ctx: ReceiptContext): void {
   if (tx.discount > 0)
     rows.push({
       kind: 'center',
-      text: `${i18n.t('history.savings')} ${money(cur, tx.discount, digits)}`,
+      text: `${receiptT('history.savings')} ${money(cur, tx.discount, digits)}`,
       style: 'bold',
     });
 }
@@ -246,7 +246,7 @@ function pushPayment(
   if (S.paymentDetails) {
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.payMethod'),
+      label: receiptT('history.payMethod'),
       value: payLabel(tx.paymentMethod),
       style: 'bold',
     });
@@ -266,12 +266,12 @@ function pushPayment(
   if (S.changeDue && isCash) {
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.cashPaid'),
+      label: receiptT('history.cashPaid'),
       value: money(cur, tx.cashPaid ?? 0, digits),
     });
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.cashChange'),
+      label: receiptT('history.cashChange'),
       value: money(cur, tx.cashChange ?? 0, digits),
       style: 'bold',
     });
@@ -279,7 +279,7 @@ function pushPayment(
   if (S.loyalty && tx.customerName && (tx.pointsEarned ?? 0) > 0) {
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.pointsEarned'),
+      label: receiptT('history.pointsEarned'),
       value: String(tx.pointsEarned),
       style: 'bold',
     });
@@ -290,7 +290,7 @@ function pushPayment(
 function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
   rows.push({
     kind: 'center',
-    text: i18n.t(`receipt.status_${tx.status}`, tx.status),
+    text: receiptT(`receipt.status_${tx.status}`, tx.status),
     style: 'bold',
   });
   // Who authorised the refund and when. The HTML receipt has always printed
@@ -303,7 +303,7 @@ function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
     if (!Number.isNaN(refundDate.getTime())) {
       rows.push({
         kind: 'center',
-        text: `${i18n.t('history.refund')} ${formatDateTime(refundDate, L.dateFormat)}`,
+        text: `${receiptT('history.refund')} ${formatDateTime(refundDate, L.dateFormat)}`,
         style: 'muted',
       });
     }
@@ -311,7 +311,7 @@ function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
   if (tx.refundAuthorizedBy)
     rows.push({
       kind: 'center',
-      text: `${i18n.t('history.refundAuthBy')} ${tx.refundAuthorizedBy}`,
+      text: `${receiptT('history.refundAuthBy')} ${tx.refundAuthorizedBy}`,
       style: 'muted',
     });
   if (L.footer) rows.push({ kind: 'center', text: L.footer, style: 'muted' });
@@ -325,6 +325,18 @@ function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
  * same document in two media.
  */
 export function buildReceiptDoc(
+  tx: SaleTransaction,
+  settings: StoreSettings,
+  printerConfig: PrinterConfig,
+  layout?: ReceiptLayout,
+): DocRow[] {
+  // In the store's receipt language, whatever language the till is in.
+  return withReceiptLanguage(printerConfig, () =>
+    receiptDocRows(tx, settings, printerConfig, layout),
+  );
+}
+
+function receiptDocRows(
   tx: SaleTransaction,
   settings: StoreSettings,
   printerConfig: PrinterConfig,
@@ -375,7 +387,7 @@ export function buildKitchenDoc(
 
   const title = stationName
     ? stationName.toUpperCase()
-    : i18n.t('receiptCfg.kitchenTitle').toUpperCase();
+    : receiptT('receiptCfg.kitchenTitle').toUpperCase();
   rows.push({ kind: 'center', text: `*** ${title} ***`, style: 'title' });
   if (L.header) rows.push({ kind: 'center', text: L.header, style: 'bold' });
   if (S.storeName) rows.push({ kind: 'center', text: settings.storeName });
@@ -384,7 +396,7 @@ export function buildKitchenDoc(
   if (S.receiptNumber)
     rows.push({
       kind: 'pair',
-      label: `${i18n.t('receiptCfg.tg_receiptNumber').toUpperCase()}:`,
+      label: `${receiptT('receiptCfg.tg_receiptNumber').toUpperCase()}:`,
       value: tx.id,
       style: 'bold',
     });
@@ -392,13 +404,13 @@ export function buildKitchenDoc(
   if (S.operator && tx.operatorName)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.operator'),
+      label: receiptT('history.operator'),
       value: tx.operatorName,
     });
   if (S.customer && tx.customerName)
     rows.push({
       kind: 'pair',
-      label: i18n.t('history.customer'),
+      label: receiptT('history.customer'),
       value: tx.customerName,
     });
   rows.push({ kind: 'divider' });
@@ -415,9 +427,7 @@ export function buildKitchenDoc(
   rows.push({ kind: 'divider' });
   rows.push({
     kind: 'center',
-    text: `${tx.items.reduce((s, i) => s + i.quantity, 0)} ${i18n
-      .t('history.itemsUpper')
-      .replace(':', '')}`,
+    text: `${tx.items.reduce((s, i) => s + i.quantity, 0)} ${receiptT('history.itemsUpper').replace(':', '')}`,
     style: 'bold',
   });
   if (L.footer) rows.push({ kind: 'center', text: L.footer, style: 'muted' });

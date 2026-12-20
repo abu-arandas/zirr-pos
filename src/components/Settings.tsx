@@ -31,6 +31,9 @@ import {
   UsersPanel,
 } from './settings/index';
 import { serialSupported, networkScanSupported } from '../lib/printing/printerDiscovery';
+import { printReceipt } from '../lib/printing/hardwarePrint';
+import { resolveReceiptLanguage } from '../lib/printing/receiptLanguage';
+import { sampleReceiptTx } from '../lib/printing/sampleReceipt';
 import { pullMessages, pullFailed } from './settings/pullOutcome';
 import { adoptionFailed, adoptionMessages } from './settings/adoptionOutcome';
 import { usePrinterDiscovery } from './settings/usePrinterDiscovery';
@@ -368,6 +371,20 @@ export default function Settings() {
   const handleSavePrinter = () => {
     setPrinterConfig(printerForm);
     notify(t('settings.printerSaved'));
+  };
+
+  // Prints the sample sale through the form as it stands, so a paper width,
+  // receipt language or connection can be tried before it is saved. A test
+  // print never opens the cash drawer.
+  const handleTestPrint = async () => {
+    const tx = sampleReceiptTx(resolveReceiptLanguage(printerForm));
+    const outcome = await printReceipt(tx, settings, printerForm, false, receiptLayout);
+    if (outcome === 'printed') notify(t('settings.testPrintSent'));
+    else if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
+    else if (outcome === 'unsupported')
+      notify(t('print.unsupported', { type: printerForm.type.toUpperCase() }));
+    else if (outcome === 'no-device') notify(t('print.noDevice'));
+    else notify(t('print.error'));
   };
 
   const handleSaveScanner = () => {
@@ -805,6 +822,7 @@ export default function Settings() {
                   onUseSystemPrinter={handleUseSystemPrinter}
                   onAutoScanPrintersChange={setAutoScanPrinters}
                   onSavePrinter={handleSavePrinter}
+                  onTestPrint={handleTestPrint}
                   onReceiptLayoutChange={setReceiptLayout}
                 />
               )}
