@@ -411,6 +411,14 @@ _whether_ they draw it.
 Non-ASCII text forces the raster path, because the text path emits codepage bytes and cannot
 render Arabic. A logo also forces it, since the text path has no image command at all.
 
+Receipts print on 58mm or 80mm rolls in the store's receipt language (**Settings → Printer →
+Receipt language**): Arabic, English, or the same as the app. It is separate from the till's own
+language, so a cashier working in English can still hand customers Arabic receipts, and kitchen
+tickets follow the same choice. The renderers read it through `receiptT()` and `receiptIsRtl()`
+in `src/lib/printing/receiptLanguage.ts`, never `i18n.t()` or `i18n.language`. **Print a test
+receipt** in the same panel sends a sample sale through the unsaved settings, with names in the
+chosen language, so a store can check its printer draws Arabic before it saves.
+
 Transports: Web Serial, a network TCP printer on port 9100, and the Windows spooler. The Windows
 raw path is a small C# shim compiled at runtime by PowerShell, handed over as `-EncodedCommand`
 rather than written to disk.

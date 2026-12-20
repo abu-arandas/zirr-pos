@@ -147,6 +147,13 @@ export const settings = {
   autoPrintKitchen: 'Auto-print kitchen ticket on checkout',
   savePrinter: 'Save Printer Settings',
   printerSaved: 'Printer settings saved.',
+  receiptLanguage: 'Receipt language',
+  receiptLanguageApp: 'Same as the app',
+  receiptLanguageHint:
+    'Receipts and kitchen tickets print in this language, whatever language the cashier uses on this till.',
+  testPrint: 'Print a test receipt',
+  testPrintHint: 'Prints a sample sale with the settings above, before you save them.',
+  testPrintSent: 'Test receipt sent to the printer.',
   kitchenStations: 'Kitchen Stations',
   kitchenStationsHint:
     'Route order items to different stations by product category. Each station prints its own ticket; a station with a network printer IP prints straight to it. Items in no station fall to a combined "Kitchen" ticket.',

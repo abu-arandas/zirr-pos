@@ -9,7 +9,7 @@ import { encodeReceipt, encodeKitchenTicket } from './escpos';
 import { printTransactions, printKitchenTicketSystem } from './print';
 import { receiptsPrintDoc, kitchenPrintDoc } from './receipt';
 import { routeKitchenTickets } from './kitchenRouting';
-import i18n from '../i18n';
+import { resolveReceiptLanguage, withReceiptLanguage } from './receiptLanguage';
 import { buildReceiptDoc, buildKitchenDoc, docStrings } from './receiptDoc';
 import { renderReceiptRaster, ensureReceiptFont, loadReceiptLogo } from './receiptCanvas';
 import { needsRaster } from './escposRaster';
@@ -38,6 +38,7 @@ async function rasterBytesIfNeeded(
   rows: ReturnType<typeof buildReceiptDoc>,
   paperSize: PrinterConfig['paperSize'],
   openDrawer: boolean,
+  rtl: boolean,
 ): Promise<Uint8Array | null> {
   const logoRow = rows.find((row) => row.kind === 'logo');
   const hasLogoImage = Boolean(logoRow?.src);
@@ -48,7 +49,8 @@ async function rasterBytesIfNeeded(
   // from settings. Decoding resolves null on failure and the row then occupies
   // no space, so a broken logo costs a picture rather than the receipt.
   const logo = logoRow ? await loadReceiptLogo(logoRow.src) : null;
-  const raster = renderReceiptRaster(rows, paperSize, { rtl: i18n.language === 'ar', logo });
+  // `rtl` is the receipt's own direction, which can differ from the till's.
+  const raster = renderReceiptRaster(rows, paperSize, { rtl, logo });
   if (!raster) return null;
   // ESC @ reset, the bitmap, then the same feed/cut/drawer tail the text path
   // emits — the drawer pulse still rides along on a cash sale.
@@ -192,6 +194,7 @@ export async function printReceipt(
       buildReceiptDoc(tx, settings, printerConfig, layout),
       printerConfig.paperSize,
       openDrawer,
+      resolveReceiptLanguage(printerConfig) === 'ar',
     );
     const bytes = raster ?? encodeReceipt(tx, settings, printerConfig, openDrawer, layout);
     return printRawWindows(bytes, printerConfig.printerName);
@@ -213,6 +216,7 @@ export async function printReceipt(
     buildReceiptDoc(tx, settings, printerConfig, layout),
     printerConfig.paperSize,
     openDrawer,
+    resolveReceiptLanguage(printerConfig) === 'ar',
   );
   const bytes = raster ?? encodeReceipt(tx, settings, printerConfig, openDrawer, layout);
   if (printerConfig.type === 'serial') return printSerial(bytes, printerConfig.baudRate);
@@ -244,9 +248,12 @@ export async function printKitchenTicket(
   // text, and never with the drawer pulse — a kitchen ticket takes no money.
   const ticketBytes = async () =>
     (await rasterBytesIfNeeded(
-      buildKitchenDoc(tx, settings, stationName, layout),
+      // Built synchronously here, before the await, so the receipt language
+      // is still the one this ticket asked for.
+      withReceiptLanguage(printerConfig, () => buildKitchenDoc(tx, settings, stationName, layout)),
       printerConfig.paperSize,
       false,
+      resolveReceiptLanguage(printerConfig) === 'ar',
     )) ?? encodeKitchenTicket(tx, settings, printerConfig, stationName, layout);
 
   // A station pinned to a named OS printer goes through the RAW spooler,

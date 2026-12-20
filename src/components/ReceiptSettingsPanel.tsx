@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye } from 'lucide-react';
-import { ReceiptLayout, ReceiptToggles, SaleTransaction } from '../types';
+import { PrinterConfig, ReceiptLayout, ReceiptToggles } from '../types';
 import { useSettingsStore } from '../stores/settingsStore';
 import {
   DATE_FORMATS,
@@ -10,37 +10,20 @@ import {
   formatDateTime,
 } from '../lib/printing/receiptFormat';
 import { receiptPreviewDoc } from '../lib/printing/receipt';
+import { resolveReceiptLanguage } from '../lib/printing/receiptLanguage';
+import { sampleReceiptTx } from '../lib/printing/sampleReceipt';
 
 interface ReceiptSettingsPanelProps {
   kind: 'customer' | 'kitchen';
   layout: ReceiptLayout;
   onChange: (layout: ReceiptLayout) => void;
+  /**
+   * The printer settings to preview with, when they are still being edited.
+   * Without it the preview uses the saved ones, so a paper width or receipt
+   * language changed above would not show until it was saved.
+   */
+  printerConfig?: PrinterConfig;
 }
-
-// A representative sale so the live preview shows every block that a toggle can
-// turn on/off (multi-qty line, discount, cash change, loyalty points, member).
-const SAMPLE_TX: SaleTransaction = {
-  id: 'INV-1452',
-  date: new Date().toISOString(),
-  items: [
-    { productId: 'p1', productName: 'Cappuccino', price: 4.5, cost: 1, quantity: 2, total: 9.0 },
-    { productId: 'p2', productName: 'Croissant', price: 3.0, cost: 0.8, quantity: 1, total: 3.0 },
-  ],
-  subtotal: 12.0,
-  discount: 1.0,
-  discountType: 'fixed',
-  discountValue: 1,
-  tax: 1.1,
-  total: 12.1,
-  paymentMethod: 'cash',
-  cashPaid: 15,
-  cashChange: 2.9,
-  customerId: 'c1',
-  customerName: 'Sara A.',
-  operatorName: 'Cashier 1',
-  pointsEarned: 12,
-  status: 'completed',
-};
 
 // Which toggles are worth surfacing for each receipt kind. The kitchen ticket
 // deliberately omits money/branding fields.
@@ -77,15 +60,25 @@ export default function ReceiptSettingsPanel({
   kind,
   layout,
   onChange,
+  printerConfig: printerConfigOverride,
 }: ReceiptSettingsPanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const settings = useSettingsStore((s) => s.settings);
-  const printerConfig = useSettingsStore((s) => s.printerConfig);
+  const savedPrinterConfig = useSettingsStore((s) => s.printerConfig);
+  const printerConfig = printerConfigOverride ?? savedPrinterConfig;
 
   const now = useMemo(() => new Date(), []);
   const previewDoc = useMemo(
-    () => receiptPreviewDoc(SAMPLE_TX, settings, printerConfig, layout, kind),
-    [settings, printerConfig, layout, kind],
+    () =>
+      receiptPreviewDoc(
+        sampleReceiptTx(resolveReceiptLanguage(printerConfig), now),
+        settings,
+        printerConfig,
+        layout,
+        kind,
+      ),
+    // The language is a dependency because 'Same as the app' resolves through it.
+    [settings, printerConfig, layout, kind, now, i18n.language],
   );
 
   const setField = <K extends keyof ReceiptLayout>(key: K, value: ReceiptLayout[K]) =>
