@@ -68,13 +68,7 @@ import { getSupabaseClient, resolveDeviceAuthConfigured } from '../lib/supabase'
 import { storeScopeWarning } from '../lib/supabase/storeScope';
 
 type SettingsTab =
-  | 'profile'
-  | 'printer'
-  | 'kitchen_printer'
-  | 'scanner'
-  | 'supabase'
-  | 'users'
-  | 'danger';
+  'profile' | 'printer' | 'kitchen_printer' | 'scanner' | 'supabase' | 'users' | 'danger';
 
 /**
  * Settings screen: store identity, tax and loyalty rates, printer and scanner

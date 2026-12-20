@@ -62,23 +62,25 @@ export default function ReceiptSettingsPanel({
   onChange,
   printerConfig: printerConfigOverride,
 }: ReceiptSettingsPanelProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const settings = useSettingsStore((s) => s.settings);
   const savedPrinterConfig = useSettingsStore((s) => s.printerConfig);
   const printerConfig = printerConfigOverride ?? savedPrinterConfig;
 
   const now = useMemo(() => new Date(), []);
+  // Resolved on every render, outside the memo, because 'Same as the app'
+  // changes with the app's language while printerConfig stays the same object.
+  const receiptLang = resolveReceiptLanguage(printerConfig);
   const previewDoc = useMemo(
     () =>
       receiptPreviewDoc(
-        sampleReceiptTx(resolveReceiptLanguage(printerConfig), now),
+        sampleReceiptTx(receiptLang, now),
         settings,
-        printerConfig,
+        { ...printerConfig, receiptLanguage: receiptLang },
         layout,
         kind,
       ),
-    // The language is a dependency because 'Same as the app' resolves through it.
-    [settings, printerConfig, layout, kind, now, i18n.language],
+    [settings, printerConfig, receiptLang, layout, kind, now],
   );
 
   const setField = <K extends keyof ReceiptLayout>(key: K, value: ReceiptLayout[K]) =>
