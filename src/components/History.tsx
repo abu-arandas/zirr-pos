@@ -6,9 +6,11 @@ import { SaleTransaction } from '../types';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
+import { usePrintFailureStore } from '../stores/printFailureStore';
 import { commitRefund } from '../services';
 import { printTransactions } from '../lib/printing/print';
 import { printReceipt, HardwarePrintOutcome } from '../lib/printing/hardwarePrint';
+import { printFailureMessage } from '../lib/printing/outcomeMessage';
 import { notify } from '../lib/utils/ui';
 import { localDateKey } from '../lib/utils/dates';
 import { toCsv, downloadCsv, transactionsToCsvRows } from '../lib/csv';
@@ -40,6 +42,8 @@ export default function History() {
   const [selectedTxIds, setSelectedTxIds] = useState<string[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [refundModalTx, setRefundModalTx] = useState<SaleTransaction | null>(null);
+  // The receipt that did not print, said on the sale it belongs to.
+  const [printFailure, setPrintFailure] = useState<{ txId: string; message: string } | null>(null);
 
   const canDelete = currentUser?.role === 'admin' || currentUser?.role === 'manager';
 
@@ -75,16 +79,15 @@ export default function History() {
     setRefundModalTx(null);
   };
 
-  const notifyPrint = (outcome: HardwarePrintOutcome) => {
-    if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
-    else if (outcome === 'unsupported')
-      notify(t('print.unsupported', { type: printerConfig.type.toUpperCase() }));
-    else if (outcome === 'no-device') notify(t('print.noDevice'));
-    else if (outcome === 'error') notify(t('print.error'));
-  };
+  const failureMessage = (outcome: HardwarePrintOutcome) =>
+    printFailureMessage(outcome, printerConfig.type, t);
 
   const handlePrintReceipt = async (tx: SaleTransaction) => {
-    notifyPrint(await printReceipt(tx, settings, printerConfig, false, receiptLayout));
+    setPrintFailure(null);
+    const outcome = await printReceipt(tx, settings, printerConfig, false, receiptLayout);
+    const message = failureMessage(outcome);
+    if (message) setPrintFailure({ txId: tx.id, message });
+    else usePrintFailureStore.getState().printed(tx.id, 'receipt');
   };
 
   const handleToggleSelectAll = (checked: boolean) => {
@@ -122,8 +125,9 @@ export default function History() {
     // than firing the rest of the batch at a device that is already unhappy.
     for (const tx of txsToPrint) {
       const outcome = await printReceipt(tx, settings, printerConfig, false, receiptLayout);
-      if (outcome !== 'printed') {
-        notifyPrint(outcome);
+      const message = failureMessage(outcome);
+      if (message) {
+        notify(message, 'error');
         break;
       }
     }
@@ -204,6 +208,8 @@ export default function History() {
             onClose={() => setSelectedTxId(null)}
             onPrint={handlePrintReceipt}
             onRefund={setRefundModalTx}
+            printFailure={printFailure?.txId === activeTransaction.id ? printFailure.message : null}
+            onDismissFailure={() => setPrintFailure(null)}
           />
         )}
       </AnimatePresence>

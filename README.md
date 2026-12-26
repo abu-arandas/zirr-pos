@@ -64,7 +64,8 @@ Taken from the demo store (Zirr Café) on 28 Nov 2026.
   price and stock, and the product's stock is the sum of its variants'
 - Item modifiers with required / multi-select rules and price deltas; two of the same product
   with different modifiers stay two cart lines
-- Split payments across cash, card, mobile and gift, with live change
+- Cash in three taps — Checkout, Exact, Complete Order — with the likely notes and a number pad for
+  anything else, and split payments across cash, card, mobile and gift, with live change
 - Parked orders — hold a cart with its customer and discount, resume it later
 - Open tabs — a table or a regular orders across several rounds and settles once at the end.
   Each round is kept separately (the kitchen has already been given it), and the bill merges
@@ -361,6 +362,18 @@ Removing a line, taking its quantity below one, or clearing the cart shows **Und
 
 If a different operator unlocks the till, the register asks whether to continue the open sale or put it on hold.
 On hold it joins the parked orders under the name of whoever left it. Like them, it is not cloud-synced.
+
+## Paying
+
+The payment window opens on whatever the last sale on that terminal was paid with. For cash it offers **Exact**
+and the notes a customer is likely to hand over, a number pad for any other amount, and the change in the largest
+figures on the screen.
+
+The finished sale then takes the cart's place, with its change and its receipt, until the next item is tapped or
+scanned. There is nothing to close first. The customer display goes back to its welcome after twenty seconds.
+
+A receipt or kitchen ticket that does not print says so beside the sale, with **Print again**. If the next sale has
+begun by then the message waits in the cart, and it is still there after a visit to another screen.
 
 ## Open tabs
 

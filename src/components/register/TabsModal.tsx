@@ -196,7 +196,7 @@ export function TabsModal({
                         <button
                           onClick={() => onSettle(tab)}
                           disabled={empty}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                          className="settle-tab-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
                         >
                           <CreditCard size={12} />
                           {t('register.settleTab')}

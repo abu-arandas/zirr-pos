@@ -87,7 +87,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
             )}
             <span className="text-muted-foreground font-mono text-xs whitespace-nowrap">
               {t('dashboard.vsAvg', {
-                amount: `${currency}${kpis.avgDailyRevenue.toFixed(0)}`,
+                amount: `${currency}${fmtAmount(kpis.avgDailyRevenue)}`,
               })}
             </span>
             {/* Revenue is already net of this, so without it a day that took
@@ -138,7 +138,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
         footer={
           <span className="badge badge-purple px-2 py-0.5 font-mono">
             {currency}
-            {kpis.aovToday} {t('dashboard.aov')}
+            {fmtAmount(kpis.aovToday)} {t('dashboard.aov')}
           </span>
         }
       />

@@ -106,6 +106,9 @@ export interface Customer {
 
 export type PaymentMethod = 'cash' | 'card' | 'mobile' | 'gift' | 'loyalty';
 
+/** A way to pay that the operator picks. Points are a discount first, and only become the method when they cover it all. */
+export type DirectPaymentMethod = Exclude<PaymentMethod, 'loyalty'>;
+
 export interface OrderItem {
   productId: string;
   productName: string;

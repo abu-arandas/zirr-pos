@@ -1,4 +1,4 @@
-import { useCallback, useMemo, memo } from 'react';
+import { useCallback, useMemo, memo, type ReactNode } from 'react';
 import {
   User,
   Plus,
@@ -59,6 +59,8 @@ interface CartPanelProps {
   /** Tabs still owing money on this terminal. */
   openTabCount: number;
   onOpenTabs: () => void;
+  /** Something about an earlier sale that still needs the operator, such as a receipt that did not print. */
+  notice?: ReactNode;
 }
 
 /**
@@ -95,6 +97,7 @@ const CartPanel = ({
   onOpenHeldOrders,
   openTabCount,
   onOpenTabs,
+  notice,
 }: CartPanelProps) => {
   const { amount: fmtAmount } = useMoney();
 
@@ -325,6 +328,8 @@ const CartPanel = ({
         </AnimatePresence>
       </div>
 
+      {notice}
+
       {/* A slip of the finger is taken back here, next to where it happened. The buttons below stay put. */}
       {removed && (
         <div
@@ -397,7 +402,7 @@ const CartPanel = ({
                 {discountType === 'percentage'
                   ? `${discountInput}%`
                   : discountType === 'fixed'
-                    ? `${settings.currency}${discountInput}`
+                    ? `${settings.currency}${fmtAmount(parseFloat(discountInput) || 0)}`
                     : t('register.pointsCount', { count: loyaltyPointsToUse })}
               </strong>
             </span>

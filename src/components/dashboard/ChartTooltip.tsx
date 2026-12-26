@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useMoney } from '../../lib/useMoney';
 
 interface TooltipEntry {
   color?: string;
@@ -22,6 +23,7 @@ export const ChartTooltip = ({
   currency,
   valueType = 'currency',
 }: ChartTooltipProps) => {
+  const { amount: fmtAmount } = useMoney();
   if (!active || !payload || !payload.length) return null;
   return (
     <div className="bg-card/95 backdrop-blur-md border border-border rounded-xl p-3 shadow-lg">
@@ -34,8 +36,9 @@ export const ChartTooltip = ({
           />
           <span className="text-muted-foreground capitalize">{entry.name}:</span>
           <span className="text-foreground font-semibold">
-            {valueType === 'currency' ? currency : ''}
-            {Number(entry.value).toFixed(valueType === 'currency' ? 2 : 0)}
+            {valueType === 'currency'
+              ? `${currency}${fmtAmount(Number(entry.value))}`
+              : Number(entry.value).toFixed(0)}
           </span>
         </div>
       ))}

@@ -491,13 +491,14 @@ input[type='number'] {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  max-width: 100%;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-align: center;
   border: 1px solid;
-  white-space: nowrap;
 }
 
 .sync-badge .sync-dot {
@@ -640,7 +641,8 @@ select {
 .pay-method-btn.active-cash,
 .pay-method-btn.active-card,
 .pay-method-btn.active-mobile,
-.pay-method-btn.active-gift {
+.pay-method-btn.active-gift,
+.pay-method-btn.active-split {
   border-color: var(--foreground);
   background: var(--foreground);
   color: var(--background);
@@ -964,7 +966,7 @@ span.num {
 .quick-cash-btn {
   background: var(--input-bg);
   border: 1px solid var(--input-border);
-  color: var(--chip-text);
+  color: var(--foreground);
   transition:
     background var(--transition-fast),
     border-color var(--transition-fast),
@@ -975,14 +977,6 @@ span.num {
   background: var(--foreground);
   border-color: var(--foreground);
   color: var(--background);
-}
-
-/* Change-due readout. Fixed height so it lines up with the tendered input
-   beside it, whose height comes from its own padding. */
-.change-due-box {
-  height: 48px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
 }
 
 /* ─── Data-driven values ──────────────────────────────────────────────────── */

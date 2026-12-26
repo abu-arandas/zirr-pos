@@ -32,6 +32,7 @@ import {
 } from './settings/index';
 import { serialSupported, networkScanSupported } from '../lib/printing/printerDiscovery';
 import { printReceipt } from '../lib/printing/hardwarePrint';
+import { printFailureMessage } from '../lib/printing/outcomeMessage';
 import { resolveReceiptLanguage } from '../lib/printing/receiptLanguage';
 import { sampleReceiptTx } from '../lib/printing/sampleReceipt';
 import { pullMessages, pullFailed } from './settings/pullOutcome';
@@ -380,12 +381,8 @@ export default function Settings() {
   const handleTestPrint = async () => {
     const tx = sampleReceiptTx(resolveReceiptLanguage(printerForm));
     const outcome = await printReceipt(tx, settings, printerForm, false, receiptLayout);
-    if (outcome === 'printed') notify(t('settings.testPrintSent'));
-    else if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
-    else if (outcome === 'unsupported')
-      notify(t('print.unsupported', { type: printerForm.type.toUpperCase() }));
-    else if (outcome === 'no-device') notify(t('print.noDevice'));
-    else notify(t('print.error'));
+    const failure = printFailureMessage(outcome, printerForm.type, t);
+    notify(failure ?? t('settings.testPrintSent'), failure ? 'error' : 'success');
   };
 
   const handleSaveScanner = () => {
