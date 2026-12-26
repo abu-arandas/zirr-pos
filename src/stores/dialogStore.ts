@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { shortId } from '../lib/utils/ids';
 
+/** Names for the two answers of a confirm dialog, where Confirm and Cancel would not say what each one does. */
+export interface ConfirmLabels {
+  confirm: string;
+  cancel: string;
+}
+
 /**
  * One queued dialog and the promise resolver waiting on the operator's answer.
  * The resolver is what lets askConfirmation/askText read as ordinary awaits.
@@ -10,6 +16,7 @@ export type DialogRequest =
       id: string;
       kind: 'confirm';
       message: string;
+      labels?: ConfirmLabels;
       resolve: (value: boolean) => void;
     }
   | {
@@ -22,7 +29,7 @@ export type DialogRequest =
 
 interface DialogState {
   queue: DialogRequest[];
-  requestConfirm: (message: string) => Promise<boolean>;
+  requestConfirm: (message: string, labels?: ConfirmLabels) => Promise<boolean>;
   requestPrompt: (message: string, defaultValue?: string) => Promise<string | null>;
   resolveCurrent: (value: boolean | string | null) => void;
 }
@@ -34,10 +41,13 @@ interface DialogState {
  */
 export const useDialogStore = create<DialogState>((set, get) => ({
   queue: [],
-  requestConfirm: (message) =>
+  requestConfirm: (message, labels) =>
     new Promise<boolean>((resolve) => {
       set((state) => ({
-        queue: [...state.queue, { id: `dialog-${shortId()}`, kind: 'confirm', message, resolve }],
+        queue: [
+          ...state.queue,
+          { id: `dialog-${shortId()}`, kind: 'confirm', message, labels, resolve },
+        ],
       }));
     }),
   requestPrompt: (message, defaultValue = '') =>

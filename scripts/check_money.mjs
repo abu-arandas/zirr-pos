@@ -4,7 +4,8 @@
 //   * returning a sale piece by piece pays back exactly what was paid, points included;
 //   * a table's bill is recorded at the amount the operator was shown;
 //   * the same loyalty points cannot be spent twice;
-//   * a refund comes out of the shift that paid it, and a closed shift never changes.
+//   * a refund comes out of the shift that paid it, and a closed shift never changes;
+//   * a sale that is brought back is the same sale, at today's prices and stock.
 //
 // Run from the project root:   node scripts/check_money.mjs
 //
@@ -49,6 +50,8 @@ before(async () => {
     optimizeDeps: { noDiscovery: true },
   });
   for (const file of [
+    'components/register/openSale',
+    'components/register/restoreSale',
     'lib/checkout',
     'lib/money',
     'lib/payments',
@@ -58,8 +61,10 @@ before(async () => {
     'services/refundService',
     'services/saleService',
     'services/tabService',
+    'stores/authStore',
     'stores/customerStore',
     'stores/productStore',
+    'stores/saleStore',
     'stores/settingsStore',
     'stores/shiftStore',
     'stores/tabStore',
@@ -113,6 +118,8 @@ beforeEach(() => {
   app.useCustomerStore.setState({ customers: [{ id: 'k', name: 'Sami', points: 100 }] });
   app.useTransactionStore.setState({ transactions: [] });
   app.useTabStore.setState({ tabs: [] });
+  app.useSaleStore.setState({ sale: null });
+  app.useAuthStore.setState({ currentUser: null });
   app.useShiftStore.setState({ shifts: [], currentShiftId: null, cashMovements: [], refunds: [] });
 });
 
@@ -302,4 +309,140 @@ test('random sales, payments and returns always add up', () => {
     same(paidBack, sale.total, 'returned in pieces');
     if (sale.customerId) assert.equal(points + built.pointsDelta, 0, `points (run ${run})`);
   }
+});
+
+const ehab = { id: 'e', name: 'Ehab' };
+const sara = { id: 's', name: 'Sara' };
+const openSale = (extra = {}, operator = ehab) =>
+  app.useSaleStore.getState().saveSale(
+    {
+      items: [{ ...coffee, quantity: 2 }],
+      customerId: 'k',
+      discountType: 'percentage',
+      discountInput: '10',
+      loyaltyPointsToUse: 0,
+      ...extra,
+    },
+    operator,
+  );
+
+test('a sale left open comes back unchanged', () => {
+  app.useAuthStore.setState({ currentUser: ehab });
+  openSale();
+  const { cart, customerId, discountType, discountInput, leftBy, changed } = app.readOpenSale();
+  assert.deepEqual(app.snapshotCart(cart), [
+    { ...coffee, variantId: undefined, variantName: undefined, modifiers: undefined, quantity: 2 },
+  ]);
+  assert.deepEqual(
+    { customerId, discountType, discountInput, leftBy, changed },
+    { customerId: 'k', discountType: 'percentage', discountInput: '10', leftBy: null, changed: [] },
+  );
+});
+
+test('a sale comes back at the price and stock of now, and says so', () => {
+  openSale({
+    items: [
+      { ...coffee, quantity: 2 },
+      { productId: 'b', productName: 'Tea', price: 4, cost: 1, quantity: 5 },
+      { productId: 'gone', productName: 'Cake', price: 3, cost: 1, quantity: 1 },
+    ],
+  });
+  app.useProductStore.setState({
+    products: [
+      { id: 'a', name: 'Coffee', price: 12, cost: 2, stock: 1000, category: 'c' },
+      { id: 'b', name: 'Tea', price: 4, cost: 1, stock: 3, category: 'c' },
+    ],
+  });
+  const { cart, changed } = app.readOpenSale();
+  assert.deepEqual(
+    app.snapshotCart(cart).map(({ productId, price, quantity }) => [productId, price, quantity]),
+    [
+      ['a', 12, 2],
+      ['b', 4, 3],
+    ],
+  );
+  assert.deepEqual(changed.toSorted(), ['Cake', 'Coffee', 'Tea']);
+});
+
+test('lines that share stock cannot come back with more than there is', () => {
+  const large = {
+    groupId: 'g',
+    groupName: 'Size',
+    optionId: 'l',
+    optionName: 'Large',
+    priceDelta: 1,
+  };
+  app.useProductStore.setState({
+    products: [{ id: 'a', name: 'Coffee', price: 10, cost: 2, stock: 3, category: 'c' }],
+  });
+  openSale({
+    items: [
+      { ...coffee, quantity: 2 },
+      { ...coffee, quantity: 2, modifiers: [large] },
+    ],
+  });
+  const { cart, changed } = app.readOpenSale();
+  assert.deepEqual(
+    cart.map((line) => line.quantity),
+    [2, 1],
+  );
+  assert.deepEqual(changed, ['Coffee']);
+});
+
+test('a product split into variants since is not brought back without one', () => {
+  openSale();
+  const small = { id: 'v1', sku: 'S', stock: 5, options: { Size: 'Small' } };
+  app.useProductStore.setState({
+    products: [
+      {
+        id: 'a',
+        name: 'Coffee',
+        price: 10,
+        cost: 2,
+        stock: 5,
+        category: 'c',
+        variantTypes: [{ id: 't', name: 'Size', options: ['Small'] }],
+        variants: [small],
+      },
+    ],
+  });
+  const { cart, changed } = app.readOpenSale();
+  assert.equal(cart.length, 0);
+  assert.deepEqual(changed, ['Coffee']);
+});
+
+test('a sale that is brought back spends only the points the customer still has', () => {
+  openSale({ discountType: 'loyalty', loyaltyPointsToUse: 80 });
+  app.useCustomerStore.setState({ customers: [{ id: 'k', name: 'Sami', points: 30 }] });
+  const reduced = app.readOpenSale();
+  assert.equal(reduced.loyaltyPointsToUse, 30);
+  assert.equal(reduced.pointsReduced, true);
+
+  app.useCustomerStore.setState({ customers: [] });
+  const gone = app.readOpenSale();
+  assert.equal(gone.discountType, 'none');
+  assert.equal(gone.customerId, null);
+});
+
+test('a sale stays with whoever started it until someone takes it over', () => {
+  openSale();
+  // The register saves on every change, whoever is signed in by then.
+  openSale({ discountInput: '20' }, sara);
+  app.useAuthStore.setState({ currentUser: sara });
+  assert.deepEqual(app.readOpenSale().leftBy, ehab);
+
+  app.useSaleStore.getState().claimSale(sara);
+  assert.equal(app.readOpenSale().leftBy, null);
+});
+
+test("another operator does not inherit an empty cart's customer", () => {
+  openSale({ items: [] });
+  app.useAuthStore.setState({ currentUser: sara });
+  assert.equal(app.readOpenSale().customerId, null);
+});
+
+test('an emptied register keeps nothing', () => {
+  openSale();
+  openSale({ items: [], customerId: null, discountType: 'none', discountInput: '' });
+  assert.equal(app.useSaleStore.getState().sale, null);
 });

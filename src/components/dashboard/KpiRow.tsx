@@ -43,8 +43,12 @@ function KpiCard({ label, icon, value, footer, delay }: KpiCardProps) {
         </div>
       </div>
       <div>
-        <h3 className="font-mono font-semibold num text-foreground text-2xl mb-1.5">{value}</h3>
-        <div className="flex items-center gap-2 text-xs font-medium">{footer}</div>
+        <h3 className="font-mono font-semibold num text-foreground text-2xl mb-1.5 whitespace-nowrap">
+          {value}
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium">
+          {footer}
+        </div>
       </div>
     </motion.div>
   );
@@ -81,7 +85,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
                 <ArrowDownRight size={13} className="me-0.5" /> {t('dashboard.belowAvg')}
               </span>
             )}
-            <span className="text-muted-foreground font-mono text-[11px]">
+            <span className="text-muted-foreground font-mono text-[11px] whitespace-nowrap">
               {t('dashboard.vsAvg', {
                 amount: `${currency}${kpis.avgDailyRevenue.toFixed(0)}`,
               })}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Product, ProductVariant, SelectedModifier, StoreSettings } from '../../types';
 import { calculateOrderTotals } from '../../lib/pricing';
 import {
@@ -10,6 +10,9 @@ import {
 } from '../../lib/variants';
 import { calculateModifierPriceDelta, modifierSignature } from '../../lib/modifiers';
 import { playCartSound } from '../../lib/audioFeedback';
+import { useAuthStore } from '../../stores/authStore';
+import { useSaleStore } from '../../stores/saleStore';
+import { snapshotCart } from './restoreSale';
 
 import { useMoney } from '../../lib/useMoney';
 export type RegisterDiscountType = 'none' | 'percentage' | 'fixed' | 'loyalty';
@@ -46,6 +49,15 @@ export function cartLineKey(
   return mod ? `${base}#${mod}` : base;
 }
 
+/** What the cart opens with: the sale this terminal still had under way. */
+export interface RegisterCartStart {
+  cart: RegisterCartLine[];
+  customerId: string | null;
+  discountType: RegisterDiscountType;
+  discountInput: string;
+  loyaltyPointsToUse: number;
+}
+
 export interface RegisterCartResult {
   cart: RegisterCartLine[];
   setCart: React.Dispatch<React.SetStateAction<RegisterCartLine[]>>;
@@ -77,19 +89,37 @@ export interface RegisterCartResult {
  * Owns the register's cart: its lines, the linked customer, the discount in
  * force, and the totals derived from them. Kept out of Register itself so
  * the pricing rules can be exercised without rendering the screen.
+ *
+ * Every change is copied to the sale store, which is what `start` was read from: the register is unmounted
+ * whenever another screen opens or the till locks, and the sale has to outlive it.
  */
 export function useRegisterCart(
   settings: StoreSettings,
-  settlingTotal?: number,
+  settlingTotal: number | undefined,
+  start: RegisterCartStart,
 ): RegisterCartResult {
   const { round: roundAmt } = useMoney();
 
-  const [cart, setCart] = useState<RegisterCartLine[]>([]);
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
-  const [discountType, setDiscountType] = useState<RegisterDiscountType>('none');
-  const [discountInput, setDiscountInput] = useState('');
-  const [loyaltyPointsToUse, setLoyaltyPointsToUse] = useState(0);
+  const [cart, setCart] = useState<RegisterCartLine[]>(start.cart);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(start.customerId);
+  const [discountType, setDiscountType] = useState<RegisterDiscountType>(start.discountType);
+  const [discountInput, setDiscountInput] = useState(start.discountInput);
+  const [loyaltyPointsToUse, setLoyaltyPointsToUse] = useState(start.loyaltyPointsToUse);
   const [showPromoInput, setShowPromoInput] = useState(false);
+
+  useEffect(() => {
+    const { currentUser } = useAuthStore.getState();
+    useSaleStore.getState().saveSale(
+      {
+        items: snapshotCart(cart),
+        customerId: selectedCustomerId,
+        discountType,
+        discountInput,
+        loyaltyPointsToUse,
+      },
+      currentUser ? { id: currentUser.id, name: currentUser.name } : null,
+    );
+  }, [cart, selectedCustomerId, discountType, discountInput, loyaltyPointsToUse]);
 
   const cartItems = useMemo<RegisterCartItem[]>(
     () =>
@@ -192,6 +222,9 @@ export function useRegisterCart(
   );
 
   const clearCart = useCallback(() => {
+    // Straight away rather than with the next render: a cart is cleared because it was paid for or parked, and
+    // a power cut in between must not bring it back.
+    useSaleStore.getState().clearSale();
     setCart([]);
     setSelectedCustomerId(null);
     setDiscountType('none');

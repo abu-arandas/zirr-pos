@@ -418,6 +418,7 @@ input[type='number'] {
 
 .badge {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;

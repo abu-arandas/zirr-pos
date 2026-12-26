@@ -350,6 +350,16 @@ catalog-push RPC in the same change.
 
 ---
 
+## The sale in progress
+
+The cart survives anything short of payment or **Clear**: opening another screen, locking the till, and closing
+the app. It is saved on the terminal with every change and rebuilt from the current catalogue when the register
+opens again, so a price or stock level that moved in between is applied, and the operator is told which items
+changed.
+
+If a different operator unlocks the till, the register asks whether to continue the open sale or put it on hold.
+On hold it joins the parked orders under the name of whoever left it. Like them, it is not cloud-synced.
+
 ## Open tabs
 
 A tab is an account that stays open across several rounds and is settled once. Open one from the

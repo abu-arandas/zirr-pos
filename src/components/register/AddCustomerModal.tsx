@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,7 @@ export interface CustomerField {
 interface AddCustomerModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
-  dialogRef: RefObject<HTMLDivElement | null>;
+  dialogRef: Ref<HTMLDivElement>;
   fields: CustomerField[];
   onSubmit: (e: FormEvent) => void;
   onClose: () => void;

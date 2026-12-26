@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import type { TFunction } from 'i18next';
 import { FolderPlus, X } from 'lucide-react';
@@ -10,7 +10,7 @@ export interface CategoryColorOption {
 }
 export interface CategoryFormModalProps {
   t: TFunction;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   categoryColors: readonly CategoryColorOption[];
   newCatName: string;
   newCatColor: string;

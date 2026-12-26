@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X, Receipt, Plus, Trash2, CreditCard, Users, Clock3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ import { useMoney } from '../../lib/useMoney';
 interface TabsModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
-  dialogRef: RefObject<HTMLDivElement | null>;
+  dialogRef: Ref<HTMLDivElement>;
   tabs: Tab[];
   settings: StoreSettings;
   /** Units waiting in the register's cart, which is what "add a round" moves. */

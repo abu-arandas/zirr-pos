@@ -270,8 +270,8 @@ const SortableProductCard = memo(function SortableProductCard({
             {prod.name}
           </h3>
         </div>
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-          <span className="font-mono font-semibold text-foreground text-sm tracking-tight num">
+        <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-border">
+          <span className="font-mono font-semibold text-foreground text-sm tracking-tight num whitespace-nowrap">
             {isPriceFrom && (
               <span className="font-sans text-[9px] font-medium uppercase tracking-wider text-muted-foreground me-1">
                 {t('register.priceFrom')}
@@ -280,7 +280,7 @@ const SortableProductCard = memo(function SortableProductCard({
             {settings.currency}
             {fmtAmount(displayPrice)}
           </span>
-          <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">
+          <span className="min-w-0 truncate text-[9px] font-mono text-muted-foreground uppercase tracking-wider">
             {prod.sku.split('-').slice(-1)[0]}
           </span>
         </div>
@@ -420,9 +420,11 @@ const ProductGrid = ({
     <div id="catalog-section" className="flex-1 flex flex-col min-w-0 overflow-hidden">
       {/* Controls bar */}
       <div id="catalog-controls" className="shrink-0 px-4 pt-3 pb-2">
-        <div className="flex items-center gap-2.5 p-1.5 rounded-xl border border-border bg-card">
+        {/* Two rows until the screen is wide enough for one: beside the search box, the categories used to be
+            cut off after the first or second. */}
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-x-2.5 gap-y-1.5 p-1.5 rounded-xl border border-border bg-card">
           {/* Search */}
-          <div className="relative shrink-0">
+          <div className="relative flex-1 2xl:flex-none">
             <Search
               size={13}
               className="absolute inset-s-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
@@ -456,7 +458,7 @@ const ProductGrid = ({
               // the rest. The shortcut is isolated so it stays "Ctrl+K" in Arabic.
               title={t('register.searchHint')}
               placeholder={`${t('register.searchProducts')} \u2066(Ctrl+K)\u2069`}
-              className="input-shell w-44 lg:w-60 ps-8 pe-7 py-1.5 rounded-lg text-xs"
+              className="input-shell w-full 2xl:w-60 ps-8 pe-7 py-1.5 rounded-lg text-xs"
             />
             <AnimatePresence>
               {search && (
@@ -474,10 +476,10 @@ const ProductGrid = ({
             </AnimatePresence>
           </div>
 
-          {/* Category pills */}
+          {/* Category pills. They wrap rather than scroll sideways, which hid whatever did not fit. */}
           <div
             id="category-pills"
-            className="flex items-center gap-1 overflow-x-auto scrollbar-none flex-1"
+            className="order-last 2xl:order-none basis-full 2xl:basis-0 2xl:flex-1 min-w-0 max-h-24 flex flex-wrap items-center gap-1 overflow-y-auto"
           >
             {[{ id: 'all', name: null }, ...categories].map((cat) => {
               const catId = cat.id;

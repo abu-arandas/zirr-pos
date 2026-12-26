@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import { ModalFooter } from '../shared/ModalFooter';
 import type { TFunction } from 'i18next';
@@ -16,7 +16,7 @@ export interface PurchaseOrderDraftLine {
 }
 export interface PurchaseOrderFormModalProps {
   t: TFunction;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   products: Product[];
   suppliers: Supplier[];
   settings: StoreSettings;

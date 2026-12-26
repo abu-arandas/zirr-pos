@@ -1,4 +1,4 @@
-import type { ComponentType, RefObject } from 'react';
+import type { ComponentType, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,7 @@ export interface ReceiptAction {
 interface ReceiptModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
-  dialogRef: RefObject<HTMLDivElement | null>;
+  dialogRef: Ref<HTMLDivElement>;
   receipt: SaleTransaction | null;
   settings: StoreSettings;
   printerConfig: PrinterConfig;

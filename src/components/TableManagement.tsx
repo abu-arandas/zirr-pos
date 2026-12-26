@@ -202,7 +202,8 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
 
       {/* Tables Grid */}
       <div className="flex-1 overflow-y-auto p-6 bg-muted/10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {/* As many columns as fit cards wide enough for their buttons, whatever the screen. */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-4">
           {filteredTables.map((table) => {
             const colors = getStatusColor(table.status);
             return (
@@ -275,14 +276,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                 </div>
 
                 {/* Actions Footer */}
-                <div className="mt-4 pt-2 flex items-center gap-1.5">
+                <div className="mt-4 pt-2 flex flex-wrap items-center gap-1.5">
                   {table.status === 'available' && (
                     <button
                       onClick={() => {
                         occupyTable(table.id);
                         if (onSelectTableForRegister) onSelectTableForRegister(table);
                       }}
-                      className="flex-1 btn-primary h-8 px-2 rounded-lg text-xs font-medium"
+                      className="flex-1 whitespace-nowrap btn-primary h-8 px-2 rounded-lg text-xs font-medium"
                     >
                       <span>{t('tables.seatAndOrder')}</span>
                     </button>
@@ -294,7 +295,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                         onClick={() => {
                           if (onSelectTableForRegister) onSelectTableForRegister(table);
                         }}
-                        className="flex-1 btn-secondary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
+                        className="flex-1 whitespace-nowrap btn-secondary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
                       >
                         <Receipt size={12} />
                         <span>{t('tables.viewAddItems')}</span>
@@ -314,7 +315,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                         onClick={() => {
                           if (onSelectTableForRegister) onSelectTableForRegister(table);
                         }}
-                        className="flex-1 btn-primary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
+                        className="flex-1 whitespace-nowrap btn-primary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
                       >
                         <Receipt size={12} />
                         <span>{t('tables.payCheck')}</span>
@@ -340,7 +341,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                   {table.status === 'reserved' && (
                     <button
                       onClick={() => occupyTable(table.id)}
-                      className="flex-1 btn-primary h-8 rounded-lg text-xs font-medium"
+                      className="flex-1 whitespace-nowrap btn-primary h-8 rounded-lg text-xs font-medium"
                     >
                       {t('tables.seatReservation')}
                     </button>

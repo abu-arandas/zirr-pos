@@ -24,7 +24,7 @@ export function DashboardHeader({
   const { t } = useTranslation();
 
   return (
-    <div id="dashboard-header" className="mb-6 shrink-0 flex items-center justify-between">
+    <div id="dashboard-header" className="mb-6 shrink-0 flex items-center justify-between gap-4">
       <motion.div
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
@@ -41,7 +41,7 @@ export function DashboardHeader({
         </div>
       </motion.div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0">
         <div className="flex bg-secondary p-1 rounded-xl border border-border">
           {(
             [
@@ -55,7 +55,7 @@ export function DashboardHeader({
               key={r.id}
               onClick={() => onRangeChange(r.id)}
               aria-pressed={range === r.id}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                 range === r.id
                   ? 'bg-card text-foreground font-semibold shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'

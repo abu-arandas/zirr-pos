@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -8,6 +8,9 @@ const FOCUSABLE_SELECTOR = [
   'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
+
+/** Every open dialog, oldest first. Only the last one answers the keyboard, so Escape closes what is on top. */
+const openDialogs: symbol[] = [];
 
 /**
  * Dialog accessibility for a conditionally rendered modal card: traps Tab
@@ -19,12 +22,16 @@ const FOCUSABLE_SELECTOR = [
  * `aria-label`) and `tabIndex={-1}` in the markup. An element inside the card
  * marked with `data-autofocus` receives initial focus; otherwise the first
  * focusable element does.
+ *
+ * The card is held in state rather than in a ref object because it can arrive after `open` turns true: a
+ * dialog that is loaded on demand renders nothing until its code is here, and an effect that had already run
+ * would never look again.
  */
 export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
   open: boolean,
   onClose?: () => void,
 ) {
-  const ref = useRef<T | null>(null);
+  const [card, setCard] = useState<T | null>(null);
   // Keep the latest onClose without re-running the trap effect.
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -32,9 +39,9 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
   });
 
   useEffect(() => {
-    if (!open) return;
-    const card = ref.current;
-    if (!card) return;
+    if (!open || !card) return;
+    const dialog = Symbol('dialog');
+    openDialogs.push(dialog);
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
@@ -52,6 +59,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
      * the page behind, which a screen reader user cannot see is still there.
      */
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (openDialogs[openDialogs.length - 1] !== dialog) return;
       if (e.key === 'Escape') {
         if (onCloseRef.current) {
           e.stopPropagation();
@@ -68,8 +76,11 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
       const [first] = els;
       const last = els[els.length - 1];
       const active = document.activeElement;
+      // Focus can rest on something Tab never stops at, such as the text of a question. Going back from there
+      // would leave the dialog, so it counts as the start.
+      const isOnStop = els.some((el) => el === active);
       if (e.shiftKey) {
-        if (active === first || !card.contains(active)) {
+        if (active === first || !isOnStop) {
           e.preventDefault();
           last.focus();
         }
@@ -83,9 +94,10 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
     document.addEventListener('keydown', handleKeyDown, true);
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
+      openDialogs.splice(openDialogs.indexOf(dialog), 1);
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, card]);
 
-  return ref;
+  return setCard;
 }
