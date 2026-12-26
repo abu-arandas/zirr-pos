@@ -45,6 +45,7 @@ const FleetView = lazy(() => import('./components/FleetView'));
 const Onboarding = lazy(() => import('./components/Onboarding'));
 import { useAuthStore } from './stores/authStore';
 import { useSettingsStore } from './stores/settingsStore';
+import { useCloudHealthStore } from './stores/cloudHealthStore';
 import { useProductStore } from './stores/productStore';
 import { useTableStore } from './stores/tableStore';
 import type { Product } from './types';
@@ -53,6 +54,7 @@ import { currencyDigits } from './lib/money';
 import { ScreenId, isInventoryTabAllowed, isScreenAvailable } from './lib/access';
 import { startRealtimeSync, stopRealtimeSync } from './lib/realtimeSync';
 import { adoptCloudDatabase } from './lib/cloudAdoption';
+import { startCloudLink, stopCloudLink } from './lib/cloudLink';
 import { startOutboxReplay, stopOutboxReplay } from './lib/sync';
 import { startFleetHeartbeat, stopFleetHeartbeat, fetchSuperadminOrg } from './lib/fleetClient';
 import NotificationCenter from './components/NotificationCenter';
@@ -124,7 +126,8 @@ export default function App() {
   // Live multi-terminal sync: subscribe to cloud changes while sync is
   // connected, so another register's writes appear here automatically.
   const syncEnabled = supabaseConfig.enabled;
-  const syncConnected = supabaseConfig.status === 'connected';
+  const cloudProblem = useCloudHealthStore((state) => state.problem);
+  const syncConnected = supabaseConfig.status === 'connected' && cloudProblem === null;
   useEffect(() => {
     if (!(syncEnabled && syncConnected)) return;
     let cancelled = false;
@@ -134,8 +137,16 @@ export default function App() {
       // merged truth rather than racing the upload that produces it. After the
       // first link this is a store read and a string compare, so the ordinary
       // path pays nothing for it.
-      await adoptCloudDatabase();
-      if (!cancelled) startRealtimeSync();
+      const { outcome } = await adoptCloudDatabase();
+      if (cancelled) return;
+      // A refused upload means the cloud does not hold this terminal's rows, and live sync would replace them
+      // with a copy that lacks them.
+      if (outcome === 'push-failed') {
+        const { supabaseConfig: current, setSupabaseConfig } = useSettingsStore.getState();
+        setSupabaseConfig({ ...current, status: 'error' });
+        return;
+      }
+      void startRealtimeSync();
     })();
     return () => {
       cancelled = true;
@@ -150,7 +161,11 @@ export default function App() {
   useEffect(() => {
     if (!syncEnabled) return;
     startOutboxReplay();
-    return () => stopOutboxReplay();
+    startCloudLink();
+    return () => {
+      stopOutboxReplay();
+      stopCloudLink();
+    };
   }, [syncEnabled]);
 
   // Multi-store (super-admin) plumbing. While sync is connected: send this

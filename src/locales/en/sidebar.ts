@@ -19,6 +19,12 @@ export const sidebar = {
   sync_syncing: 'Syncing',
   sync_offline: 'Offline',
   sync_error: 'Sync error',
+  sync_signin: 'Sign-in needed',
+  sync_access: 'No cloud access',
+  syncSigninHint:
+    'This till is not signed in to the cloud. Its sales are kept here until an admin signs it in under Settings, Supabase sync.',
+  syncAccessHint:
+    'The cloud no longer lets this till into its store. Its sales are kept here. An admin can see why under Settings, Supabase sync.',
   syncPendingHint_one:
     '{{count}} change is saved on this terminal and not yet in the cloud. It will send itself when the connection returns.',
   syncPendingHint_other:

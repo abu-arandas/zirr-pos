@@ -41,6 +41,13 @@ export interface UpdateInfo {
   releaseDate?: string;
 }
 
+/** The Supabase Auth account a till syncs as, and the project it belongs to. */
+export interface DeviceLogin {
+  url: string;
+  email: string;
+  password: string;
+}
+
 declare global {
   interface Window {
     // Injected by electron/preload.cjs when running inside Electron.
@@ -53,6 +60,11 @@ declare global {
         categories: PublicMenuCategory[];
         settings: PublicMenuSettings;
       }) => void;
+      // The till's cloud login, encrypted by the operating system (electron/deviceLogin.cjs).
+      // Undefined in builds from before it was kept.
+      saveDeviceLogin?: (login: DeviceLogin) => Promise<boolean>;
+      loadDeviceLogin?: () => Promise<DeviceLogin | null>;
+      forgetDeviceLogin?: () => Promise<void>;
       // Streams raw ESC/POS bytes to a network printer over TCP; resolves true on success.
       printEscpos?: (payload: { ip: string; port: number; data: number[] }) => Promise<boolean>;
       // Silently prints a receipt HTML document to a named OS printer (no dialog).

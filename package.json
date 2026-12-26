@@ -26,6 +26,7 @@
     "check:cloud-schema": "node scripts/build_cloud_schema.mjs --check",
     "check:cloud-sql": "bash scripts/check_cloud_sql.sh",
     "check:money": "node --test scripts/check_money.mjs",
+    "check:sync": "node --test --test-force-exit scripts/check_sync.mjs",
     "check:design": "node scripts/check_design.mjs",
     "check:touch": "electron --no-sandbox scripts/check_touch.mjs"
   },

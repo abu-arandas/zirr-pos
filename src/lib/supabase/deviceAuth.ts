@@ -1,3 +1,5 @@
+import { isZirrCloud } from './zirrCloud';
+
 /**
  * Whether this terminal needs a Supabase device account to sync, as recorded
  * on the persisted config.
@@ -21,4 +23,20 @@ export function resolveDeviceAuthConfigured(
 ): boolean | undefined {
   if (!observed) return stored;
   return Boolean(observed.authEmail.trim() && observed.authPassword);
+}
+
+/**
+ * Whether this terminal syncs only when signed in and has no login at hand.
+ *
+ * Going on without one is not harmless: the client falls back to its anonymous mode, the cloud refuses every
+ * write and answers every read with nothing.
+ */
+export function deviceLoginMissing(config: {
+  url: string;
+  authEmail?: string;
+  authPassword?: string;
+  deviceAuthConfigured?: boolean;
+}): boolean {
+  if (config.authEmail?.trim() && config.authPassword) return false;
+  return isZirrCloud(config.url) || config.deviceAuthConfigured === true;
 }

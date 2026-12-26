@@ -349,6 +349,31 @@ primary key or a delete by id, so replaying one twice is the same as replaying i
 
 That is what offline-first has to mean for money: a failed push is a delay, not a lost sale.
 
+Switching sync off on a linked terminal pauses it. What is sold meanwhile is written to the same outbox and goes
+up when sync is switched on again.
+
+### When a terminal is signed out or loses its access
+
+The terminal's cloud login is kept on its own computer, encrypted with a key Windows holds for that Windows user
+(`electron/deviceLogin.cjs`), and never in IndexedDB. After a restart it signs in by itself. A plain browser has no
+such place, so the web version asks for the login again after a reload. Saving the form with both boxes empty, or
+_Reset to defaults_, removes it.
+
+Row Level Security does not refuse a read, it answers with no rows. A subscription that ended, an account taken off
+its store and a mistyped Store ID all look like an empty shop. So before a pull removes anything from the terminal,
+the cloud has to show at least one row of its store (`src/lib/supabase/access.ts`). If it cannot, nothing local
+changes.
+
+The badge at the foot of the menu says which it is, and the terminal keeps selling either way:
+
+| Badge           | What it means                                  | What to do                                     |
+| --------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Sign-in needed  | No login here, or the cloud refused it         | Settings → Supabase Sync, then Test Connection |
+| No cloud access | Signed in, but the cloud does not show a store | Check the Store ID, account and subscription   |
+
+It tries again by itself every few minutes (`src/lib/cloudLink.ts`), so nobody has to press anything once access is
+back.
+
 **"Pull From Cloud" replaces local data with the server's copy.** So it drains the outbox first
 and, if anything is still owed, says how many changes would be discarded before asking you to
 confirm. It also means any field a mapper forgets is that field _deleted_ on every terminal —
@@ -526,7 +551,7 @@ nothing will now tell you when one breaks — so they are listed here rather tha
 Before opening a pull request:
 
 ```bash
-npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run check:design && npm run build && npm run perf:check
+npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run check:sync && npm run check:design && npm run build && npm run perf:check
 npm run check:touch
 ```
 
@@ -549,6 +574,11 @@ emoji.
 `npm run check:money` runs the app's own sale, refund, table-bill and shift code: random sales
 returned piece by piece, points spent twice, a refund made in a later shift, a table's order on its way to the
 bill and the kitchen, sale numbers and a counted drawer. It needs nothing installed beyond the project.
+
+### Syncing
+
+`npm run check:sync` runs the app's own sync code against a pretend cloud: sales made while sync is off, a till whose
+access ended, a missing or refused login, and a restart. Nothing leaves the computer.
 
 ### Sizes, colours and corners
 
@@ -599,6 +629,7 @@ screen, run it as `xvfb-run -a npm run check:touch`.
 | `lint`                    | `tsc --noEmit && eslint .`                                |
 | `check:locales`           | English and Arabic match, and no message lacks a value    |
 | `check:money`             | Sales, refunds, table bills and shifts always add up      |
+| `check:sync`              | Syncing never loses a sale or empties a till              |
 | `check:design`            | Colours, corners, heights and movement are the named ones |
 | `check:touch`             | Sizes and contrast, measured on every running screen      |
 | `format` / `format:check` | Prettier                                                  |

@@ -25,6 +25,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Pushes the latest public catalog/settings snapshot to the embedded menu
   // server. The renderer sends only customer-safe fields (no cost/stock).
   updateMenuData: (data) => ipcRenderer.send('update-menu-data', data),
+  // Keeps the till's cloud login encrypted by Windows, so a restart does not sign it out.
+  // { url, email, password }. Saving resolves false where the computer has no key to encrypt with.
+  saveDeviceLogin: (login) => ipcRenderer.invoke('device-login-save', login),
+  loadDeviceLogin: () => ipcRenderer.invoke('device-login-load'),
+  forgetDeviceLogin: () => ipcRenderer.invoke('device-login-forget'),
   // Streams a raw ESC/POS byte array to a network thermal printer over TCP.
   // Resolves true on success. { ip, port, data:number[] }.
   printEscpos: (payload) => ipcRenderer.invoke('print-escpos', payload),

@@ -15,12 +15,13 @@ import {
   ChefHat,
   Grid3X3,
 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 import { ScreenId, isScreenAvailable } from '../lib/access';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { useSyncStatus } from '../lib/useSyncStatus';
+import { useSyncStatus, type SyncState } from '../lib/useSyncStatus';
 import { useProductStore } from '../stores/productStore';
 import { useKdsStore } from '../stores/kdsStore';
 import { safeImageUrl } from '../lib/imageUrl';
@@ -54,6 +55,13 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
+/** What the badge means for whoever is at the till, when it means anything. */
+function syncHint(t: TFunction, state: SyncState, pending: number): string | undefined {
+  if (state === 'signin') return t('sidebar.syncSigninHint');
+  if (state === 'access') return t('sidebar.syncAccessHint');
+  return pending > 0 ? t('sidebar.syncPendingHint', { count: pending }) : undefined;
+}
+
 /** Visual sync-status pill shown in the sidebar bottom controls area. */
 function SyncBadge() {
   const { t } = useTranslation();
@@ -65,6 +73,8 @@ function SyncBadge() {
     syncing: 'sync-badge sync-syncing',
     error: 'sync-badge sync-error',
     offline: 'sync-badge sync-offline',
+    signin: 'sync-badge sync-error',
+    access: 'sync-badge sync-error',
   }[state];
 
   // The count is the message. "Offline" tells an operator the link is down;
@@ -81,7 +91,7 @@ function SyncBadge() {
       className={cls}
       // The badge is a glyph and a word; the tooltip is where the operator
       // finds out what it actually means for them.
-      title={pending > 0 ? t('sidebar.syncPendingHint', { count: pending }) : undefined}
+      title={syncHint(t, state, pending)}
       aria-live="polite"
     >
       <span className="dot" />

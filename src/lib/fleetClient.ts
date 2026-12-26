@@ -4,7 +4,7 @@
 // client, or no store scope it no-ops (returns null/[]), so nothing here can
 // break a single-store terminal.
 
-import { getSupabaseClient, signInDevice } from './supabase';
+import { deviceLoginMissing, getSupabaseClient, signInDevice } from './supabase';
 import { useSettingsStore } from '../stores/settingsStore';
 import { FleetStoreRow } from './fleet';
 import { FleetDailyRow } from './fleetReport';
@@ -21,6 +21,7 @@ async function withSession() {
   const client = activeClient();
   if (!client) return null;
   const { supabaseConfig } = useSettingsStore.getState();
+  if (deviceLoginMissing(supabaseConfig)) return null;
   const signedIn = await signInDevice(
     client,
     supabaseConfig.authEmail || '',

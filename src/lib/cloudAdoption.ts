@@ -3,10 +3,12 @@ import { useProductStore } from '../stores/productStore';
 import { useCustomerStore } from '../stores/customerStore';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useAuthStore } from '../stores/authStore';
-import { pullAllFromCloud, pushAllToCloud, retryPendingCloudWrites } from './sync';
-
-/** What `pullAllFromCloud` hands back, so nothing here has to restate it. */
-type Pulled = NonNullable<Awaited<ReturnType<typeof pullAllFromCloud>>>;
+import {
+  pullAllFromCloud,
+  pushAllToCloud,
+  retryPendingCloudWrites,
+  type PulledSnapshot,
+} from './sync';
 
 export type AdoptionOutcome =
   /** Merged both ways; this terminal now holds the cloud's copy. */
@@ -25,7 +27,7 @@ export type AdoptionOutcome =
 export interface AdoptionResult {
   outcome: AdoptionOutcome;
   /** The pull, when one was made, so the caller can report per-table detail. */
-  pulled?: Pulled;
+  pulled?: PulledSnapshot;
 }
 
 /**
@@ -47,7 +49,7 @@ const cloudIdentity = (url: string): string => url.trim();
  * loaded and the cloud genuinely has no rows — so only the second may be
  * applied. In one synchronous span, so nothing renders a half-adopted terminal.
  */
-function applyPulled(data: Pulled): void {
+function applyPulled(data: PulledSnapshot): void {
   const catalogue = useProductStore.getState();
   if (data.categories) catalogue.setCategories(data.categories);
   if (data.products) catalogue.setProducts(data.products);
@@ -60,7 +62,7 @@ function applyPulled(data: Pulled): void {
 }
 
 /** Whether every table came back. A refused staff read is an answer, not a gap. */
-function pullComplete(data: Pulled): boolean {
+function pullComplete(data: PulledSnapshot): boolean {
   return (
     data.categories !== null &&
     data.products !== null &&
@@ -111,7 +113,7 @@ async function runAdoption(): Promise<AdoptionResult> {
   if (!pushed) return { outcome: 'push-failed' };
 
   const pulled = await pullAllFromCloud(url, anonKey);
-  if (!pulled) return { outcome: 'pull-failed' };
+  if (!pulled || pulled === 'no-access') return { outcome: 'pull-failed' };
 
   applyPulled(pulled);
 

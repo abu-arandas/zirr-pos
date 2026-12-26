@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { Cloud, DownloadCloud, RefreshCw, Save, Store, UploadCloud } from 'lucide-react';
 import type { SupabaseConfig } from '../../types';
 import { ZIRR_CLOUD, isZirrCloud } from '../../lib/supabase/zirrCloud';
+import { useCloudHealthStore } from '../../stores/cloudHealthStore';
 
 export interface SupabasePanelProps {
   t: TFunction;
@@ -56,6 +57,8 @@ export function SupabasePanel({
   const [shopCompany, setShopCompany] = useState('');
   const [shopStore, setShopStore] = useState('');
   const zirr = isZirrCloud(sbUrl);
+  const problem = useCloudHealthStore((state) => state.problem);
+  const keepsLogin = Boolean(window.electronAPI?.saveDeviceLogin);
   return (
     <div className="bg-card border border-border rounded-card max-w-4xl mx-auto overflow-hidden shadow-2xs">
       <div className="px-5 py-3.5 border-b border-border bg-secondary/20 flex items-center justify-between">
@@ -87,6 +90,15 @@ export function SupabasePanel({
       </div>
 
       <div className="p-5 space-y-5">
+        {supabaseConfig.enabled && problem && (
+          <p
+            role="alert"
+            className="rounded-card border border-bad/30 bg-bad/10 p-4 text-sm text-bad leading-relaxed"
+          >
+            {t(problem === 'signin' ? 'settings.cloudNeedsSignIn' : 'settings.cloudNoAccess')}
+          </p>
+        )}
+
         <div className="rounded-card border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
           <p className="flex-1 min-w-[14rem] text-xs text-muted-foreground leading-relaxed">
             {zirr ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
@@ -142,7 +154,10 @@ export function SupabasePanel({
         </div>
 
         <div className="rounded-card border border-border p-4 bg-secondary/15">
-          <p className="text-xs text-muted-foreground mb-3">{t('settings.deviceAuthHint')}</p>
+          <p className="text-xs text-muted-foreground mb-3">
+            {t('settings.deviceAuthHint')}{' '}
+            {t(keepsLogin ? 'settings.deviceLoginKept' : 'settings.deviceLoginNotKept')}
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label htmlFor="set-device-email" className="label block mb-1.5">

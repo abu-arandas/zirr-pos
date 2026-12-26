@@ -41,6 +41,9 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
   }
 }
 
+/** `refused` is the server's answer about the login itself; `unreachable` is no answer. */
+export type DeviceSignIn = 'ok' | 'refused' | 'unreachable';
+
 /**
  * Signs the client in with a Supabase Auth "device" account so it operates as an
  * authenticated role (required when RLS is enabled). No-op when no credentials
@@ -64,31 +67,43 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
  * signInWithPassword, and only a failed refresh falls through to a full
  * password sign-in.
  */
-export async function signInDevice(
+export async function trySignInDevice(
   client: SupabaseClient,
   email: string,
   password: string,
-): Promise<boolean> {
-  if (!email || !password) return true; // anonymous mode
+): Promise<DeviceSignIn> {
+  if (!email || !password) return 'ok'; // anonymous mode
   try {
     if (authedEmail === email) {
       const { data } = await client.auth.getSession();
-      if (data?.session) return true; // still signed in on this client
+      if (data?.session) return 'ok'; // still signed in on this client
       authedEmail = ''; // expired or signed out — re-authenticate below
     }
     const { error } = await client.auth.signInWithPassword({ email, password });
     if (error) {
       console.warn('Supabase device sign-in failed:', error.message);
       authedEmail = '';
-      return false;
+      // A 4xx is the server's answer about this login. Anything else (no status, a 5xx, "too many requests")
+      // says nothing about it, and asking somebody to type it again would not help.
+      const { status } = error;
+      return status && status >= 400 && status < 500 && status !== 429 ? 'refused' : 'unreachable';
     }
     authedEmail = email;
-    return true;
+    return 'ok';
   } catch (err) {
     console.error('Supabase device sign-in error:', err);
     authedEmail = '';
-    return false;
+    return 'unreachable';
   }
+}
+
+/** Whether the client is ready to use; `trySignInDevice` also says why not. */
+export async function signInDevice(
+  client: SupabaseClient,
+  email: string,
+  password: string,
+): Promise<boolean> {
+  return (await trySignInDevice(client, email, password)) === 'ok';
 }
 
 /**

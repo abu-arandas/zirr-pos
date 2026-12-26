@@ -78,6 +78,10 @@ jobs:
       - name: Check the money rules
         run: npm run check:money
 
+      # Runs the app's own sync code against a pretend cloud.
+      - name: Check that syncing loses nothing
+        run: npm run check:sync
+
       - name: Check sizes and colours
         run: npm run check:design
 

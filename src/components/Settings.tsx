@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { zirrCloudGap } from '../lib/supabase/zirrCloud';
 import { startZirrShop } from '../lib/supabase/startShop';
 import { AnimatePresence } from 'motion/react';
@@ -37,6 +37,7 @@ import { resolveReceiptLanguage } from '../lib/printing/receiptLanguage';
 import { sampleReceiptTx } from '../lib/printing/sampleReceipt';
 import { pullMessages, pullFailed } from './settings/pullOutcome';
 import { adoptionFailed, adoptionMessages } from './settings/adoptionOutcome';
+import { forgetDeviceLogin, keepDeviceLogin, keptDeviceLogin } from '../lib/deviceLogin';
 import { usePrinterDiscovery } from './settings/usePrinterDiscovery';
 import type { PrinterDiscovery } from './settings/ConnectedPrinters';
 import { useTranslation } from 'react-i18next';
@@ -56,6 +57,7 @@ import { hashPinSalted } from '../lib/hash';
 import { shortId } from '../lib/utils/ids';
 import { askConfirmation, notify } from '../lib/utils/ui';
 import {
+  sendWaitingNow,
   testCloudConnection,
   pushAllToCloud,
   pullAllFromCloud,
@@ -68,6 +70,13 @@ import { getSupabaseClient, resolveDeviceAuthConfigured } from '../lib/supabase'
 import { storeScopeWarning } from '../lib/supabase/storeScope';
 import { showTime } from '../lib/formatDate';
 import { DEFAULT_EMAIL_TEMPLATE } from '../lib/emailTemplate';
+
+/** What to tell an admin whose connection test did not pass. */
+const CONNECTION_PROBLEMS = {
+  signin: 'settings.cloudSignInRefused',
+  access: 'settings.cloudNoAccess',
+  failed: 'settings.connectionFailed',
+} as const;
 
 type SettingsTab =
   'profile' | 'printer' | 'kitchen_printer' | 'scanner' | 'supabase' | 'users' | 'danger';
@@ -249,6 +258,17 @@ export default function Settings() {
   const [sbKey, setSbKey] = useState(supabaseConfig.anonKey);
   const [sbAuthEmail, setSbAuthEmail] = useState(supabaseConfig.authEmail ?? '');
   const [sbAuthPassword, setSbAuthPassword] = useState(supabaseConfig.authPassword ?? '');
+  // The kept login, for a form that opens before the terminal has loaded it, or with sync switched off. Saving a
+  // form that came up blank would sign the terminal out.
+  const [keptFor] = useState(supabaseConfig.authEmail ? '' : supabaseConfig.url);
+  useEffect(() => {
+    if (!keptFor) return;
+    void keptDeviceLogin(keptFor).then((login) => {
+      if (!login) return;
+      setSbAuthEmail((typed) => typed || login.email);
+      setSbAuthPassword((typed) => typed || login.password);
+    });
+  }, [keptFor]);
   const [sbEnabled, setSbEnabled] = useState(supabaseConfig.enabled);
   const [sbStoreId, setSbStoreId] = useState(storeId);
   const [busy, setBusy] = useState<null | 'test' | 'link' | 'push' | 'pull' | 'start'>(null);
@@ -497,6 +517,8 @@ export default function Settings() {
 
   const handleSaveConfig = async () => {
     persistConfig(supabaseConfig.status);
+    // Saving the form with the login taken out is how a terminal is signed out for good.
+    if (!sbAuthEmail.trim() && !sbAuthPassword) void forgetDeviceLogin();
     // The store scope is what stamps store_id on every synced row. Without a
     // way to set it, multi-store mode was documented but unreachable, and
     // running multi-store-rls-enforce.sql would have locked terminals out of
@@ -523,16 +545,30 @@ export default function Settings() {
     setSupabaseConfig(buildConfig(value, supabaseConfig.status));
   };
 
+  /** Records that this login works, here and for the next start of the app. */
+  const persistConnected = () => {
+    persistConfig('connected', observedDeviceAuth());
+    void keepDeviceLogin({
+      url: sbUrl.trim(),
+      email: sbAuthEmail.trim(),
+      password: sbAuthPassword,
+    });
+  };
+
   const handleTest = async () => {
     if (!hasCreds()) return;
     setBusy('test');
-    const ok = await testCloudConnection(sbUrl.trim(), sbKey.trim());
-    persistConfig(ok ? 'connected' : 'error', ok ? observedDeviceAuth() : undefined);
-    if (!ok) {
+    // The cloud code signs in with the stored login. Without this it tested whatever was saved last, and called a
+    // wrong password a success.
+    persistConfig('disconnected');
+    const check = await testCloudConnection(sbUrl.trim(), sbKey.trim());
+    if (check !== 'ok') {
+      persistConfig('error');
       setBusy(null);
-      notify(t('settings.connectionFailed'));
+      notify(t(CONNECTION_PROBLEMS[check]), 'error');
       return;
     }
+    persistConnected();
     notify(t('settings.connectionSuccess'));
 
     // Linking is the moment the merge belongs to. Leaving it to App's effect
@@ -543,7 +579,11 @@ export default function Settings() {
     const adoption = await adoptCloudDatabase();
     setBusy(null);
     const messages = adoptionMessages(adoption);
-    if (messages.length === 0) return; // already linked to this project
+    if (messages.length === 0) {
+      // Already linked to this project, so what is owed is only what has been waiting for this connection.
+      void sendWaitingNow();
+      return;
+    }
     if (adoptionFailed(adoption)) persistConfig('error');
     notify(
       messages.map((m) => t(m.key, m.params)).join(' '),
@@ -558,6 +598,7 @@ export default function Settings() {
   const handlePush = async () => {
     if (!hasCreds()) return;
     setBusy('push');
+    persistConfig('disconnected');
     const ok = await pushAllToCloud(sbUrl.trim(), sbKey.trim(), {
       products,
       categories,
@@ -565,9 +606,10 @@ export default function Settings() {
       users,
       transactions,
     });
-    persistConfig(ok ? 'connected' : 'error', ok ? observedDeviceAuth() : undefined);
+    if (ok) persistConnected();
+    else persistConfig('error');
     setBusy(null);
-    notify(ok ? t('settings.pushSuccess') : t('settings.pushFailed'));
+    notify(ok ? t('settings.pushSuccess') : t('settings.pushFailed'), ok ? 'success' : 'error');
   };
 
   /**
@@ -586,11 +628,12 @@ export default function Settings() {
       owed > 0 ? t('settings.pullWarningPending', { count: owed }) : t('settings.pullWarning');
     if (!(await askConfirmation(warning))) return;
     setBusy('pull');
+    persistConfig('disconnected');
     const data = await pullAllFromCloud(sbUrl.trim(), sbKey.trim());
     setBusy(null);
-    if (!data) {
+    if (!data || data === 'no-access') {
       persistConfig('error');
-      notify(t('settings.pullFailed'));
+      notify(t(data ? 'settings.cloudNoAccess' : 'settings.pullFailed'), 'error');
       return;
     }
     // `null` means that table failed to load; an empty array means it loaded
@@ -609,7 +652,8 @@ export default function Settings() {
     if (data.users !== 'denied' && data.users?.length) setUsers(data.users);
     if (data.transactions) setTransactions(data.transactions);
 
-    persistConfig(failed ? 'error' : 'connected', failed ? undefined : observedDeviceAuth());
+    if (failed) persistConfig('error');
+    else persistConnected();
     // Every line that applies, joined — not the first one that matches. A failed
     // table and a refused staff read are independent, and an if/else chain let
     // the first hide the second, so a terminal that hit a blip on transactions
@@ -664,6 +708,7 @@ export default function Settings() {
       // re-linking the same project would skip the merge and go straight to
       // live sync, leaving whatever is local to be pushed up piecemeal.
       resetCloudAdoption();
+      void forgetDeviceLogin();
       notify(t('settings.defaultsReset'));
     }
   };

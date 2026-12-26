@@ -12,13 +12,17 @@ import {
   pullUserAccounts,
   testSupabaseConnection,
   deleteRowsSupabase,
-  signInDevice,
+  trySignInDevice,
+  deviceLoginMissing,
+  confirmAccess,
   verifyLoginCloud,
   SyncTable,
 } from './supabase';
 import { isSyncBlocked } from './supabase/storeScope';
+import { isZirrCloud } from './supabase/zirrCloud';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useCloudHealthStore } from '../stores/cloudHealthStore';
 import { notify } from './utils/ui';
 import i18n from './i18n';
 import { Product, Category, Customer, SaleTransaction, UserAccount } from '../types';
@@ -30,24 +34,45 @@ import {
   OutboxOperation,
   peekOutbox,
   pendingOperationCount,
+  retryOutboxNow,
 } from './outbox';
 
 // Signs the client in with the configured device account (no-op when none is
 // set). Call before any read/write so sync works once RLS is enabled.
 const ensureDeviceSession = async (client: SupabaseClient): Promise<void> => {
   const { supabaseConfig } = useSettingsStore.getState();
-  const signedIn = await signInDevice(
+  const { problem, setProblem } = useCloudHealthStore.getState();
+  if (deviceLoginMissing(supabaseConfig)) {
+    setProblem('signin');
+    throw new Error('This terminal is not signed in to the cloud');
+  }
+  const outcome = await trySignInDevice(
     client,
     supabaseConfig.authEmail || '',
     supabaseConfig.authPassword || '',
   );
-  if (!signedIn) throw new Error('Supabase device authentication failed');
+  if (outcome === 'refused') setProblem('signin');
+  if (outcome !== 'ok') throw new Error('Supabase device authentication failed');
+  if (problem === 'signin') setProblem(null);
 };
 
 /** Whether this terminal has a cloud to sync with at all. */
 const cloudConfigured = (): boolean => {
   const { supabaseConfig } = useSettingsStore.getState();
   return Boolean(supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.anonKey);
+};
+
+/**
+ * Whether changes made here have a cloud to reach, now or later.
+ *
+ * Switching sync off on a linked terminal pauses it. What is sold in the meantime is still owed: it used not to be
+ * written down, so it never went up, and the first pull after sync was switched on again replaced the terminal's
+ * sales with a cloud copy that had never heard of them.
+ */
+const cloudKept = (): boolean => {
+  const { supabaseConfig, cloudAdoptedFor } = useSettingsStore.getState();
+  if (!supabaseConfig.url || !supabaseConfig.anonKey) return false;
+  return supabaseConfig.enabled || cloudAdoptedFor === supabaseConfig.url.trim();
 };
 
 /**
@@ -123,8 +148,16 @@ const sendOperation = async (
   if (users?.length) tables.push(() => pushUserAccounts(client, users, storeId));
 
   for (const push of tables) {
-    if (!(await push())) return 'rejected';
+    if (!(await push())) {
+      // Refused for this row, or for everything? Only the second is worth telling the operator.
+      if ((await confirmAccess(client, storeId)) === 'no') {
+        useCloudHealthStore.getState().setProblem('access');
+      }
+      return 'rejected';
+    }
   }
+  const { problem, setProblem } = useCloudHealthStore.getState();
+  if (problem === 'access') setProblem(null);
   return 'sent';
 };
 
@@ -132,15 +165,21 @@ const sendOperation = async (
  * Drains the outbox. `onEntryOutcome` observes each attempt, which is how the
  * delete wrappers tell a server rejection from an unreachable server.
  */
-const drainOutbox = (
+const drainOutbox = async (
   onEntryOutcome?: (entry: OutboxEntry, outcome: SendOutcome) => void,
   creds?: CloudCredentials,
-) =>
-  flushOutbox(async (entry) => {
+): Promise<void> => {
+  // Without its login every attempt fails, and each one would push the next further away.
+  if (deviceLoginMissing(useSettingsStore.getState().supabaseConfig)) {
+    useCloudHealthStore.getState().setProblem('signin');
+    return;
+  }
+  await flushOutbox(async (entry) => {
     const outcome = await sendOperation(entry.operation, creds);
     onEntryOutcome?.(entry, outcome);
     return outcome === 'sent';
   });
+};
 
 /**
  * Queues the given changed records for Supabase and tries to send them now, if
@@ -165,17 +204,21 @@ export const syncToCloudIfEnabled = async (
 ) => {
   // With no cloud configured there is nothing to reconcile against later, so
   // queueing would only grow a backlog for a server that does not exist.
-  if (!cloudConfigured()) return;
+  if (!cloudKept()) return;
+  const paused = !cloudConfigured();
 
-  const queued = await enqueueOperation({
-    type: 'push',
-    products: prods,
-    categories: cats,
-    customers: custs,
-    transactions: txs,
-    users: accts,
-  });
-  if (!queued) return;
+  const queued = await enqueueOperation(
+    {
+      type: 'push',
+      products: prods,
+      categories: cats,
+      customers: custs,
+      transactions: txs,
+      users: accts,
+    },
+    { gather: paused },
+  );
+  if (!queued || paused) return;
 
   await drainOutbox();
 };
@@ -190,6 +233,12 @@ export const retryPendingCloudWrites = async (creds?: CloudCredentials): Promise
   // has no say.
   if (!creds && !cloudConfigured()) return;
   await drainOutbox(undefined, creds);
+};
+
+/** Sends what is waiting without sitting out its backoff, for the moment the reason to wait has gone. */
+export const sendWaitingNow = async (): Promise<void> => {
+  await retryOutboxNow();
+  await retryPendingCloudWrites();
 };
 
 /** How many cloud writes this terminal has not yet had accepted. */
@@ -207,7 +256,7 @@ let replayOnline: (() => void) | null = null;
 export const startOutboxReplay = (): void => {
   if (replayTimer !== null) return;
   replayTimer = setInterval(() => void retryPendingCloudWrites(), REPLAY_INTERVAL_MS);
-  replayOnline = () => void retryPendingCloudWrites();
+  replayOnline = () => void sendWaitingNow();
   if (typeof window !== 'undefined') window.addEventListener('online', replayOnline);
   void retryPendingCloudWrites();
 };
@@ -253,19 +302,40 @@ export const cloudLogin = async (name: string, pinHash: string): Promise<UserAcc
 };
 
 /**
- * Verifies credentials by signing in (if a device account is set) and running a
- * lightweight query.
+ * How a check of the cloud ended. `signin` and `access` are the server's answer about this terminal; `failed` is
+ * no usable answer, from a wrong address to no internet.
  */
-export const testCloudConnection = async (url: string, anonKey: string): Promise<boolean> => {
+export type CloudCheck = 'ok' | 'signin' | 'access' | 'failed';
+
+/**
+ * Verifies the connection: signs in (if a device account is set), runs a lightweight query, and makes sure the
+ * terminal can see its store. Row-level security answers a stranger's query with no rows and no error, so without
+ * the last step a terminal that may do nothing at all was told it had connected.
+ */
+export const testCloudConnection = async (url: string, anonKey: string): Promise<CloudCheck> => {
   const client = getSupabaseClient(url, anonKey);
-  if (!client) return false;
+  if (!client) return 'failed';
+  const { storeId, cloudAdoptedFor } = useSettingsStore.getState();
+  const { setProblem } = useCloudHealthStore.getState();
   try {
     await ensureDeviceSession(client);
-    return await testSupabaseConnection(url, anonKey);
   } catch (err) {
     console.warn('Cloud connection test postponed:', err);
-    return false;
+    return useCloudHealthStore.getState().problem === 'signin' ? 'signin' : 'failed';
   }
+  if (!(await testSupabaseConnection(url, anonKey))) return 'failed';
+
+  // A project of one's own that this terminal was never linked to may simply be empty.
+  if (isZirrCloud(url) || cloudAdoptedFor === url.trim()) {
+    const access = await confirmAccess(client, storeId);
+    if (access === 'unknown') return 'failed';
+    if (access === 'no') {
+      setProblem('access');
+      return 'access';
+    }
+  }
+  setProblem(null);
+  return 'ok';
 };
 
 /**
@@ -326,10 +396,22 @@ export const pushAllToCloud = async (
   return pushed;
 };
 
+/** What a full pull brought back. A table is null when that table failed to load. */
+export interface PulledSnapshot {
+  products: Product[] | null;
+  categories: Category[] | null;
+  customers: Customer[] | null;
+  /** `'denied'` when the database refused the read — see pullUserAccounts. */
+  users: UserAccount[] | 'denied' | null;
+  transactions: SaleTransaction[] | null;
+}
+
 /**
  * Pulls the full dataset from the cloud (manual "Pull From Cloud" action).
  * Returns null if the client cannot be created; individual entities are null
- * only if that specific table failed to load.
+ * only if that specific table failed to load. `'no-access'` means the cloud
+ * answered with nothing because this terminal may not see its store any more,
+ * which must never be mistaken for a store that is empty.
  *
  * The outbox is drained first. A pull replaces local data with the server's
  * copy, so anything this terminal has not managed to push yet would be erased
@@ -340,14 +422,7 @@ export const pushAllToCloud = async (
 export const pullAllFromCloud = async (
   url: string,
   anonKey: string,
-): Promise<{
-  products: Product[] | null;
-  categories: Category[] | null;
-  customers: Customer[] | null;
-  /** `'denied'` when the database refused the read — see pullUserAccounts. */
-  users: UserAccount[] | 'denied' | null;
-  transactions: SaleTransaction[] | null;
-} | null> => {
+): Promise<PulledSnapshot | 'no-access' | null> => {
   const client = getSupabaseClient(url, anonKey);
   if (!client) return null;
   try {
@@ -376,6 +451,13 @@ export const pullAllFromCloud = async (
     pullUserAccounts(client, storeId),
     pullTransactions(client, storeId),
   ]);
+  // Asked after the reads, not before: access that ended halfway through would otherwise go unnoticed.
+  const access = await confirmAccess(client, storeId);
+  if (access === 'no') {
+    useCloudHealthStore.getState().setProblem('access');
+    return 'no-access';
+  }
+  if (access === 'unknown') return null;
   return { categories, products, customers, users, transactions };
 };
 
@@ -389,11 +471,11 @@ export const pullAllFromCloud = async (
  * other cloud write and replayed until it lands.
  */
 const deleteFromCloudIfEnabled = async (table: SyncTable, ids: string[]): Promise<boolean> => {
-  if (!cloudConfigured()) return true;
+  if (!cloudKept()) return true;
   if (!ids || ids.length === 0) return true;
 
   const queued = await enqueueOperation({ type: 'delete', table, ids });
-  if (!queued) return true;
+  if (!queued || !cloudConfigured()) return true;
 
   let rejected = false;
   await drainOutbox((entry, outcome) => {
