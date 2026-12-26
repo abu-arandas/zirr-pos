@@ -1,5 +1,12 @@
 import type { Customer, HeldOrder, HeldOrderItem, Product } from '../../types';
-import { availableStock, variantCost, variantLabel, variantPrice } from '../../lib/variants';
+import {
+  availableStock,
+  hasVariants,
+  lineKey,
+  variantCost,
+  variantLabel,
+  variantPrice,
+} from '../../lib/variants';
 import type { RegisterCartLine } from './useRegisterCart';
 
 /** The cart as the snapshot that held orders and the open sale both store. */
@@ -30,6 +37,8 @@ export function rebuildCart(items: HeldOrderItem[], products: Product[]): Rebuil
   const cart: RegisterCartLine[] = [];
   const restocked: string[] = [];
   const repriced: string[] = [];
+  // Lines that differ only in their add-ons draw on the same stock.
+  const taken = new Map<string, number>();
 
   for (const item of items) {
     const product = byId.get(item.productId);
@@ -43,11 +52,16 @@ export function rebuildCart(items: HeldOrderItem[], products: Product[]): Rebuil
     const variant = item.variantId
       ? product.variants?.find((candidate) => candidate.id === item.variantId)
       : undefined;
-    if (item.variantId && !variant) {
+    // The same goes for a product that has been split into variants since: nobody chose which one.
+    if (item.variantId ? !variant : hasVariants(product)) {
       restocked.push(item.variantName ? `${product.name} — ${item.variantName}` : product.name);
       continue;
     }
-    const quantity = Math.min(item.quantity, availableStock(product, variant?.id));
+    const stockKey = lineKey(product.id, variant?.id);
+    const alreadyTaken = taken.get(stockKey) ?? 0;
+    const left = Math.max(0, availableStock(product, variant?.id) - alreadyTaken);
+    const quantity = Math.min(item.quantity, left);
+    taken.set(stockKey, alreadyTaken + quantity);
     if (quantity !== item.quantity) restocked.push(product.name);
     if (quantity <= 0) continue;
     if (variantPrice(product, variant) !== item.price) repriced.push(product.name);

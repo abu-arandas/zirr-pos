@@ -25,6 +25,8 @@ export function useStoresReady(stores: readonly PersistedStore[]): boolean {
       if (stores.every((store) => store.persist.hasHydrated())) setReady(true);
     };
     const stopListening = stores.map((store) => store.persist.onFinishHydration(check));
+    // The last of them may have finished between the first render and this effect, and will not say so again.
+    check();
     const timer = setTimeout(() => setReady(true), GIVE_UP_AFTER_MS);
     return () => {
       clearTimeout(timer);

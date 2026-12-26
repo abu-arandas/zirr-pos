@@ -364,6 +364,53 @@ test('a sale comes back at the price and stock of now, and says so', () => {
   assert.deepEqual(changed.toSorted(), ['Cake', 'Coffee', 'Tea']);
 });
 
+test('lines that share stock cannot come back with more than there is', () => {
+  const large = {
+    groupId: 'g',
+    groupName: 'Size',
+    optionId: 'l',
+    optionName: 'Large',
+    priceDelta: 1,
+  };
+  app.useProductStore.setState({
+    products: [{ id: 'a', name: 'Coffee', price: 10, cost: 2, stock: 3, category: 'c' }],
+  });
+  openSale({
+    items: [
+      { ...coffee, quantity: 2 },
+      { ...coffee, quantity: 2, modifiers: [large] },
+    ],
+  });
+  const { cart, changed } = app.readOpenSale();
+  assert.deepEqual(
+    cart.map((line) => line.quantity),
+    [2, 1],
+  );
+  assert.deepEqual(changed, ['Coffee']);
+});
+
+test('a product split into variants since is not brought back without one', () => {
+  openSale();
+  const small = { id: 'v1', sku: 'S', stock: 5, options: { Size: 'Small' } };
+  app.useProductStore.setState({
+    products: [
+      {
+        id: 'a',
+        name: 'Coffee',
+        price: 10,
+        cost: 2,
+        stock: 5,
+        category: 'c',
+        variantTypes: [{ id: 't', name: 'Size', options: ['Small'] }],
+        variants: [small],
+      },
+    ],
+  });
+  const { cart, changed } = app.readOpenSale();
+  assert.equal(cart.length, 0);
+  assert.deepEqual(changed, ['Coffee']);
+});
+
 test('a sale that is brought back spends only the points the customer still has', () => {
   openSale({ discountType: 'loyalty', loyaltyPointsToUse: 80 });
   app.useCustomerStore.setState({ customers: [{ id: 'k', name: 'Sami', points: 30 }] });

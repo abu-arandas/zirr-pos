@@ -76,8 +76,11 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>(
       const [first] = els;
       const last = els[els.length - 1];
       const active = document.activeElement;
+      // Focus can rest on something Tab never stops at, such as the text of a question. Going back from there
+      // would leave the dialog, so it counts as the start.
+      const isOnStop = els.some((el) => el === active);
       if (e.shiftKey) {
-        if (active === first || !card.contains(active)) {
+        if (active === first || !isOnStop) {
           e.preventDefault();
           last.focus();
         }
