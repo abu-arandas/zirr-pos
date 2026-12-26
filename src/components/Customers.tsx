@@ -182,7 +182,10 @@ export default function Customers() {
         className="flex-1 flex flex-col min-w-0 pe-6 overflow-hidden"
       >
         {/* Header */}
-        <div id="customers-header" className="mb-6 shrink-0 flex items-center justify-between">
+        <div
+          id="customers-header"
+          className="mb-6 shrink-0 flex items-center justify-between gap-4"
+        >
           <div>
             <h2 className="font-semibold tracking-tight text-foreground text-xl sm:text-2xl flex items-center gap-2">
               <Users className="size-5 text-muted-foreground" /> {t('customers.customerLoyaltyCrm')}
@@ -194,7 +197,7 @@ export default function Customers() {
           <button
             id="add-customer-trigger-btn"
             onClick={handleOpenAddCustomer}
-            className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
+            className="btn-primary h-9 px-4 text-xs font-medium gap-1.5 shrink-0"
           >
             <UserPlus size={15} />
             <span>{t('customers.newCustomer')}</span>
@@ -206,7 +209,7 @@ export default function Customers() {
           id="customers-filters"
           className="bg-card border border-border rounded-xl p-3 shadow-2xs mb-5 shrink-0"
         >
-          <div className="flex flex-col md:flex-row gap-2.5">
+          <div className="flex flex-col xl:flex-row gap-2.5">
             <div className="flex-1 flex items-center gap-2 bg-secondary/50 border border-border px-3 py-1.5 rounded-lg focus-within:border-foreground/40 transition-colors">
               <Search size={15} className="text-muted-foreground shrink-0" />
               <input

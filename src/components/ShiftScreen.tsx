@@ -107,6 +107,27 @@ export default function ShiftScreen() {
     : 0;
   const variance = countedCash !== '' ? roundAmt(parseFloat(countedCash) - expectedCash) : null;
 
+  // Worked out when the records change rather than on every render: each one reads the whole sales history, and
+  // counting the drawer renders this screen once per digit.
+  const closedShifts = useMemo(
+    () =>
+      shifts
+        .filter((shift) => shift.closedAt)
+        .map((shift) => {
+          const report = summarizeShift(shiftActivity(shift.id, transactions, refunds), digits);
+          const expected = report.expectedCash(
+            shift.openingFloat,
+            cashMovements.filter((m) => m.shiftId === shift.id),
+          );
+          return {
+            shift,
+            grossSales: report.grossSales,
+            variance: roundAmt((shift.countedCash ?? 0) - expected),
+          };
+        }),
+    [shifts, transactions, refunds, cashMovements, digits, roundAmt],
+  );
+
   const handleOpen = () => {
     const float = parseFloat(openFloat) || 0;
     openShift(currentUser?.name ?? 'Unknown', float);
@@ -210,8 +231,6 @@ export default function ShiftScreen() {
       </body></html>`);
     w.document.close();
   };
-
-  const closedShifts = shifts.filter((s) => s.closedAt);
 
   const getShiftDuration = (openedAt: string) => {
     const start = new Date(openedAt).getTime();
@@ -599,16 +618,7 @@ export default function ShiftScreen() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {closedShifts.map((shift) => {
-                    const s = summarizeShift(
-                      shiftActivity(shift.id, transactions, refunds),
-                      digits,
-                    );
-                    const expected = s.expectedCash(
-                      shift.openingFloat,
-                      cashMovements.filter((m) => m.shiftId === shift.id),
-                    );
-                    const v = roundAmt((shift.countedCash ?? 0) - expected);
+                  {closedShifts.map(({ shift, grossSales, variance: v }) => {
                     return (
                       <tr key={shift.id} className="hover:bg-secondary/15 transition-colors group">
                         <td className="py-2.5 px-3">
@@ -639,7 +649,7 @@ export default function ShiftScreen() {
                         </td>
                         <td className="py-2.5 px-3 text-end font-mono num font-semibold text-foreground">
                           {cur}
-                          {fmtAmount(s.grossSales)}
+                          {fmtAmount(grossSales)}
                         </td>
                         <td className="py-2.5 px-3 text-end">
                           <span
@@ -733,7 +743,7 @@ export default function ShiftScreen() {
                         storeName: settings.storeName,
                         currency: cur,
                         digits,
-                        date: new Date().toLocaleDateString(),
+                        date: showDate(new Date()),
                         activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
@@ -753,7 +763,7 @@ export default function ShiftScreen() {
                         storeName: settings.storeName,
                         currency: cur,
                         digits,
-                        date: new Date().toLocaleDateString(),
+                        date: showDate(new Date()),
                         activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
@@ -775,7 +785,7 @@ export default function ShiftScreen() {
                         storeName: settings.storeName,
                         currency: cur,
                         digits,
-                        date: new Date().toLocaleDateString(),
+                        date: showDate(new Date()),
                         activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
