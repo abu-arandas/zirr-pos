@@ -17,7 +17,7 @@ export const settings = {
   language: 'اللغة',
   english: 'الإنجليزية',
   arabic: 'العربية',
-  systemControlCenter: 'مركز التحكم بالنظام',
+  systemControlCenter: 'الإعدادات',
   storeName: 'اسم المتجر',
   generalDetails: 'التفاصيل العامة',
   regional: 'الإقليمية',
@@ -106,6 +106,7 @@ export const settings = {
   storeIdHint:
     'يحدّد نطاق هذه الطرفية بمتجر واحد ضمن مؤسسة متعددة المتاجر. اتركه فارغاً لمتجر واحد فقط — فبمجرد احتواء قاعدة البيانات على أكثر من متجر، ترفض الطرفية بلا معرّف متجر المزامنة بدلاً من خلط بيانات المتاجر.',
   usersTab: 'المستخدمون',
+  generalTab: 'عام',
   printerTab: 'الطابعة',
   staffAccounts: 'حسابات الموظفين',
   manageStaff: 'إضافة أو تعديل أو إزالة حسابات دخول الموظفين.',

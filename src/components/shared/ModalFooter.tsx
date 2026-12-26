@@ -26,14 +26,10 @@ export function ModalFooter({
 }: ModalFooterProps) {
   return (
     <div className="modal-divider-top px-6 py-4 flex justify-end gap-2">
-      <button onClick={onCancel} className="btn-secondary px-4 rounded-xl text-sm font-medium">
+      <button onClick={onCancel} className="btn-secondary">
         {cancelLabel}
       </button>
-      <button
-        onClick={onConfirm}
-        disabled={confirmDisabled}
-        className="btn-primary px-4 rounded-xl text-sm font-semibold gap-1.5"
-      >
+      <button onClick={onConfirm} disabled={confirmDisabled} className="btn-primary">
         <Check size={16} /> {confirmLabel}
       </button>
     </div>

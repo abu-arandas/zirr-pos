@@ -123,7 +123,7 @@ export function ModifierPickerModal({
     >
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="min-w-0">
-          <h3 id="modifier-picker-title" className="font-semibold text-foreground text-sm truncate">
+          <h3 id="modifier-picker-title" className="page-title truncate">
             {product.name}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">{t('register.customizeItem')}</p>
@@ -131,7 +131,7 @@ export function ModifierPickerModal({
         <button
           onClick={onClose}
           aria-label={t('common.cancel')}
-          className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors shrink-0"
+          className="icon-btn hover:text-foreground hover:bg-muted"
         >
           <X size={15} />
         </button>
@@ -147,17 +147,13 @@ export function ModifierPickerModal({
                 <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   {group.name}
                   {group.minSelections && group.minSelections > 0 ? (
-                    <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-warn border border-amber-500/20">
-                      {t('common.required')}
-                    </span>
+                    <span className="badge badge-warn">{t('common.required')}</span>
                   ) : (
-                    <span className="text-xs font-mono text-muted-foreground">
-                      {t('common.optional')}
-                    </span>
+                    <span className="text-xs text-muted-foreground">{t('common.optional')}</span>
                   )}
                 </span>
                 {group.maxSelections && group.maxSelections > 1 && (
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {t('register.maxCount', { count: group.maxSelections })}
                   </span>
                 )}
@@ -180,9 +176,9 @@ export function ModifierPickerModal({
                           group.maxSelections,
                         )
                       }
-                      className={`flex flex-col text-start p-2.5 rounded-lg border text-xs transition-all ${
+                      className={`flex flex-col text-start p-2.5 rounded-control border text-xs transition-all ${
                         selected
-                          ? 'border-foreground bg-foreground text-background shadow-2xs font-medium'
+                          ? 'chosen'
                           : 'border-border bg-card text-foreground hover:bg-secondary/50'
                       }`}
                     >
@@ -190,7 +186,7 @@ export function ModifierPickerModal({
                         <span className="truncate">{opt.name}</span>
                         {selected && <Check size={12} className="shrink-0" />}
                       </div>
-                      <span className="text-xs font-mono num">
+                      <span className="text-xs num">
                         {opt.priceDelta > 0
                           ? `+${settings.currency}${fmtAmount(opt.priceDelta)}`
                           : opt.priceDelta < 0
@@ -208,24 +204,22 @@ export function ModifierPickerModal({
         {/* Footer with total and actions */}
         <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">
-              {t('register.total')}
-            </span>
-            <span className="text-lg font-mono num font-semibold text-foreground">
+            <span className="label block">{t('register.total')}</span>
+            <span className="text-lg num font-semibold text-foreground">
               {settings.currency}
               {fmtAmount(totalPrice)}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onClose} className="btn-secondary h-9 px-4 text-xs">
+            <button type="button" onClick={onClose} className="btn-secondary">
               {t('common.cancel')}
             </button>
             <button
               type="button"
               disabled={!isValid}
               onClick={() => onConfirm(selections)}
-              className="btn-primary h-9 px-4 text-xs flex items-center gap-1.5"
+              className="btn-primary"
             >
               <Plus size={14} />
               {t('register.addToCart')}

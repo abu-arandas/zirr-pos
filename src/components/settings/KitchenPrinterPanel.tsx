@@ -42,7 +42,7 @@ export function KitchenPrinterPanel({
   // button above the station rows that fills them.
   const { detectedPrinters, scanningNetwork, onScanNetwork, networkScanSupported } = discovery;
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
+    <div className="bg-card border border-border rounded-card p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
       <ConnectedPrinters
         t={t}
         discovery={discovery}
@@ -59,7 +59,7 @@ export function KitchenPrinterPanel({
 
       {/* Kitchen ticket layout */}
       <div className="pt-5 border-t border-border">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono flex items-center gap-1.5 mb-1">
+        <h3 className="section-title flex items-center gap-1.5 mb-1">
           <ChefHat size={14} className="text-muted-foreground" />
           {t('receiptCfg.kitchenTitle')}
         </h3>
@@ -76,7 +76,7 @@ export function KitchenPrinterPanel({
       {/* Kitchen station routing */}
       <div className="pt-5 border-t border-border">
         <div className="flex items-center justify-between mb-1.5">
-          <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono flex items-center gap-1.5">
+          <h3 className="section-title flex items-center gap-1.5">
             <ChefHat size={14} className="text-muted-foreground" />
             {t('settings.kitchenStations')}
           </h3>
@@ -88,11 +88,7 @@ export function KitchenPrinterPanel({
                 onScanNetwork={onScanNetwork}
               />
             )}
-            <button
-              type="button"
-              onClick={onAddStation}
-              className="btn-secondary h-8 px-2.5 text-xs gap-1.5"
-            >
+            <button type="button" onClick={onAddStation} className="btn-secondary px-2.5">
               <Plus size={13} />
               {t('settings.addStation')}
             </button>
@@ -120,7 +116,7 @@ export function KitchenPrinterPanel({
             ))}
         </datalist>
         {stationForm.length === 0 ? (
-          <p className="text-xs text-muted-foreground bg-secondary/20 border border-dashed border-border rounded-lg p-3">
+          <p className="text-xs text-muted-foreground bg-secondary/20 border border-dashed border-border rounded-control p-3">
             {t('settings.noStations')}
           </p>
         ) : (
@@ -128,7 +124,7 @@ export function KitchenPrinterPanel({
             {stationForm.map((station) => (
               <div
                 key={station.id}
-                className="rounded-xl border border-border bg-secondary/15 p-3.5 space-y-3"
+                className="rounded-card border border-border bg-secondary/15 p-3.5 space-y-3"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -137,7 +133,7 @@ export function KitchenPrinterPanel({
                     onChange={(e) => onUpdateStation(station.id, { name: e.target.value })}
                     placeholder={t('settings.stationNamePlaceholder')}
                     aria-label={t('settings.stationName')}
-                    className="flex-1 bg-secondary/40 border border-border rounded-lg px-3 py-1.5 text-xs sm:text-sm text-foreground font-semibold focus:outline-none focus:border-foreground/50 transition-colors"
+                    className="field flex-1 font-semibold"
                   />
                   <input
                     type="text"
@@ -147,7 +143,7 @@ export function KitchenPrinterPanel({
                     onChange={(e) => onUpdateStation(station.id, { ipAddress: e.target.value })}
                     placeholder={t('settings.stationPrinterIp')}
                     aria-label={t('settings.stationPrinterIp')}
-                    className="w-36 bg-secondary/40 border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+                    className="field w-36"
                   />
                   <input
                     type="text"
@@ -156,23 +152,21 @@ export function KitchenPrinterPanel({
                     onChange={(e) => onUpdateStation(station.id, { printerName: e.target.value })}
                     placeholder={t('settings.stationPrinterName')}
                     aria-label={t('settings.stationPrinterName')}
-                    className="w-36 bg-secondary/40 border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                    className="field w-36"
                   />
                   <button
                     type="button"
                     onClick={() => onRemoveStation(station.id)}
                     aria-label={t('settings.removeStation')}
-                    className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                    className="icon-btn hover:text-bad hover:bg-bad/10"
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block mb-2">
-                    {t('settings.stationCategories')}
-                  </span>
+                  <span className="label block mb-2">{t('settings.stationCategories')}</span>
                   {station.categoryIds.length === 0 && (
-                    <p className="text-xs text-muted-foreground bg-secondary/30 border border-border rounded-md px-2.5 py-1.5 mb-2 leading-relaxed font-mono">
+                    <p className="text-xs text-muted-foreground bg-secondary/30 border border-border rounded-control px-2.5 py-1.5 mb-2 leading-relaxed">
                       {t('settings.stationCatchAll')}
                     </p>
                   )}
@@ -185,9 +179,9 @@ export function KitchenPrinterPanel({
                           type="button"
                           aria-pressed={on}
                           onClick={() => onToggleStationCategory(station.id, cat.id)}
-                          className={`px-2.5 py-1 rounded-md text-xs transition-colors border ${
+                          className={`px-2.5 py-1 rounded-control text-xs transition-colors border ${
                             on
-                              ? 'bg-foreground text-background border-foreground font-semibold'
+                              ? 'chosen'
                               : 'bg-secondary/40 border-border text-muted-foreground hover:text-foreground hover:bg-secondary'
                           }`}
                         >
@@ -203,11 +197,7 @@ export function KitchenPrinterPanel({
         )}
 
         <div className="pt-4 flex justify-end">
-          <button
-            type="button"
-            onClick={onSaveStations}
-            className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
-          >
+          <button type="button" onClick={onSaveStations} className="btn-primary">
             <Save size={15} />
             {t('settings.saveStations')}
           </button>

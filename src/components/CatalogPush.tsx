@@ -161,16 +161,14 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
     <div id="catalog-push-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex items-center justify-between">
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-          <h2 className="font-semibold tracking-tight text-foreground text-lg sm:text-xl flex items-center gap-2">
-            <PackageOpen className="text-foreground" size={20} /> {t('catalogPush.title')}
-          </h2>
+          <h2 className="page-title">{t('catalogPush.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('catalogPush.subtitle')}</p>
         </motion.div>
         <button
           onClick={load}
           disabled={loading || working}
           aria-label={t('fleet.refresh')}
-          className="btn-secondary h-8 px-2.5 rounded-lg"
+          className="btn-secondary px-2.5"
         >
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
         </button>
@@ -178,23 +176,18 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
       <div className="flex-1 overflow-y-auto space-y-5 pe-1 pb-6">
         {stores.length < 2 ? (
-          <div className="bg-card border border-border rounded-xl py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
+          <div className="bg-card border border-border rounded-card py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
             <PackageOpen size={36} className="opacity-20" />
-            <p className="font-mono text-xs max-w-xs text-center">
-              {t('catalogPush.needTwoStores')}
-            </p>
+            <p className="text-xs max-w-xs text-center">{t('catalogPush.needTwoStores')}</p>
           </div>
         ) : (
           <>
             {/* Source → targets */}
-            <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+            <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.5fr] gap-6 items-start">
                 {/* Source */}
                 <div>
-                  <label
-                    htmlFor="catalog-push-source"
-                    className="text-xs font-mono uppercase tracking-wider text-muted-foreground"
-                  >
+                  <label htmlFor="catalog-push-source" className="label">
                     {t('catalogPush.source')}
                   </label>
                   <select
@@ -206,7 +199,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                       setPreview(null);
                       setResults(null);
                     }}
-                    className="mt-1 w-full bg-background border border-input focus:ring-1 focus:ring-ring text-foreground text-sm px-3 py-2 rounded-lg focus:outline-none transition-colors"
+                    className="field mt-1 w-full"
                   >
                     <option value="">{t('catalogPush.chooseSource')}</option>
                     {stores.map((s) => (
@@ -223,12 +216,10 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
                 {/* Targets */}
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                    {t('catalogPush.targets')}
-                  </span>
+                  <span className="label">{t('catalogPush.targets')}</span>
                   <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {targets.length === 0 ? (
-                      <p className="text-xs font-mono text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {t('catalogPush.pickSourceFirst')}
                       </p>
                     ) : (
@@ -242,9 +233,9 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                               setPreview(null);
                               setResults(null);
                             }}
-                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-control border text-xs font-medium transition-colors ${
                               on
-                                ? 'border-foreground bg-foreground text-background'
+                                ? 'chosen'
                                 : 'border-border bg-card text-muted-foreground hover:text-foreground hover:bg-secondary/40'
                             }`}
                           >
@@ -276,7 +267,6 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                         setOptions((o) => ({ ...o, [k]: e.target.checked }));
                         setPreview(null);
                       }}
-                      className="accent-foreground rounded"
                     />
                     <span className="text-xs font-medium text-foreground">
                       {t(`catalogPush.${label}`)}
@@ -287,18 +277,10 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
               {/* Actions */}
               <div className="mt-5 flex items-center gap-2">
-                <button
-                  onClick={runPreview}
-                  disabled={!canRun}
-                  className="btn-secondary h-8 px-3 text-xs flex items-center gap-1.5"
-                >
+                <button onClick={runPreview} disabled={!canRun} className="btn-secondary">
                   <Eye size={13} /> {t('catalogPush.preview')}
                 </button>
-                <button
-                  onClick={runPush}
-                  disabled={!canRun || !preview}
-                  className="btn-primary h-8 px-3 text-xs flex items-center gap-1.5"
-                >
+                <button onClick={runPush} disabled={!canRun || !preview} className="btn-primary">
                   <Send size={13} /> {t('catalogPush.push')}
                   {targetIds.length > 0 && ` (${targetIds.length})`}
                 </button>
@@ -308,17 +290,15 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
             {/* Preview */}
             {preview && (
-              <div className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden">
+              <div className="bg-card border border-border rounded-card shadow-2xs overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-border bg-muted/20 flex items-center gap-2">
                   <Eye size={16} className="text-foreground" />
-                  <h3 className="font-semibold text-foreground text-sm">
-                    {t('catalogPush.previewTitle')}
-                  </h3>
+                  <h3 className="section-title">{t('catalogPush.previewTitle')}</h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-xs font-mono uppercase text-muted-foreground border-b border-border bg-muted/30">
+                      <tr className="label border-b border-border bg-muted/30">
                         <th className="text-start px-5 py-2 font-medium">
                           {t('catalogPush.store')}
                         </th>
@@ -343,19 +323,19 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                       {preview.map((r) => (
                         <tr key={r.storeId} className="hover:bg-secondary/40 transition-colors">
                           <td className="px-5 py-3 font-semibold text-foreground">{r.storeName}</td>
-                          <td className="px-4 py-3 text-end font-mono num font-semibold text-good">
+                          <td className="px-4 py-3 text-end num font-semibold text-good">
                             +{r.summary.productsAdded}
                           </td>
-                          <td className="px-4 py-3 text-end font-mono num font-semibold text-foreground">
+                          <td className="px-4 py-3 text-end num font-semibold text-foreground">
                             {r.summary.pricesUpdated}
                           </td>
-                          <td className="px-4 py-3 text-end font-mono num font-semibold text-foreground">
+                          <td className="px-4 py-3 text-end num font-semibold text-foreground">
                             {r.summary.metadataUpdated}
                           </td>
-                          <td className="px-4 py-3 text-end font-mono num font-semibold text-foreground">
+                          <td className="px-4 py-3 text-end num font-semibold text-foreground">
                             +{r.summary.categoriesAdded}
                           </td>
-                          <td className="px-5 py-3 text-end font-mono num text-muted-foreground">
+                          <td className="px-5 py-3 text-end num text-muted-foreground">
                             {r.summary.unchanged}
                           </td>
                         </tr>
@@ -363,7 +343,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                     </tbody>
                   </table>
                 </div>
-                <p className="px-5 py-3 text-xs font-mono text-muted-foreground border-t border-border bg-muted/10">
+                <p className="px-5 py-3 text-xs text-muted-foreground border-t border-border bg-muted/10">
                   {t('catalogPush.previewHint')}
                 </p>
               </div>
@@ -371,22 +351,20 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
             {/* Results */}
             {results && (
-              <div className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden">
+              <div className="bg-card border border-border rounded-card shadow-2xs overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-border bg-muted/20">
-                  <h3 className="font-semibold text-foreground text-sm">
-                    {t('catalogPush.resultsTitle')}
-                  </h3>
+                  <h3 className="section-title">{t('catalogPush.resultsTitle')}</h3>
                 </div>
                 <ul className="divide-y divide-border/60">
                   {results.map((r) => (
                     <li key={r.storeId} className="px-5 py-3 flex items-center justify-between">
                       <span className="text-sm font-semibold text-foreground">{r.storeName}</span>
                       {r.ok ? (
-                        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md border text-good bg-emerald-500/10 border-emerald-500/20 flex items-center gap-1">
+                        <span className="badge badge-good">
                           <Check size={11} /> {t('catalogPush.pushed')}
                         </span>
                       ) : (
-                        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md border text-bad bg-destructive/10 border-destructive/20 flex items-center gap-1">
+                        <span className="badge badge-bad">
                           <AlertTriangle size={11} /> {t('catalogPush.failed')}
                         </span>
                       )}

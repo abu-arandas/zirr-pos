@@ -95,7 +95,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
   return (
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between border-b border-border/60 pb-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+        <h4 className="section-title flex items-center gap-2">
           <UtensilsCrossed size={14} className="text-muted-foreground" />
           {t('inventory.itemModifiers')}
         </h4>
@@ -110,7 +110,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
       </div>
 
       {modifierGroups.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/80 p-4 text-center">
+        <div className="rounded-card border border-dashed border-border/80 p-4 text-center">
           <p className="text-xs text-muted-foreground">{t('inventory.noModifiersHint')}</p>
         </div>
       ) : (
@@ -118,41 +118,37 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
           {modifierGroups.map((group, groupIdx) => (
             <div
               key={group.id}
-              className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-3"
+              className="rounded-card border border-border bg-secondary/30 p-3.5 space-y-3"
             >
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-xs text-muted-foreground font-semibold">
-                  #{groupIdx + 1}
-                </span>
+                <span className="text-xs text-muted-foreground font-semibold">#{groupIdx + 1}</span>
                 <input
                   type="text"
                   placeholder={t('inventory.modifierGroupNamePlaceholder')}
                   value={group.name}
                   onChange={(e) => updateGroup(group.id, { name: e.target.value })}
-                  className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-foreground focus:outline-none focus:border-foreground"
+                  className="field flex-1"
                 />
-                <div className="flex items-center gap-1.5 bg-background border border-border rounded-lg px-2 py-1">
-                  <label className="text-xs uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
+                <div className="flex items-center gap-1.5 bg-background border border-border rounded-control px-2 py-1">
+                  <label className="label cursor-pointer flex items-center gap-1">
                     <input
                       type="checkbox"
                       checked={(group.minSelections ?? 0) > 0}
                       onChange={(e) =>
                         updateGroup(group.id, { minSelections: e.target.checked ? 1 : 0 })
                       }
-                      className="rounded accent-foreground"
                     />
                     <span>{t('inventory.required')}</span>
                   </label>
                 </div>
-                <div className="flex items-center gap-1.5 bg-background border border-border rounded-lg px-2 py-1">
-                  <label className="text-xs uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
+                <div className="flex items-center gap-1.5 bg-background border border-border rounded-control px-2 py-1">
+                  <label className="label cursor-pointer flex items-center gap-1">
                     <input
                       type="checkbox"
                       checked={(group.maxSelections ?? 1) > 1}
                       onChange={(e) =>
                         updateGroup(group.id, { maxSelections: e.target.checked ? 99 : 1 })
                       }
-                      className="rounded accent-foreground"
                     />
                     <span>{t('inventory.multiSelect')}</span>
                   </label>
@@ -161,7 +157,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                   type="button"
                   onClick={() => removeGroup(group.id)}
                   aria-label={t('inventory.removeGroup')}
-                  className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                  className="icon-btn hover:text-bad hover:bg-bad/10"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -176,10 +172,10 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                       placeholder={t('inventory.optionNamePlaceholder')}
                       value={opt.name}
                       onChange={(e) => updateOption(group.id, opt.id, { name: e.target.value })}
-                      className="flex-1 bg-background border border-border rounded-md px-2.5 py-1 text-xs text-foreground focus:outline-none focus:border-foreground"
+                      className="field flex-1"
                     />
                     <div className="relative w-28">
-                      <span className="absolute inset-y-0 start-2 flex items-center text-xs text-muted-foreground font-mono">
+                      <span className="absolute inset-y-0 start-2 flex items-center text-xs text-muted-foreground">
                         +{settings.currency}
                       </span>
                       <input
@@ -193,14 +189,14 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                             priceDelta: parseFloat(e.target.value) || 0,
                           })
                         }
-                        className="w-full bg-background border border-border rounded-md ps-8 pe-2 py-1 text-xs text-foreground font-mono focus:outline-none focus:border-foreground"
+                        className="field w-full ps-8 pe-2"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => removeOption(group.id, opt.id)}
                       aria-label={t('inventory.removeOption')}
-                      className="size-6 inline-flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
+                      className="icon-btn hover:text-bad"
                     >
                       <X size={12} />
                     </button>

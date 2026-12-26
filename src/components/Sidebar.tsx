@@ -84,7 +84,7 @@ function SyncBadge() {
       title={pending > 0 ? t('sidebar.syncPendingHint', { count: pending }) : undefined}
       aria-live="polite"
     >
-      <span className="sync-dot" />
+      <span className="dot" />
       {label}
     </span>
   );
@@ -121,15 +121,12 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
   return (
     <aside
       id="sidebar-container"
-      className="app-panel flex flex-col w-24 xl:w-60 h-screen transition-colors duration-200 relative shrink-0 border-e border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950"
+      className="app-panel flex flex-col w-24 xl:w-60 h-screen transition-colors duration-200 relative shrink-0 border-e"
     >
       {/* ── Brand ── */}
-      <div
-        id="brand-header"
-        className="p-3 xl:p-4 border-b border-zinc-200/80 dark:border-zinc-800/80"
-      >
+      <div id="brand-header" className="p-3 xl:p-4 border-b border-border">
         <div className="flex items-center justify-center xl:justify-start gap-3">
-          <div className="size-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className="size-9 rounded-control flex items-center justify-center shrink-0 overflow-hidden bg-secondary border border-border">
             {safeImageUrl(settings.storeLogo) ? (
               <img
                 src={safeImageUrl(settings.storeLogo)}
@@ -142,17 +139,12 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
             )}
           </div>
           <div className="hidden xl:block min-w-0">
-            <h1
-              className="font-sans font-bold text-zinc-950 dark:text-zinc-100 text-sm truncate tracking-tight leading-tight"
-              title={settings.storeName}
-            >
+            <h1 className="section-title truncate" title={settings.storeName}>
               {settings.storeName || 'POS'}
             </h1>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="size-1.5 bg-emerald-500 rounded-full" />
-              <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                {t('sidebar.posTerminal')}
-              </span>
+              <span className="dot text-good" />
+              <span className="text-xs text-muted-foreground">{t('sidebar.posTerminal')}</span>
             </div>
           </div>
         </div>
@@ -180,33 +172,19 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
               id={`nav-btn-${item.id}`}
               onClick={() => setScreen(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex items-center justify-center xl:justify-between w-full px-0 xl:px-3 py-1.5 xl:py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${
-                isActive
-                  ? 'text-white bg-zinc-900 dark:text-zinc-950 dark:bg-zinc-100 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-900/80'
+              className={`relative flex items-center justify-center xl:justify-between w-full px-0 xl:px-3 py-1.5 xl:py-2.5 rounded-control text-xs font-medium transition-all duration-150 group ${
+                isActive ? 'chosen' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >
               <div className="flex flex-col xl:flex-row items-center gap-0.5 xl:gap-2.5 min-w-0 max-w-full z-10">
-                <Icon
-                  size={18}
-                  strokeWidth={isActive ? 2.2 : 1.8}
-                  className={`transition-colors duration-150 ${
-                    isActive
-                      ? 'text-white dark:text-zinc-950'
-                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'
-                  }`}
-                />
-                <span className="tracking-normal max-w-full truncate">{t(item.labelKey)}</span>
+                <Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                <span className="max-w-full truncate">{t(item.labelKey)}</span>
               </div>
 
               {badge !== undefined && (
                 <span
                   id={`nav-badge-${item.id}`}
-                  className={`absolute top-1 inset-e-1 xl:static flex items-center gap-1 px-1 xl:px-1.5 py-0.5 rounded-full font-mono text-xs font-semibold border ${
-                    isActive
-                      ? 'bg-amber-400/20 text-amber-200 border-amber-300/40 dark:bg-amber-500/20 dark:text-amber-800 dark:border-amber-500/40'
-                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-warn'
-                  }`}
+                  className="badge badge-warn absolute top-1 inset-e-1 xl:static bg-card"
                 >
                   <AlertTriangle size={8} className="hidden xl:block" />
                   {badge}
@@ -218,7 +196,7 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
       </nav>
 
       {/* ── Bottom Controls ── */}
-      <div className="px-1 xl:px-3 pb-2 xl:pb-3 pt-2 space-y-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+      <div className="px-1 xl:px-3 pb-2 xl:pb-3 pt-2 space-y-2 border-t border-border">
         <div className="flex justify-center xl:justify-start empty:hidden">
           <SyncBadge />
         </div>
@@ -227,18 +205,18 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
             would leave them no room. */}
         <div
           id="sidebar-user-card"
-          className="flex flex-col xl:flex-row items-center justify-between gap-1 xl:p-1.5 xl:ps-2.5 rounded-lg xl:bg-zinc-50 xl:dark:bg-zinc-900/60 xl:border border-zinc-200/80 dark:border-zinc-800"
+          className="flex flex-col xl:flex-row items-center justify-between gap-1 xl:p-1.5 xl:ps-2.5 rounded-control xl:bg-secondary/50 xl:border border-border"
         >
           {currentUser && (
             <div className="flex flex-col xl:flex-row items-center gap-1 xl:gap-2.5 min-w-0 max-w-full">
-              <div className="size-7 rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                 {getInitials(currentUser.name)}
               </div>
               <div className="min-w-0 max-w-full text-center xl:text-start">
-                <p className="text-zinc-900 dark:text-zinc-100 text-xs font-semibold truncate leading-tight">
+                <p className="text-foreground text-xs font-semibold truncate leading-tight">
                   {currentUser.name.split(' ')[0]}
                 </p>
-                <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wide hidden xl:inline-block">
+                <span className="text-xs text-muted-foreground hidden xl:inline-block">
                   {t(`storeAdmin.role_${currentUser.role}`)}
                 </span>
               </div>
@@ -259,7 +237,7 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
                 onClick={() => setCurrentUser(null)}
                 title={t('sidebar.lockTerminal')}
                 aria-label={t('sidebar.lockTerminal')}
-                className="icon-btn hover:text-destructive hover:bg-destructive/10"
+                className="icon-btn hover:text-bad hover:bg-bad/10"
               >
                 <LogOut size={16} />
               </button>

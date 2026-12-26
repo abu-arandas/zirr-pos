@@ -36,7 +36,7 @@ function DialogContent({
         aria-modal="true"
         tabIndex={-1}
         aria-label={dialog.kind === 'confirm' ? t('common.confirm') : t('common.prompt')}
-        className="w-full max-w-sm rounded-xl border border-border bg-card p-5 text-foreground shadow-xl"
+        className="w-full max-w-sm rounded-window border border-border bg-card p-5 text-foreground shadow-xl"
       >
         {/* A question takes the focus itself, not one of its answers: a barcode scanner ends every code with
             Enter, and Enter on a focused button would answer for the operator. */}
@@ -52,7 +52,7 @@ function DialogContent({
             data-autofocus=""
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            className="mt-3.5 w-full rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs sm:text-sm text-foreground outline-none focus:border-foreground/50 transition-colors"
+            className="field mt-3.5 w-full outline-none"
             aria-label={t('common.promptValue')}
           />
         )}
@@ -60,14 +60,14 @@ function DialogContent({
           <button
             type="button"
             onClick={() => resolveCurrent(dialog.kind === 'confirm' ? false : null)}
-            className="btn-secondary h-8 px-3 text-xs"
+            className="btn-secondary"
           >
             {labels?.cancel ?? t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={() => resolveCurrent(dialog.kind === 'confirm' ? true : value)}
-            className="btn-primary h-8 px-3 text-xs font-medium"
+            className="btn-primary"
           >
             {labels?.confirm ?? t('common.confirm')}
           </button>

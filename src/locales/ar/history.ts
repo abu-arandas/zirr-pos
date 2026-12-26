@@ -7,7 +7,7 @@ export const history = {
   increaseRefundQty: 'زيادة كمية الاسترداد',
   managerPin: 'رمز PIN للمدير',
   close: 'إغلاق',
-  transactionLogs: 'سجلات المعاملات',
+  transactionLogs: 'المعاملات',
   auditPastOrders:
     'مراجعة الطلبات السابقة، معالجة المبالغ المستردة، وعرض الإيصالات التفصيلية القابلة للطباعة.',
   exportCsv: 'تصدير CSV',
@@ -31,7 +31,7 @@ export const history = {
   partial: 'جزئي',
   paid: 'مدفوع',
   transactionPartial: 'مسترد جزئياً',
-  filteredCount: 'العدد المصفى:',
+  filteredCount: 'المبيعات المعروضة:',
   sales: 'مبيعات',
   totalValue: 'إجمالي القيمة:',
   transactionRefunded: 'المعاملة مستردة',

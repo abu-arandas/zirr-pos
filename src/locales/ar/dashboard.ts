@@ -1,5 +1,5 @@
 export const dashboard = {
-  title: 'تحليلات الأعمال',
+  title: 'لوحة القيادة',
   subtitle: 'مقاييس نقدية فورية، رسوم بيانية للإيرادات، وفحوصات المخزون.',
   sync: 'تمت مزامنة المقاييس',
   syncOff: 'بيانات محلية فقط',
@@ -49,7 +49,7 @@ export const dashboard = {
   cash: 'نقدي',
   mobile: 'محفظة إلكترونية',
   gift: 'بطاقة هدية',
-  aov: 'متوسط الطلب',
+  aov: 'متوسط الفاتورة',
   vsAvg: 'المتوسط {{amount}}',
   actionNeeded: 'يتطلب إجراءً',
   allGood: 'كل شيء جيد',

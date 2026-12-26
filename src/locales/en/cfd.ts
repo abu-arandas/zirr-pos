@@ -1,11 +1,11 @@
 export const cfd = {
-  active: 'Customer Screen Active',
+  active: 'Customer screen active',
   toggleFullscreen: 'Toggle fullscreen',
   welcome: 'Welcome to {{store}}',
   idleHeadline: 'Ready when you are.',
   idleBody:
     'Place your order with our cashier. Your items and total will appear here as they are scanned.',
-  contactlessTitle: 'Contactless Ready',
+  contactlessTitle: 'Contactless ready',
   contactlessBody: 'Card, mobile wallet, cash',
   currentOrder_one: 'Current order ({{count}} item)',
   currentOrder_other: 'Current order ({{count}} items)',

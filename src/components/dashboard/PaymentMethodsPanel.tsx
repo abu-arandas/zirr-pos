@@ -30,12 +30,10 @@ export function PaymentMethodsPanel({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-      className="bg-card border border-border rounded-xl p-6 shadow-2xs"
+      className="bg-card border border-border rounded-card p-6 shadow-2xs"
     >
       <div className="mb-4">
-        <h3 className="font-sans font-semibold text-foreground text-base">
-          {t('dashboard.paymentMethods')}
-        </h3>
+        <h3 className="section-title">{t('dashboard.paymentMethods')}</h3>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {PAYMENT_METHOD_ORDER.map((method) => {
@@ -46,12 +44,12 @@ export function PaymentMethodsPanel({
           return (
             <div
               key={method}
-              className="bg-secondary/30 border border-border rounded-xl p-4 transition-colors"
+              className="bg-secondary/30 border border-border rounded-card p-4 transition-colors"
             >
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono block mb-1">
+              <span className="label block mb-1">
                 {t(`dashboard.${method}`, { defaultValue: method })}
               </span>
-              <span className="font-mono font-semibold text-xl text-foreground block mb-2">
+              <span className="font-semibold text-xl text-foreground block mb-2">
                 {currency}
                 {fmtAmount(val)}
               </span>
@@ -66,7 +64,7 @@ export function PaymentMethodsPanel({
                   }
                 />
               </div>
-              <span className="text-xs text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground">
                 {t('dashboard.percentOfTotal', { percent: pct.toFixed(1) })}
               </span>
             </div>

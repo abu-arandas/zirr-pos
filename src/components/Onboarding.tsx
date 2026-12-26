@@ -91,9 +91,9 @@ export default function Onboarding() {
     completeOnboarding(settings, profileFromTemplate(template));
   };
 
-  const inputClass = 'input-shell w-full px-3 py-2 rounded-xl text-xs';
-  const labelClass = 'block text-xs font-medium text-muted-foreground mb-1.5';
-  const sectionClass = 'text-xs font-semibold text-foreground uppercase tracking-wider font-mono';
+  const inputClass = 'field w-full';
+  const labelClass = 'label block mb-1.5';
+  const sectionClass = 'section-title';
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground flex items-start sm:items-center justify-center p-4 overflow-y-auto">
@@ -103,13 +103,13 @@ export default function Onboarding() {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="w-full max-w-xl rounded-2xl bg-card border border-border shadow-xl p-6 space-y-6"
+        className="w-full max-w-xl rounded-window bg-card border border-border shadow-xl p-6 space-y-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <Logo size={36} />
             <div>
-              <h1 className="text-base font-semibold text-foreground">{t('onboarding.title')}</h1>
+              <h1 className="page-title">{t('onboarding.title')}</h1>
               <p className="text-xs text-muted-foreground mt-0.5">{t('onboarding.subtitle')}</p>
             </div>
           </div>
@@ -121,7 +121,7 @@ export default function Onboarding() {
               id="onboarding-language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as Locale)}
-              className="input-shell px-2 py-1.5 rounded-lg text-xs"
+              className="field"
             >
               <option value="en">English</option>
               <option value="ar">العربية</option>
@@ -169,10 +169,8 @@ export default function Onboarding() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setTemplate(id)}
-                    className={`text-start p-3 rounded-xl border transition-colors ${
-                      selected
-                        ? 'border-foreground bg-secondary/40'
-                        : 'border-border bg-secondary/10 hover:bg-secondary/30'
+                    className={`text-start p-3 rounded-control border transition-colors ${
+                      selected ? 'chosen' : 'border-border bg-secondary/10 hover:bg-secondary/30'
                     }`}
                   >
                     <span className="block text-xs font-semibold text-foreground">
@@ -271,7 +269,7 @@ export default function Onboarding() {
                 value={taxRate}
                 onChange={(e) => setTaxRate(e.target.value)}
                 aria-describedby="onboarding-tax-hint"
-                className={`${inputClass} font-mono`}
+                className={`${inputClass} `}
               />
               <p id="onboarding-tax-hint" className="mt-1.5 text-xs text-muted-foreground">
                 {t('onboarding.taxRateHint')}
@@ -285,17 +283,14 @@ export default function Onboarding() {
                 id="onboarding-tax-number"
                 value={taxNumber}
                 onChange={(e) => setTaxNumber(e.target.value)}
-                className={`${inputClass} font-mono`}
+                className={`${inputClass} `}
               />
             </div>
           </div>
         </section>
 
         <div className="space-y-2">
-          <button
-            type="submit"
-            className="btn-primary w-full py-2.5 rounded-xl text-xs font-medium"
-          >
+          <button type="submit" className="btn-primary btn-main w-full">
             {t('onboarding.finish')}
           </button>
           <p className="text-center text-xs text-muted-foreground">{t('onboarding.nextStep')}</p>

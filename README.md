@@ -539,16 +539,24 @@ cashier does.
 returned piece by piece, points spent twice, a refund made in a later shift. It needs nothing
 installed beyond the project.
 
-### Sizes and colours
+### Sizes, colours and corners
 
 A till is worked with a finger, often without looking, so everything that can be pressed is at least
 44 × 44 pixels, no text is under 12, and text stands out from its background by at least 4.5 to 1.
 
-- **Sizes** come from one rule in `src/index.css`, under "Sizes for fingers and eyes", so a new button has them
-  without asking. The action a screen or window exists for takes `btn-main`, which is 56 high, and a button
-  that is only an icon takes `icon-btn`.
-- **Coloured words** use `text-good`, `text-warn`, `text-bad`, `text-info` or `text-special`. Each is readable
-  on the canvas, on a card and on its own pale tint, in both themes.
+Every screen looks like the others because each of these has one name, in `src/index.css`, and Tailwind's own
+colours and corners are switched off:
+
+- **Colours:** `primary`, `good`, `warn` and `bad`, each with its `-foreground` for words on a solid fill, and the
+  neutrals (`background`, `card`, `secondary`, `muted`, `border`). `dark` on an element gives that part of the page
+  the dark theme, and `paper` the light one.
+- **Corners:** `rounded-control` (8) for buttons, fields and boxes inside a card, `rounded-card` (12) and
+  `rounded-window` (16).
+- **Heights:** `h-touch` (44), which every button and field has without asking, `h-main` (56) for the action a
+  screen exists for, and `h-key` (64) for the keys cash is counted on.
+- **Text:** `page-title`, `section-title` and `label`. Figures take `num`, whose digits are all as wide.
+- **Parts:** `btn-primary`, `btn-secondary`, `btn-destructive`, `btn-main`, `icon-btn`, `field`, `badge` (with
+  `badge-good`, `-warn`, `-bad` or `-primary`), `dot`, and `chosen` for the one picked out of several.
 
 `npm run check:design` reads the source for anything that breaks this. `npm run check:touch` opens the app on a
 sample shop at 1024 × 768 and measures every screen, in Arabic and English, light and dark. On Linux without a
@@ -558,22 +566,22 @@ screen, run it as `xvfb-run -a npm run check:touch`.
 
 ## Scripts
 
-| Script                    | Does                                                  |
-| ------------------------- | ----------------------------------------------------- |
-| `dev`                     | Vite dev server on port 3000                          |
-| `build`                   | Production build to `dist/`                           |
-| `preview`                 | Serve the built output                                |
-| `portable`                | Single-file build to `portable/index.html`            |
-| `lint`                    | `tsc --noEmit && eslint .`                            |
-| `check:locales`           | English and Arabic keys match, and every key resolves |
-| `check:money`             | Sales, refunds, table bills and shifts always add up  |
-| `check:design`            | No small text, small button or pale colour in `src/`  |
-| `check:touch`             | The same, measured on every screen of the running app |
-| `format` / `format:check` | Prettier                                              |
-| `perf:check`              | Assert the initial JS and CSS gzip budgets            |
-| `electron:dev`            | Vite + Electron together                              |
-| `electron:build`          | Build the renderer and package the Windows installer  |
-| `clean`                   | Remove `dist/`                                        |
+| Script                    | Does                                                    |
+| ------------------------- | ------------------------------------------------------- |
+| `dev`                     | Vite dev server on port 3000                            |
+| `build`                   | Production build to `dist/`                             |
+| `preview`                 | Serve the built output                                  |
+| `portable`                | Single-file build to `portable/index.html`              |
+| `lint`                    | `tsc --noEmit && eslint .`                              |
+| `check:locales`           | English and Arabic keys match, and every key resolves   |
+| `check:money`             | Sales, refunds, table bills and shifts always add up    |
+| `check:design`            | Colours, corners, heights and titles are the named ones |
+| `check:touch`             | Sizes and contrast, measured on every running screen    |
+| `format` / `format:check` | Prettier                                                |
+| `perf:check`              | Assert the initial JS and CSS gzip budgets              |
+| `electron:dev`            | Vite + Electron together                                |
+| `electron:build`          | Build the renderer and package the Windows installer    |
+| `clean`                   | Remove `dist/`                                          |
 
 Bundle budgets: 200,000 gzip bytes of initial JavaScript, 50,000 of initial CSS. A failure should
 prompt a fresh look at what entered the entry chunk, not a raised limit.

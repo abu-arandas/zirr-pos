@@ -756,15 +756,14 @@ function RegisterScreen() {
   const paymentMethodsArray = useMemo(
     () =>
       [
-        { id: 'card', label: t('register.payCard'), icon: CreditCard, activeClass: 'active-card' },
-        { id: 'cash', label: t('register.payCash'), icon: Banknote, activeClass: 'active-cash' },
+        { id: 'card', label: t('register.payCard'), icon: CreditCard },
+        { id: 'cash', label: t('register.payCash'), icon: Banknote },
         {
           id: 'mobile',
           label: t('register.payMobile'),
           icon: Smartphone,
-          activeClass: 'active-mobile',
         },
-        { id: 'gift', label: t('register.payGift'), icon: Gift, activeClass: 'active-gift' },
+        { id: 'gift', label: t('register.payGift'), icon: Gift },
       ] as const,
     [t],
   );
@@ -921,10 +920,10 @@ function RegisterScreen() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium ${
+            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-card shadow-lg border text-xs font-medium ${
               scanFeedback.ok
                 ? 'bg-card text-foreground border-border'
-                : 'bg-destructive text-destructive-foreground border-destructive'
+                : 'bg-bad text-bad-foreground border-bad'
             }`}
           >
             <ScanLine size={18} className="opacity-90" />

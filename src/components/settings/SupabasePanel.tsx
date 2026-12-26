@@ -57,31 +57,29 @@ export function SupabasePanel({
   const [shopStore, setShopStore] = useState('');
   const zirr = isZirrCloud(sbUrl);
   return (
-    <div className="bg-card border border-border rounded-xl max-w-4xl mx-auto overflow-hidden shadow-2xs">
+    <div className="bg-card border border-border rounded-card max-w-4xl mx-auto overflow-hidden shadow-2xs">
       <div className="px-5 py-3.5 border-b border-border bg-secondary/20 flex items-center justify-between">
-        <h3 className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2">
+        <h3 className="section-title flex items-center gap-2">
           <Cloud size={16} className="text-muted-foreground" />
           {t('settings.supabaseConfig')}
         </h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-muted-foreground uppercase">
-            {t('settings.status')}
-          </span>
+          <span className="label">{t('settings.status')}</span>
           {supabaseConfig.status === 'connected' && (
-            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-emerald-500/10 text-good border-emerald-500/20 flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-500"></span>
+            <span className="badge badge-good">
+              <span className="dot text-good"></span>
               {t('settings.statusConnected')}
             </span>
           )}
           {supabaseConfig.status === 'disconnected' && (
-            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-muted-foreground"></span>
+            <span className="badge">
+              <span className="dot text-muted-foreground"></span>
               {t('settings.statusDisconnected')}
             </span>
           )}
           {supabaseConfig.status === 'error' && (
-            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-destructive/10 text-bad border-destructive/20 flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-destructive"></span>
+            <span className="badge badge-bad">
+              <span className="dot text-bad"></span>
               {t('settings.statusError')}
             </span>
           )}
@@ -89,7 +87,7 @@ export function SupabasePanel({
       </div>
 
       <div className="p-5 space-y-5">
-        <div className="rounded-xl border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
+        <div className="rounded-card border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
           <p className="flex-1 min-w-[14rem] text-xs text-muted-foreground leading-relaxed">
             {zirr ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
           </p>
@@ -100,7 +98,7 @@ export function SupabasePanel({
               onSbKeyChange(ZIRR_CLOUD.anonKey);
             }}
             disabled={busy !== null || zirr}
-            className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
+            className="btn-secondary"
           >
             <Cloud size={14} />
             {t('settings.useZirrCloud')}
@@ -113,10 +111,7 @@ export function SupabasePanel({
 
         <div className="space-y-3.5">
           <div>
-            <label
-              htmlFor="set-supabase-url"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-supabase-url" className="label block mb-1.5">
               {t('settings.supabaseUrl')}
             </label>
             <input
@@ -126,15 +121,12 @@ export function SupabasePanel({
               placeholder="https://YOUR_PROJECT.supabase.co"
               value={sbUrl}
               onChange={(e) => onSbUrlChange(e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="set-supabase-anon-key"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-supabase-anon-key" className="label block mb-1.5">
               {t('settings.supabaseAnonKey')}
             </label>
             <input
@@ -144,19 +136,16 @@ export function SupabasePanel({
               placeholder="eyJhbGciOi..."
               value={sbKey}
               onChange={(e) => onSbKeyChange(e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
         </div>
 
-        <div className="rounded-xl border border-border p-4 bg-secondary/15">
+        <div className="rounded-card border border-border p-4 bg-secondary/15">
           <p className="text-xs text-muted-foreground mb-3">{t('settings.deviceAuthHint')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label
-                htmlFor="set-device-email"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-device-email" className="label block mb-1.5">
                 {t('settings.deviceEmail')}
               </label>
               <input
@@ -167,14 +156,11 @@ export function SupabasePanel({
                 placeholder="terminal@store.com"
                 value={sbAuthEmail}
                 onChange={(e) => onSbAuthEmailChange(e.target.value)}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+                className="field w-full"
               />
             </div>
             <div>
-              <label
-                htmlFor="set-device-password"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-device-password" className="label block mb-1.5">
                 {t('settings.devicePassword')}
               </label>
               <input
@@ -185,17 +171,14 @@ export function SupabasePanel({
                 placeholder="••••••••"
                 value={sbAuthPassword}
                 onChange={(e) => onSbAuthPasswordChange(e.target.value)}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+                className="field w-full"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label
-            htmlFor="set-store-id"
-            className="block text-xs font-medium text-muted-foreground mb-1.5"
-          >
+          <label htmlFor="set-store-id" className="label block mb-1.5">
             {t('settings.storeIdLabel')}
           </label>
           <input
@@ -205,7 +188,7 @@ export function SupabasePanel({
             placeholder={t('settings.storeIdPlaceholder')}
             value={sbStoreId}
             onChange={(e) => onSbStoreIdChange(e.target.value)}
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full"
           />
           <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
             {t('settings.storeIdHint')}
@@ -213,9 +196,9 @@ export function SupabasePanel({
         </div>
 
         {zirr && !sbStoreId.trim() && (
-          <div className="rounded-xl border border-border p-4 bg-secondary/15 space-y-3">
+          <div className="rounded-card border border-border p-4 bg-secondary/15 space-y-3">
             <div>
-              <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+              <h4 className="section-title flex items-center gap-2">
                 <Store size={14} className="text-muted-foreground" />
                 {t('settings.startShopTitle')}
               </h4>
@@ -225,10 +208,7 @@ export function SupabasePanel({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label
-                  htmlFor="set-shop-company"
-                  className="block text-xs font-medium text-muted-foreground mb-1.5"
-                >
+                <label htmlFor="set-shop-company" className="label block mb-1.5">
                   {t('settings.startShopCompany')}
                 </label>
                 <input
@@ -236,14 +216,11 @@ export function SupabasePanel({
                   type="text"
                   value={shopCompany}
                   onChange={(e) => setShopCompany(e.target.value)}
-                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                  className="field w-full"
                 />
               </div>
               <div>
-                <label
-                  htmlFor="set-shop-store"
-                  className="block text-xs font-medium text-muted-foreground mb-1.5"
-                >
+                <label htmlFor="set-shop-store" className="label block mb-1.5">
                   {t('settings.startShopStore')}
                 </label>
                 <input
@@ -251,7 +228,7 @@ export function SupabasePanel({
                   type="text"
                   value={shopStore}
                   onChange={(e) => setShopStore(e.target.value)}
-                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                  className="field w-full"
                 />
               </div>
             </div>
@@ -259,7 +236,7 @@ export function SupabasePanel({
               type="button"
               onClick={() => onStartShop(shopCompany, shopStore)}
               disabled={busy !== null}
-              className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
+              className="btn-primary"
             >
               <Store size={14} />
               {busy === 'start' ? t('settings.startShopWorking') : t('settings.startShop')}
@@ -267,12 +244,12 @@ export function SupabasePanel({
           </div>
         )}
 
-        <label className="flex items-start gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+        <label className="flex items-start gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
           <input
             type="checkbox"
             checked={sbEnabled}
             onChange={(e) => onToggleEnabled(e.target.checked)}
-            className="mt-0.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+            className="mt-0.5"
           />
           <div>
             <span className="block text-xs font-semibold text-foreground">
@@ -285,19 +262,11 @@ export function SupabasePanel({
         </label>
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          <button
-            onClick={onSaveConfig}
-            disabled={busy !== null}
-            className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
-          >
+          <button onClick={onSaveConfig} disabled={busy !== null} className="btn-primary">
             <Save size={14} />
             {t('settings.saveConfig')}
           </button>
-          <button
-            onClick={onTest}
-            disabled={busy !== null}
-            className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
-          >
+          <button onClick={onTest} disabled={busy !== null} className="btn-secondary">
             <RefreshCw size={13} className={busy === 'test' ? 'animate-spin' : ''} />
             {busy === 'test'
               ? t('settings.testing')
@@ -306,19 +275,11 @@ export function SupabasePanel({
                 : t('settings.testConnection')}
           </button>
           <div className="flex-1"></div>
-          <button
-            onClick={onPull}
-            disabled={busy !== null}
-            className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
-          >
+          <button onClick={onPull} disabled={busy !== null} className="btn-secondary">
             <DownloadCloud size={14} />
             {busy === 'pull' ? t('settings.pulling') : t('settings.pullFromCloud')}
           </button>
-          <button
-            onClick={onPush}
-            disabled={busy !== null}
-            className="btn-secondary h-9 px-3 text-xs font-medium gap-1.5"
-          >
+          <button onClick={onPush} disabled={busy !== null} className="btn-secondary">
             <UploadCloud size={14} />
             {busy === 'push' ? t('settings.pushing') : t('settings.pushToCloud')}
           </button>

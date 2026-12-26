@@ -49,7 +49,7 @@ export function TransactionDetailPanel({
       exit={{ opacity: 0, x: '100%' }}
       transition={{ type: 'spring', damping: 25, stiffness: 200 }}
       id="receipt-view-section"
-      className="absolute inset-y-6 inset-e-6 w-96 bg-card border border-border rounded-2xl shadow-xl flex flex-col overflow-hidden z-30"
+      className="absolute inset-y-6 inset-e-6 w-96 bg-card border border-border rounded-window shadow-xl flex flex-col overflow-hidden z-30"
     >
       <div className="p-4 flex items-center justify-between border-b border-border bg-card">
         <div className="flex items-center space-x-2">
@@ -57,7 +57,7 @@ export function TransactionDetailPanel({
             size={16}
             className={isRefunded ? 'text-bad' : isPartial ? 'text-warn' : 'text-good'}
           />
-          <span className="font-sans font-semibold text-sm text-foreground">
+          <span className="font-semibold text-sm text-foreground">
             {isRefunded
               ? t('history.transactionRefunded')
               : isPartial
@@ -68,7 +68,7 @@ export function TransactionDetailPanel({
         <button
           onClick={onClose}
           aria-label={t('history.closeDetails')}
-          className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
+          className="icon-btn hover:text-foreground hover:bg-secondary"
         >
           <X size={16} />
         </button>
@@ -77,7 +77,7 @@ export function TransactionDetailPanel({
       <div className="flex-1 p-5 overflow-y-auto bg-muted/20 flex flex-col justify-between scrollbar-none relative">
         <div
           id="audit-receipt-mockup"
-          className="bg-card text-foreground border border-border rounded-xl p-5 shadow-2xs font-mono text-xs relative z-10"
+          className="bg-card text-foreground border border-border rounded-card p-5 shadow-2xs text-xs relative z-10"
         >
           <div className="text-center border-b border-dashed border-border pb-4 mb-4">
             <div className="flex justify-center mb-2">
@@ -91,9 +91,7 @@ export function TransactionDetailPanel({
                 <ShoppingBag size={24} className="text-muted-foreground" />
               )}
             </div>
-            <h4 className="font-bold text-foreground text-xs uppercase tracking-wider">
-              {settings.storeName}
-            </h4>
+            <h4 className="section-title">{settings.storeName}</h4>
             <p className="text-xs text-muted-foreground mt-0.5">{settings.storeAddress}</p>
             <p className="text-xs text-muted-foreground">{settings.storePhone}</p>
           </div>
@@ -122,7 +120,7 @@ export function TransactionDetailPanel({
               </div>
             )}
             {transaction.customerName && (
-              <div className="flex justify-between font-semibold bg-secondary px-2 py-0.5 rounded">
+              <div className="flex justify-between font-semibold bg-secondary px-2 py-0.5 rounded-control">
                 <span>{t('history.member')}</span>
                 <span>{transaction.customerName}</span>
               </div>
@@ -190,7 +188,7 @@ export function TransactionDetailPanel({
                 method: t(`history.method_${transaction.paymentMethod}`),
               })}
             </p>
-            <p className="mt-1 font-semibold uppercase">{receiptFooter(receiptLayout.footer)}</p>
+            <p className="mt-1 font-semibold">{receiptFooter(receiptLayout.footer)}</p>
           </div>
         </div>
       </div>
@@ -205,17 +203,11 @@ export function TransactionDetailPanel({
       )}
 
       <div className="p-4 bg-card border-t border-border flex gap-2">
-        <button
-          onClick={() => onPrint(transaction)}
-          className="btn-secondary flex-1 text-xs h-9 px-3 rounded-lg flex items-center justify-center gap-1.5"
-        >
+        <button onClick={() => onPrint(transaction)} className="btn-secondary flex-1">
           <Printer size={14} /> {t('history.print')}
         </button>
         {!isRefunded && (
-          <button
-            onClick={() => onRefund(transaction)}
-            className="btn-destructive flex-1 text-xs h-9 px-3 rounded-lg flex items-center justify-center gap-1.5"
-          >
+          <button onClick={() => onRefund(transaction)} className="btn-destructive flex-1">
             <RotateCcw size={14} /> {t('history.refund')}
           </button>
         )}

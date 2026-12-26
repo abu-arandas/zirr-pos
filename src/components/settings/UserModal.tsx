@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Check, UserPlus, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { ModalShell } from '../shared/ModalShell';
 import type { FormEvent, Ref } from 'react';
 import type { UserAccount } from '../../types';
@@ -45,31 +45,24 @@ export function UserModal({
       id="user-modal"
       modalRef={modalRef}
       titleId="user-modal-title"
-      className="w-full max-w-sm bg-card border border-border rounded-xl shadow-xl overflow-hidden"
+      className="w-full max-w-sm bg-card border border-border rounded-card shadow-xl overflow-hidden"
       compactAnimation
     >
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-secondary/20">
-        <h3
-          id="user-modal-title"
-          className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2"
-        >
-          <UserPlus size={16} className="text-muted-foreground" />
+        <h3 id="user-modal-title" className="page-title">
           {editingUser ? t('settings.editUser') : t('settings.newUser')}
         </h3>
         <button
           onClick={() => onClose()}
           aria-label={t('settings.cancel')}
-          className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+          className="icon-btn hover:text-foreground hover:bg-secondary"
         >
           <X size={15} />
         </button>
       </div>
       <form onSubmit={onSubmit} className="p-5 space-y-3.5">
         <div>
-          <label
-            htmlFor="user-name-input"
-            className="block text-xs font-medium text-muted-foreground mb-1"
-          >
+          <label htmlFor="user-name-input" className="label block mb-1">
             {t('settings.userName')}
           </label>
           <input
@@ -78,21 +71,18 @@ export function UserModal({
             required
             value={userName}
             onChange={(e) => onUserNameChange(e.target.value)}
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full"
           />
         </div>
         <div>
-          <label
-            htmlFor="user-role-select"
-            className="block text-xs font-medium text-muted-foreground mb-1"
-          >
+          <label htmlFor="user-role-select" className="label block mb-1">
             {t('settings.userRole')}
           </label>
           <select
             id="user-role-select"
             value={userRole}
             onChange={(e) => onUserRoleChange(e.target.value as UserAccount['role'])}
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full"
           >
             <option value="admin">{t('settings.roleAdmin')}</option>
             <option value="manager">{t('settings.roleManager')}</option>
@@ -100,10 +90,7 @@ export function UserModal({
           </select>
         </div>
         <div>
-          <label
-            htmlFor="user-pin-input"
-            className="block text-xs font-medium text-muted-foreground mb-1"
-          >
+          <label htmlFor="user-pin-input" className="label block mb-1">
             {editingUser ? t('settings.userPinKeep') : t('settings.userPin')}
           </label>
           <input
@@ -114,32 +101,23 @@ export function UserModal({
             placeholder="••••"
             value={userPin}
             onChange={(e) => onUserPinChange(e.target.value.replace(/\D/g, ''))}
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 font-mono tracking-[0.5em] text-base text-center text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full text-base text-center"
           />
         </div>
-        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
           <input
             id="user-active-checkbox"
             type="checkbox"
             checked={userActive}
             onChange={(e) => onUserActiveChange(e.target.checked)}
-            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.statusActive')}</span>
         </label>
         <div className="flex justify-end gap-2 pt-3 border-t border-border">
-          <button
-            type="button"
-            onClick={() => onClose()}
-            className="btn-secondary h-8 px-3 text-xs"
-          >
+          <button type="button" onClick={() => onClose()} className="btn-secondary">
             {t('settings.cancel')}
           </button>
-          <button
-            id="user-save-btn"
-            type="submit"
-            className="btn-primary h-8 px-3 text-xs font-medium gap-1.5"
-          >
+          <button id="user-save-btn" type="submit" className="btn-primary">
             <Check size={14} />
             {t('settings.saveUser')}
           </button>

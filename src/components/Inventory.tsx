@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Plus, Layers, PackagePlus, Tag } from 'lucide-react';
+import { Plus, PackagePlus, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ModifierGroup,
@@ -42,12 +42,12 @@ import { useMoney } from '../lib/useMoney';
 
 // Colors available for categories
 const categoryColors = [
-  { class: 'badge badge-blue', bg: 'bg-blue-500', label: 'Blue' },
-  { class: 'badge badge-amber', bg: 'bg-amber-500', label: 'Amber' },
-  { class: 'badge badge-emerald', bg: 'bg-emerald-500', label: 'Emerald' },
-  { class: 'badge badge-purple', bg: 'bg-purple-500', label: 'Purple' },
-  { class: 'badge badge-rose', bg: 'bg-rose-500', label: 'Rose' },
-  { class: 'badge badge-slate', bg: 'bg-slate-500', label: 'Slate' },
+  { class: 'badge badge-blue', label: 'blue' },
+  { class: 'badge badge-amber', label: 'amber' },
+  { class: 'badge badge-emerald', label: 'emerald' },
+  { class: 'badge badge-purple', label: 'purple' },
+  { class: 'badge badge-rose', label: 'rose' },
+  { class: 'badge badge-slate', label: 'slate' },
 ];
 
 /**
@@ -561,10 +561,10 @@ export default function Inventory() {
   const tabs = visibleTabs.map((id) => ({ id, label: TAB_LABELS[id] }));
 
   const PO_STATUS_BADGE: Record<PurchaseOrderStatus, string> = {
-    draft: 'badge badge-slate',
-    ordered: 'badge badge-blue',
-    received: 'badge badge-emerald',
-    cancelled: 'badge badge-rose',
+    draft: 'badge',
+    ordered: 'badge badge-primary',
+    received: 'badge badge-good',
+    cancelled: 'badge badge-bad',
   };
 
   const productPreviewUrl = safeImageUrl(prodImage);
@@ -582,13 +582,8 @@ export default function Inventory() {
         className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4"
       >
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-secondary/80 border border-border flex items-center justify-center text-foreground shrink-0">
-            <Layers size={20} />
-          </div>
           <div>
-            <h2 className="font-sans font-semibold tracking-tight text-foreground text-xl">
-              {t('inventory.catalogInventory')}
-            </h2>
+            <h2 className="page-title">{t('inventory.catalogInventory')}</h2>
             <p className="text-muted-foreground text-xs">{t('inventory.manageStoreItems')}</p>
           </div>
         </div>
@@ -599,7 +594,7 @@ export default function Inventory() {
               id="print-labels-btn"
               onClick={handlePrintLabels}
               disabled={sortedAndFilteredProducts.length === 0}
-              className="btn-secondary text-xs h-9 px-3 rounded-lg flex items-center gap-1.5 disabled:opacity-40"
+              className="btn-secondary"
               title={t('inventory.printLabelsHint')}
             >
               <Tag size={14} />
@@ -615,7 +610,7 @@ export default function Inventory() {
                 setRecvProductId(products[0]?.id || '');
                 setReceiveOpen(true);
               }}
-              className="btn-secondary text-xs h-9 px-3 rounded-lg flex items-center gap-1.5"
+              className="btn-secondary"
             >
               <PackagePlus size={14} />
               <span className="hidden sm:inline">{t('inventory.receiveStock')}</span>
@@ -634,7 +629,7 @@ export default function Inventory() {
                       ? handleOpenPoModal
                       : () => setSupplierModalOpen(true)
               }
-              className="btn-primary text-xs h-9 px-3.5 rounded-lg flex items-center gap-1.5 active:scale-[0.98]"
+              className="btn-primary"
             >
               <Plus size={14} />
               <span>
@@ -651,11 +646,11 @@ export default function Inventory() {
         </div>
       </div>
 
-      {/* Tab Navigation with Animated Underline */}
+      {/* Tabs */}
       <div
         role="tablist"
         aria-label={t('inventory.catalogInventory')}
-        className="flex space-x-6 border-b border-border mb-5 relative"
+        className="flex flex-wrap gap-1 mb-5"
       >
         {tabs.map((tab) => (
           <button
@@ -663,21 +658,13 @@ export default function Inventory() {
             role="tab"
             aria-selected={currentTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`pb-3 text-sm transition-colors relative z-10 ${
+            className={`px-3 rounded-control text-sm font-medium transition-colors ${
               currentTab === tab.id
-                ? 'text-foreground font-semibold'
-                : 'text-muted-foreground hover:text-foreground font-medium'
+                ? 'chosen'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
             {tab.label}
-            {currentTab === tab.id && (
-              <motion.div
-                layoutId="inventoryTab"
-                className="absolute -bottom-px inset-x-0 h-[2px] bg-foreground rounded-full"
-                initial={false}
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              />
-            )}
           </button>
         ))}
       </div>

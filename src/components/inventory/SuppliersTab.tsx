@@ -35,7 +35,7 @@ export function InventorySuppliersTab({
           <td colSpan={5}>
             <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
               <Truck size={40} className="opacity-20" />
-              <p className="font-mono text-xs">{t('inventory.noSuppliers')}</p>
+              <p className="text-xs">{t('inventory.noSuppliers')}</p>
             </div>
           </td>
         </tr>
@@ -47,7 +47,7 @@ export function InventorySuppliersTab({
           >
             <td className="py-3 px-4">
               <div className="flex items-center gap-3">
-                <div className="size-8 rounded-lg bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
+                <div className="size-8 rounded-control bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
                   <Truck size={14} />
                 </div>
                 <span className="font-medium text-foreground text-sm">{sup.name}</span>
@@ -59,7 +59,7 @@ export function InventorySuppliersTab({
                 {sup.contact || '—'}
               </div>
             </td>
-            <td className="py-3 px-4 text-muted-foreground font-mono text-xs">
+            <td className="py-3 px-4 text-muted-foreground text-xs">
               <div className="flex items-center gap-2">
                 <Phone size={13} className="text-muted-foreground/70" />
                 {sup.phone || '—'}
@@ -79,7 +79,7 @@ export function InventorySuppliersTab({
                   }
                 }}
                 aria-label={t('inventory.deleteSupplier')}
-                className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                className="icon-btn hover:text-bad hover:bg-bad/10"
               >
                 <Trash2 size={14} />
               </button>

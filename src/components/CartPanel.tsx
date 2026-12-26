@@ -159,10 +159,10 @@ const CartPanel = ({
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between ps-2.5 rounded-xl bg-muted/40 border border-border"
+            className="flex items-center justify-between ps-2.5 rounded-card bg-muted/40 border border-border"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-7 rounded-lg bg-foreground text-background flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                 <User size={13} />
               </div>
               <div className="min-w-0">
@@ -171,7 +171,7 @@ const CartPanel = ({
                 </p>
                 <div className="flex items-center gap-1 mt-0.5">
                   <Star size={9} className="text-muted-foreground fill-muted-foreground/30" />
-                  <span className="text-xs font-mono text-muted-foreground font-medium">
+                  <span className="text-xs text-muted-foreground font-medium">
                     {activeCustomer.points} {t('register.loyaltyPointsLabel')}
                   </span>
                 </div>
@@ -183,7 +183,7 @@ const CartPanel = ({
                 setDiscountType('none');
               }}
               aria-label={t('register.removeCustomer')}
-              className="icon-btn hover:text-destructive hover:bg-muted"
+              className="icon-btn hover:text-bad hover:bg-muted"
             >
               <X size={16} />
             </button>
@@ -195,7 +195,7 @@ const CartPanel = ({
                 value={selectedCustomerId || ''}
                 onChange={(e) => setSelectedCustomerId(e.target.value || null)}
                 aria-label={t('register.chooseCustomer')}
-                className="input-shell w-full ps-2.5 pe-7 py-1.5 rounded-lg text-xs font-medium focus:outline-none appearance-none"
+                className="field w-full ps-2.5 pe-7"
               >
                 <option value="">{t('register.walkIn')}</option>
                 {customers.map((c) => (
@@ -230,7 +230,7 @@ const CartPanel = ({
               animate={{ opacity: 1 }}
               className="h-full flex flex-col items-center justify-center text-center py-10"
             >
-              <div className="size-12 rounded-xl flex items-center justify-center mb-3 bg-muted/40 border border-border">
+              <div className="size-12 rounded-card flex items-center justify-center mb-3 bg-muted/40 border border-border">
                 <ShoppingCart size={20} className="text-muted-foreground" />
               </div>
               <p className="text-muted-foreground text-xs font-medium">{t('register.cartEmpty')}</p>
@@ -254,12 +254,12 @@ const CartPanel = ({
                   animate={{ opacity: 1, x: 0, height: 'auto' }}
                   exit={{ opacity: 0, x: -12, height: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="p-2 ps-3 rounded-lg bg-card border border-border"
+                  className="p-2 ps-3 rounded-control bg-card border border-border"
                 >
                   <div className="flex items-start gap-2">
                     {/* Product thumbnail */}
                     {showProductImages && thumbnail && (
-                      <div className="size-10 rounded-md overflow-hidden shrink-0 bg-muted border border-border/50">
+                      <div className="size-10 rounded-control overflow-hidden shrink-0 bg-muted border border-border/50">
                         <img src={thumbnail} alt={displayName} className="size-full object-cover" />
                       </div>
                     )}
@@ -275,7 +275,7 @@ const CartPanel = ({
                         </p>
                       )}
                       {modSummary && (
-                        <p className="text-xs font-mono text-muted-foreground truncate leading-tight mt-0.5">
+                        <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
                           +{modSummary}
                         </p>
                       )}
@@ -288,7 +288,7 @@ const CartPanel = ({
 
                   {/* Quantity at the start and Remove at the far end, so that neither is hit for the other. */}
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="flex items-center rounded-lg overflow-hidden border border-border bg-background">
+                    <div className="flex items-center rounded-control overflow-hidden border border-border bg-background">
                       <button
                         onClick={() => updateCartQty(key, -1)}
                         aria-label={`${t('register.decreaseQty')} — ${displayName}`}
@@ -316,7 +316,7 @@ const CartPanel = ({
                     <button
                       onClick={() => removeFromCart(key)}
                       aria-label={`${t('register.removeFromCart')} — ${displayName}`}
-                      className="icon-btn ms-auto hover:text-destructive hover:bg-destructive/10"
+                      className="icon-btn ms-auto hover:text-bad hover:bg-bad/10"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -334,7 +334,7 @@ const CartPanel = ({
       {removed && (
         <div
           role="status"
-          className="shrink-0 mx-2.5 mb-2 flex items-center justify-between gap-2 ps-3 rounded-lg bg-foreground text-background text-sm"
+          className="shrink-0 mx-2.5 mb-2 flex items-center justify-between gap-2 ps-3 rounded-control bg-foreground text-background text-sm"
         >
           <span className="min-w-0 truncate">
             {removed.sale
@@ -344,7 +344,7 @@ const CartPanel = ({
           <button
             id="undo-remove-btn"
             onClick={undoRemove}
-            className="shrink-0 flex items-center gap-1.5 px-3 rounded-lg font-semibold hover:bg-background/15"
+            className="shrink-0 flex items-center gap-1.5 px-3 rounded-control font-semibold hover:bg-background/15"
           >
             <Undo2 size={16} className="rtl:-scale-x-100" />
             {t('register.undo')}
@@ -362,7 +362,7 @@ const CartPanel = ({
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-between p-2 rounded-lg bg-muted/40 border border-border"
+              className="flex items-center justify-between p-2 rounded-control bg-muted/40 border border-border"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Star
@@ -379,10 +379,7 @@ const CartPanel = ({
                   </p>
                 </div>
               </div>
-              <button
-                onClick={applyLoyaltyPoints}
-                className="text-xs font-semibold px-3 rounded-lg shrink-0 transition-colors bg-foreground text-background"
-              >
+              <button onClick={applyLoyaltyPoints} className="shrink-0 btn-primary">
                 {t('register.apply')}
               </button>
             </motion.div>
@@ -393,7 +390,7 @@ const CartPanel = ({
           <motion.div
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="flex items-center justify-between ps-2.5 rounded-lg bg-muted/60 border border-border"
+            className="flex items-center justify-between ps-2.5 rounded-control bg-muted/60 border border-border"
           >
             <span className="text-foreground text-xs font-medium flex items-center gap-1.5">
               <Tag size={11} className="text-muted-foreground" />
@@ -430,7 +427,7 @@ const CartPanel = ({
                     setDiscountType('percentage');
                     setShowPromoInput(true);
                   }}
-                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-medium transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-control text-xs font-medium transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <Percent size={11} />
                   <span>{t('register.addPercent')}</span>
@@ -440,7 +437,7 @@ const CartPanel = ({
                     setDiscountType('fixed');
                     setShowPromoInput(true);
                   }}
-                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-medium transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-control text-xs font-medium transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <DollarSign size={11} />
                   {t('register.fixed')}
@@ -450,7 +447,7 @@ const CartPanel = ({
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="w-full flex items-center gap-1.5 p-1 rounded-lg border border-border bg-card"
+                className="w-full flex items-center gap-1.5 p-1 rounded-control border border-border bg-card"
               >
                 <input
                   type="number"
@@ -462,10 +459,7 @@ const CartPanel = ({
                   className="min-w-0 flex-1 text-base bg-transparent px-2 focus:outline-none text-foreground placeholder:text-muted-foreground"
                   autoFocus
                 />
-                <button
-                  onClick={handleApplyPromoCode}
-                  className="text-xs font-semibold px-2.5 py-1 rounded-md transition-colors shrink-0 bg-foreground text-background"
-                >
+                <button onClick={handleApplyPromoCode} className="px-2.5 shrink-0 btn-primary">
                   {t('register.apply')}
                 </button>
                 <button
@@ -492,7 +486,7 @@ const CartPanel = ({
         <div className="space-y-1">
           <div className="flex justify-between text-muted-foreground text-xs">
             <span>{t('register.subtotal')}</span>
-            <span className="font-mono num text-foreground font-medium">
+            <span className="num text-foreground font-medium">
               {settings.currency}
               {fmtAmount(subtotal)}
             </span>
@@ -504,7 +498,7 @@ const CartPanel = ({
               className="flex justify-between text-warn text-xs font-medium"
             >
               <span>{t('register.discount').replace(':', '')}</span>
-              <span className="font-mono num">
+              <span className="num">
                 −{settings.currency}
                 {fmtAmount(discountAmount)}
               </span>
@@ -515,7 +509,7 @@ const CartPanel = ({
               <span>
                 {t('register.tax')} ({settings.taxRate}%)
               </span>
-              <span className="font-mono num text-foreground font-medium">
+              <span className="num text-foreground font-medium">
                 {settings.currency}
                 {fmtAmount(taxAmount)}
               </span>
@@ -532,7 +526,7 @@ const CartPanel = ({
               key={totalAmount}
               initial={{ scale: 1.05 }}
               animate={{ scale: 1 }}
-              className="font-mono font-bold text-xl tracking-tight text-foreground num"
+              className="font-semibold text-xl text-foreground num"
             >
               {settings.currency}
               {fmtAmount(totalAmount)}
@@ -546,7 +540,7 @@ const CartPanel = ({
             onClick={emptyCart}
             disabled={cart.length === 0}
             aria-label={t('register.clearCart')}
-            className="icon-btn h-14 rounded-xl disabled:opacity-30 border border-border bg-card hover:bg-muted hover:text-destructive"
+            className="icon-btn h-main rounded-control disabled:opacity-30 border border-border bg-card hover:bg-muted hover:text-bad"
           >
             <Trash2 size={18} />
           </button>
@@ -555,7 +549,7 @@ const CartPanel = ({
             onClick={onHoldOrder}
             disabled={cart.length === 0}
             aria-label={t('register.holdOrder')}
-            className="h-14 px-2.5 rounded-xl transition-colors disabled:opacity-30 flex items-center gap-1.5 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="h-main px-2.5 rounded-control transition-colors disabled:opacity-30 flex items-center gap-1.5 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <PauseCircle size={18} />
             <span className="text-sm font-medium hidden sm:inline">{t('register.hold')}</span>
@@ -564,7 +558,7 @@ const CartPanel = ({
             whileTap={{ scale: 0.98 }}
             onClick={handleCheckoutClick}
             disabled={cart.length === 0}
-            className="btn-primary btn-main flex-1 disabled:opacity-30"
+            className="btn-primary btn-main flex-1"
           >
             <CreditCard size={18} />
             <span>{t('register.checkout')}</span>
@@ -580,7 +574,7 @@ const CartPanel = ({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             onClick={onOpenTabs}
-            className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-control transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             <Receipt size={12} />
             {openTabCount > 0
@@ -595,7 +589,7 @@ const CartPanel = ({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={onOpenHeldOrders}
-              className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+              className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-control transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <Clock size={12} />
               {t('register.resumeHeld', { count: heldCount })}

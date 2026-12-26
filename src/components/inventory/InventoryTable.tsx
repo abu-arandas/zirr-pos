@@ -22,12 +22,12 @@ export function InventoryTable({ header, children }: InventoryTableProps) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex-1 overflow-hidden flex flex-col bg-card border border-border rounded-xl shadow-2xs"
+      className="flex-1 overflow-hidden flex flex-col bg-card border border-border rounded-card shadow-2xs"
     >
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
-            <tr className="bg-muted/70 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-xs">
+            <tr className="label bg-muted/70 border-b border-border sticky top-0 z-10 backdrop-blur-xs">
               {header}
             </tr>
           </thead>

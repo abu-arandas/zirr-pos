@@ -1,16 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  LayoutGrid,
-  Users,
-  Clock,
-  DollarSign,
-  Plus,
-  Trash2,
-  Receipt,
-  X,
-  Check,
-  Pencil,
-} from 'lucide-react';
+import { Users, Clock, DollarSign, Plus, Trash2, Receipt, X, Check, Pencil } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { DiningTable, TableStatus } from '../types';
@@ -105,27 +94,23 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
     switch (status) {
       case 'available':
         return {
-          badge: 'bg-emerald-500/10 text-good border-emerald-500/20',
-          dot: 'bg-emerald-500',
-          card: 'border-border hover:border-emerald-500/40',
+          badge: 'badge-good',
+          card: 'border-border',
         };
       case 'occupied':
         return {
-          badge: 'bg-blue-500/10 text-info border-blue-500/20',
-          dot: 'bg-blue-500',
-          card: 'border-blue-500/30 bg-blue-500/[0.02]',
+          badge: 'badge-primary',
+          card: 'border-primary/40',
         };
       case 'bill_requested':
         return {
-          badge: 'bg-amber-500/10 text-warn border-amber-500/20',
-          dot: 'bg-amber-500 animate-pulse',
-          card: 'border-amber-500/40 bg-amber-500/[0.02]',
+          badge: 'badge-warn',
+          card: 'border-warn/50',
         };
       case 'reserved':
         return {
-          badge: 'bg-purple-500/10 text-special border-purple-500/20',
-          dot: 'bg-purple-500',
-          card: 'border-purple-500/30 bg-purple-500/[0.02]',
+          badge: '',
+          card: 'border-border',
         };
     }
   };
@@ -135,41 +120,36 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
       {/* Top Header */}
       <header className="px-6 py-3.5 border-b border-border bg-card/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <LayoutGrid size={18} />
-          </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-semibold text-base tracking-tight">{t('tables.title')}</h1>
-              <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-secondary text-muted-foreground border border-border">
-                {t('tables.count', { count: stats.total })}
-              </span>
+              <h1 className="page-title">{t('tables.title')}</h1>
+              <span className="badge">{t('tables.count', { count: stats.total })}</span>
             </div>
             <p className="text-xs text-muted-foreground">{t('tables.subtitle')}</p>
           </div>
         </div>
 
         {/* Stats Strip */}
-        <div className="flex items-center gap-2 bg-secondary/70 p-1 rounded-xl border border-border">
+        <div className="flex items-center gap-2 bg-secondary/70 p-1 rounded-card border border-border">
           <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs">
-            <span className="size-2 rounded-full bg-emerald-500" />
+            <span className="dot text-good" />
             <span className="text-muted-foreground">{t('tables.statAvailable')}</span>
-            <span className="font-mono font-semibold text-foreground">{stats.available}</span>
+            <span className="font-semibold text-foreground">{stats.available}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs">
-            <span className="size-2 rounded-full bg-blue-500" />
+            <span className="dot text-primary" />
             <span className="text-muted-foreground">{t('tables.statOccupied')}</span>
-            <span className="font-mono font-semibold text-foreground">{stats.occupied}</span>
+            <span className="font-semibold text-foreground">{stats.occupied}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs">
-            <span className="size-2 rounded-full bg-amber-500" />
+            <span className="dot text-warn" />
             <span className="text-muted-foreground">{t('tables.statBill')}</span>
-            <span className="font-mono font-semibold text-foreground">{stats.billRequested}</span>
+            <span className="font-semibold text-foreground">{stats.billRequested}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs">
-            <span className="size-2 rounded-full bg-purple-500" />
+            <span className="dot text-muted-foreground" />
             <span className="text-muted-foreground">{t('tables.statReserved')}</span>
-            <span className="font-mono font-semibold text-foreground">{stats.reserved}</span>
+            <span className="font-semibold text-foreground">{stats.reserved}</span>
           </div>
         </div>
 
@@ -178,15 +158,12 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
             id="edit-tables-btn"
             onClick={() => setIsEditing(!isEditing)}
             aria-pressed={isEditing}
-            className="btn-secondary px-3.5 text-sm rounded-xl gap-1.5"
+            className="btn-secondary"
           >
             {isEditing ? <Check size={16} /> : <Pencil size={16} />}
             <span>{isEditing ? t('tables.doneEditing') : t('tables.editTables')}</span>
           </button>
-          <button
-            onClick={() => setModalOpen(true)}
-            className="btn-primary px-3.5 text-sm rounded-xl gap-1.5"
-          >
+          <button onClick={() => setModalOpen(true)} className="btn-primary">
             <Plus size={16} />
             <span>{t('tables.addTable')}</span>
           </button>
@@ -195,16 +172,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
 
       {/* Sections bar */}
       <div className="px-6 py-2.5 border-b border-border/70 bg-card/30 flex items-center gap-2 overflow-x-auto">
-        <span className="text-xs font-mono uppercase text-muted-foreground me-1">
-          {t('tables.section')}:
-        </span>
+        <span className="label me-1">{t('tables.section')}:</span>
         {sections.map((sec) => (
           <button
             key={sec}
             onClick={() => setSelectedSection(sec)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1 rounded-control text-xs font-medium transition-all ${
               selectedSection === sec
-                ? 'bg-foreground text-background shadow-xs'
+                ? 'chosen'
                 : 'bg-card border border-border text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -223,24 +198,20 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
               <motion.div
                 key={table.id}
                 layout
-                className={`rounded-2xl border bg-card p-4 flex flex-col justify-between shadow-xs transition-all duration-200 hover:shadow-sm ${colors.card}`}
+                className={`rounded-card border bg-card p-4 flex flex-col justify-between shadow-xs transition-all duration-200 hover:shadow-sm ${colors.card}`}
               >
                 <div>
                   {/* Card top */}
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div>
-                      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">
+                      <span className="label block">
                         {sectionLabel(table.section || DEFAULT_SECTION)}
                       </span>
-                      <h3 className="font-semibold text-base text-foreground leading-snug">
-                        {table.name}
-                      </h3>
+                      <h3 className="section-title">{table.name}</h3>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${colors.badge}`}
-                    >
-                      <span className={`size-1.5 rounded-full ${colors.dot}`} />
+                    <span className={`badge ${colors.badge}`}>
+                      <span className="dot" />
                       {t(`tables.status_${table.status}`)}
                     </span>
                   </div>
@@ -252,7 +223,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                         <Users size={13} />
                         <span>{t('tables.capacity')}</span>
                       </span>
-                      <span className="font-mono font-medium text-foreground">
+                      <span className="font-medium text-foreground">
                         {t('tables.seats', { count: table.seats })}
                       </span>
                     </div>
@@ -263,7 +234,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                           <Clock size={13} />
                           <span>{t('tables.seated')}</span>
                         </span>
-                        <span className="font-mono font-medium text-foreground">
+                        <span className="font-medium text-foreground">
                           {t('tables.minutesAgo', {
                             count: Math.floor(
                               (now - new Date(table.activeSince).getTime()) / 60000,
@@ -279,7 +250,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                           <DollarSign size={13} />
                           <span>{t('tables.openBill')}</span>
                         </span>
-                        <span className="font-mono font-bold text-foreground text-sm num">
+                        <span className="font-semibold text-foreground text-sm num">
                           {settings.currency}
                           {fmtAmount(table.totalAmount)}
                         </span>
@@ -300,7 +271,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                         }
                       }}
                       aria-label={`${t('tables.deleteTable')} — ${table.name}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-destructive/30 text-sm font-medium text-bad hover:bg-destructive/10"
+                      className="flex-1 flex items-center justify-center gap-1.5 rounded-control border border-bad/30 text-sm font-medium text-bad hover:bg-bad/10"
                     >
                       <Trash2 size={16} />
                       {t('tables.deleteTable')}
@@ -314,7 +285,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                           occupyTable(table.id);
                           if (onSelectTableForRegister) onSelectTableForRegister(table);
                         }}
-                        className="flex-1 whitespace-nowrap btn-primary px-2 rounded-lg text-sm font-medium"
+                        className="flex-1 btn-primary px-2"
                       >
                         <span>{t('tables.seatAndOrder')}</span>
                       </button>
@@ -326,14 +297,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                           onClick={() => {
                             if (onSelectTableForRegister) onSelectTableForRegister(table);
                           }}
-                          className="flex-1 whitespace-nowrap btn-secondary rounded-lg text-sm font-medium flex items-center justify-center gap-1"
+                          className="flex-1 btn-secondary"
                         >
                           <Receipt size={16} />
                           <span>{t('tables.viewAddItems')}</span>
                         </button>
                         <button
                           onClick={() => requestBill(table.id)}
-                          className="px-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-warn hover:bg-amber-500/20 text-sm font-medium"
+                          className="btn-secondary px-2.5"
                         >
                           {t('tables.requestBill')}
                         </button>
@@ -346,14 +317,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                           onClick={() => {
                             if (onSelectTableForRegister) onSelectTableForRegister(table);
                           }}
-                          className="flex-1 whitespace-nowrap btn-primary rounded-lg text-sm font-medium flex items-center justify-center gap-1"
+                          className="flex-1 btn-primary"
                         >
                           <Receipt size={16} />
                           <span>{t('tables.payCheck')}</span>
                         </button>
                         <button
                           onClick={() => releaseTable(table.id)}
-                          className="px-2.5 rounded-lg border border-border hover:bg-secondary text-sm"
+                          className="px-2.5 rounded-control border border-border hover:bg-secondary text-sm"
                         >
                           {t('tables.clear')}
                         </button>
@@ -363,17 +334,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                     {table.status === 'available' && (
                       <button
                         onClick={() => reserveTable(table.id)}
-                        className="px-2.5 rounded-lg border border-border hover:bg-secondary text-sm"
+                        className="px-2.5 rounded-control border border-border hover:bg-secondary text-sm"
                       >
                         {t('tables.reserve')}
                       </button>
                     )}
 
                     {table.status === 'reserved' && (
-                      <button
-                        onClick={() => occupyTable(table.id)}
-                        className="flex-1 whitespace-nowrap btn-primary rounded-lg text-sm font-medium"
-                      >
+                      <button onClick={() => occupyTable(table.id)} className="flex-1 btn-primary">
                         {t('tables.seatReservation')}
                       </button>
                     )}
@@ -397,18 +365,14 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
           >
             <>
               <div className="flex items-center justify-between pb-3 border-b border-border">
-                <h3
-                  id="add-table-title"
-                  className="font-semibold text-foreground text-sm flex items-center gap-2"
-                >
-                  <Plus size={15} />
+                <h3 id="add-table-title" className="page-title">
                   {t('tables.newTable')}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
                   aria-label={t('common.close')}
-                  className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-md"
+                  className="icon-btn hover:text-foreground"
                 >
                   <X size={14} />
                 </button>
@@ -416,10 +380,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
 
               <form onSubmit={handleAddTableSubmit} className="space-y-3.5 pt-4">
                 <div>
-                  <label
-                    htmlFor="add-table-name"
-                    className="text-xs font-medium text-muted-foreground block mb-1"
-                  >
+                  <label htmlFor="add-table-name" className="label block mb-1">
                     {t('tables.nameLabel')}
                   </label>
                   <input
@@ -429,16 +390,13 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                     placeholder={t('tables.namePlaceholder')}
                     value={tableName}
                     onChange={(e) => setTableName(e.target.value)}
-                    className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-foreground"
+                    className="field w-full"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label
-                      htmlFor="add-table-seats"
-                      className="text-xs font-medium text-muted-foreground block mb-1"
-                    >
+                    <label htmlFor="add-table-seats" className="label block mb-1">
                       {t('tables.seatsLabel')}
                     </label>
                     <input
@@ -448,14 +406,11 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                       max="30"
                       value={tableSeats}
                       onChange={(e) => setTableSeats(e.target.value)}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground font-mono focus:outline-none focus:border-foreground"
+                      className="field w-full"
                     />
                   </div>
                   <div>
-                    <label
-                      htmlFor="add-table-section"
-                      className="text-xs font-medium text-muted-foreground block mb-1"
-                    >
+                    <label htmlFor="add-table-section" className="label block mb-1">
                       {t('tables.sectionLabel')}
                     </label>
                     <input
@@ -464,7 +419,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                       placeholder={t('tables.mainHall')}
                       value={tableSection}
                       onChange={(e) => setTableSection(e.target.value)}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-foreground"
+                      className="field w-full"
                     />
                   </div>
                 </div>
@@ -473,14 +428,11 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="btn-secondary h-8 px-3 rounded-lg text-xs"
+                    className="btn-secondary"
                   >
                     {t('common.cancel')}
                   </button>
-                  <button
-                    type="submit"
-                    className="btn-primary h-8 px-4 rounded-lg text-xs flex items-center gap-1.5"
-                  >
+                  <button type="submit" className="btn-primary">
                     <Check size={13} />
                     <span>{t('tables.createTable')}</span>
                   </button>

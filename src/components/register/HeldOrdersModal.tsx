@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Clock, X, PauseCircle, Play, Trash2 } from 'lucide-react';
+import { X, PauseCircle, Play, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { HeldOrder } from '../../types';
 
@@ -52,22 +52,14 @@ export function HeldOrdersModal({
             className="modal-card max-w-md w-full overflow-hidden flex flex-col max-h-[80vh]"
           >
             <div className="p-4 flex justify-between items-center border-b border-border">
-              <h3
-                id="held-orders-title"
-                className="font-semibold text-foreground text-sm flex items-center gap-2"
-              >
-                <div className="p-1.5 bg-muted rounded-lg text-foreground">
-                  <Clock size={15} />
-                </div>
+              <h3 id="held-orders-title" className="page-title flex items-center gap-2">
                 {t('register.heldOrders')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-xs ms-1">
-                  {heldOrders.length}
-                </span>
+                <span className="badge ms-1">{heldOrders.length}</span>
               </h3>
               <button
                 onClick={onClose}
                 aria-label={t('register.close')}
-                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-muted"
               >
                 <X size={15} />
               </button>
@@ -76,7 +68,7 @@ export function HeldOrdersModal({
               {heldOrders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
                   <PauseCircle size={32} className="opacity-25 mb-2" />
-                  <p className="font-mono text-xs">{t('register.noHeldOrders')}</p>
+                  <p className="text-xs">{t('register.noHeldOrders')}</p>
                 </div>
               ) : (
                 heldOrders.map((order) => {
@@ -85,13 +77,13 @@ export function HeldOrdersModal({
                   return (
                     <div
                       key={order.id}
-                      className="group flex items-center justify-between gap-3 rounded-xl p-3 transition-colors bg-card border border-border hover:border-foreground/20"
+                      className="group flex items-center justify-between gap-3 rounded-card p-3 transition-colors bg-card border border-border hover:border-foreground/20"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-foreground text-xs truncate">
                           {order.label}
                         </p>
-                        <p className="text-xs font-mono text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {itemCount} {t('register.itemsLower')} <span className="mx-1">•</span>
                           {currency}
                           {fmtAmount(orderTotal)}
@@ -104,16 +96,13 @@ export function HeldOrdersModal({
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={() => onResume(order)}
-                          className="btn-primary flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg"
-                        >
+                        <button onClick={() => onResume(order)} className="btn-primary px-2.5">
                           <Play size={11} className="fill-current" /> {t('register.resume')}
                         </button>
                         <button
                           onClick={() => onRemove(order.id)}
                           aria-label={t('register.deleteHeld')}
-                          className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-muted rounded-lg transition-colors"
+                          className="icon-btn hover:text-bad hover:bg-muted"
                         >
                           <Trash2 size={13} />
                         </button>

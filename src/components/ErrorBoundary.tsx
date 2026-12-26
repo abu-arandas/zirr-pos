@@ -44,24 +44,19 @@ export class ErrorBoundary extends Component<Props, State> {
   public override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full shadow-2xl flex flex-col items-center text-center">
-            <div className="size-16 bg-rose-500/10 rounded-full flex items-center justify-center mb-6">
+        <div className="min-h-screen w-full flex items-center justify-center bg-background p-6">
+          <div className="bg-card border border-border rounded-window p-8 max-w-md w-full shadow-2xl flex flex-col items-center text-center">
+            <div className="size-16 bg-bad/10 rounded-full flex items-center justify-center mb-6">
               <AlertTriangle className="size-8 text-bad" />
             </div>
 
-            <h2 className="text-xl font-bold text-foreground mb-2">
-              {i18n.t('errorBoundary.title')}
-            </h2>
+            <h2 className="page-title mb-2">{i18n.t('errorBoundary.title')}</h2>
 
             <p className="text-sm text-muted-foreground mb-8">
               {this.state.error?.message || i18n.t('errorBoundary.body')}
             </p>
 
-            <button
-              onClick={this.handleReload}
-              className="flex items-center space-x-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-semibold transition-colors w-full justify-center"
-            >
+            <button onClick={this.handleReload} className="btn-primary btn-main w-full">
               <RefreshCw className="size-4" />
               <span>{i18n.t('errorBoundary.reload')}</span>
             </button>

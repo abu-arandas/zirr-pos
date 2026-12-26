@@ -674,7 +674,7 @@ export default function Settings() {
     icon: typeof SettingsIcon;
     danger?: boolean;
   }> = [
-    { id: 'profile', label: t('settings.title'), icon: SettingsIcon },
+    { id: 'profile', label: t('settings.generalTab'), icon: SettingsIcon },
     { id: 'printer', label: t('settings.printerTab'), icon: PrinterIcon },
     // Kitchen printers and stations belong to the kitchen module.
     ...(kitchenEnabled
@@ -718,17 +718,14 @@ export default function Settings() {
     <div className="h-full flex-1 min-w-0 flex flex-col bg-background text-foreground">
       <div className="shrink-0 bg-card border-b border-border px-6 py-4 flex flex-col gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <SettingsIcon className="size-5 text-muted-foreground" />
-            {t('settings.systemControlCenter')}
-          </h2>
+          <h2 className="page-title">{t('settings.systemControlCenter')}</h2>
         </div>
 
-        {/* Animated Tab Navigation */}
+        {/* Tabs */}
         <nav
           role="tablist"
           aria-label={t('settings.systemControlCenter')}
-          className="flex gap-1 border-b border-border pb-px overflow-x-auto no-scrollbar"
+          className="flex gap-1 overflow-x-auto no-scrollbar"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -739,33 +736,12 @@ export default function Settings() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? tab.danger
-                      ? 'text-bad font-semibold'
-                      : 'text-foreground font-semibold'
-                    : 'text-muted-foreground hover:text-foreground'
+                className={`flex items-center gap-2 px-3 rounded-control text-sm font-medium transition-colors whitespace-nowrap ${
+                  isActive ? 'chosen' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
-                <Icon
-                  size={14}
-                  className={
-                    isActive
-                      ? tab.danger
-                        ? 'text-bad'
-                        : 'text-foreground'
-                      : 'text-muted-foreground'
-                  }
-                />
+                <Icon size={16} />
                 {tab.label}
-                {isActive && (
-                  <motion.div
-                    layoutId="settingsTabIndicator"
-                    className={`absolute inset-x-0 bottom-0 h-0.5 ${tab.danger ? 'bg-destructive' : 'bg-foreground'}`}
-                    initial={false}
-                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                  />
-                )}
               </button>
             );
           })}

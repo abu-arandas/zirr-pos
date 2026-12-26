@@ -25,13 +25,13 @@ export const horizontalBarGrid = {
 export const trendChartGrid = {
   strokeDasharray: '4 4',
   vertical: false,
-  stroke: '#1e293b',
+  stroke: 'var(--border)',
 } as const;
 
 /** Numeric axis of a horizontal bar chart. */
 export const barValueAxis = {
   type: 'number',
-  stroke: '#475569',
+  stroke: 'var(--muted-foreground)',
   fontSize: 12,
   tickLine: false,
   axisLine: false,
@@ -44,7 +44,7 @@ export const barValueAxis = {
 export const barCategoryAxis = {
   dataKey: 'name',
   type: 'category',
-  stroke: '#94a3b8',
+  stroke: 'var(--muted-foreground)',
   fontSize: 12,
   tickLine: false,
   axisLine: false,
@@ -56,7 +56,7 @@ export const barCategoryAxis = {
  */
 export const trendTimeAxis = {
   dataKey: 'label',
-  stroke: '#475569',
+  stroke: 'var(--muted-foreground)',
   fontSize: 12,
   tickLine: false,
   axisLine: false,
@@ -64,7 +64,7 @@ export const trendTimeAxis = {
 
 /** Value axis of an area chart. Callers set `dx` for the same reason. */
 export const trendValueAxis = {
-  stroke: '#475569',
+  stroke: 'var(--muted-foreground)',
   fontSize: 12,
   tickLine: false,
   axisLine: false,

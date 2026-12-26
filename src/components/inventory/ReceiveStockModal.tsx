@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import { ModalFooter } from '../shared/ModalFooter';
 import type { TFunction } from 'i18next';
-import { PackagePlus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Product, StockAdjustment, Supplier } from '../../types';
 import { availableStock, variantLabel } from '../../lib/variants';
 
@@ -60,29 +60,23 @@ export function ReceiveStockModal({
     <ModalShell
       modalRef={modalRef}
       titleId="receive-stock-title"
-      className="max-w-md w-full rounded-2xl border border-border bg-card shadow-lg overflow-hidden"
+      className="max-w-md w-full rounded-window border border-border bg-card shadow-lg overflow-hidden"
     >
       <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between">
-        <h3
-          id="receive-stock-title"
-          className="font-semibold text-foreground text-base flex items-center gap-2.5"
-        >
-          <PackagePlus size={18} className="text-muted-foreground" /> {t('inventory.receiveStock')}
+        <h3 id="receive-stock-title" className="page-title">
+          {t('inventory.receiveStock')}
         </h3>
         <button
           onClick={onClose}
           aria-label={t('inventory.cancel')}
-          className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
+          className="icon-btn hover:text-foreground hover:bg-secondary"
         >
           <X size={16} />
         </button>
       </div>
       <div className="p-6 space-y-4">
         <div>
-          <label
-            htmlFor="receive-product-select"
-            className="text-xs font-medium text-muted-foreground block mb-1.5"
-          >
+          <label htmlFor="receive-product-select" className="label block mb-1.5">
             {t('inventory.products')}
           </label>
           <select
@@ -90,7 +84,7 @@ export function ReceiveStockModal({
             value={recvProductId}
             onChange={(e) => onProductIdChange(e.target.value)}
             aria-label={t('inventory.products')}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground text-sm font-medium"
+            className="field w-full"
           >
             {products.map((p) => (
               <option key={p.id} value={p.id}>
@@ -102,10 +96,7 @@ export function ReceiveStockModal({
 
         {variants.length > 0 && selectedProduct && (
           <div>
-            <label
-              htmlFor="receive-variant-select"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="receive-variant-select" className="label block mb-1.5">
               {t('inventory.variant')}
             </label>
             <select
@@ -113,7 +104,7 @@ export function ReceiveStockModal({
               value={recvVariantId}
               onChange={(e) => onVariantIdChange(e.target.value)}
               aria-label={t('inventory.variant')}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground text-sm font-medium"
+              className="field w-full"
             >
               <option value="">{t('inventory.variantRequired')}</option>
               {variants.map((variant) => (
@@ -130,17 +121,15 @@ export function ReceiveStockModal({
         )}
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground block mb-1.5">
-            {t('inventory.adjustmentReason')}
-          </label>
+          <label className="label block mb-1.5">{t('inventory.adjustmentReason')}</label>
           <div className="flex flex-wrap gap-1.5">
             {(['received', 'waste', 'correction', 'other'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => onReasonChange(r)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${
+                className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all border ${
                   recvReason === r
-                    ? 'bg-foreground text-background border-foreground font-semibold'
+                    ? 'chosen'
                     : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60'
                 }`}
               >
@@ -152,10 +141,7 @@ export function ReceiveStockModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label
-              htmlFor="recv-qty-input"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="recv-qty-input" className="label block mb-1.5">
               {t('inventory.deltaQuantity')}
             </label>
             <input
@@ -165,14 +151,11 @@ export function ReceiveStockModal({
               onChange={(e) => onQuantityChange(e.target.value)}
               aria-label={t('inventory.qtyChange')}
               placeholder={recvReason === 'waste' ? '-5' : '10'}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground font-mono text-sm text-center focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground"
+              className="field w-full text-center"
             />
           </div>
           <div>
-            <label
-              htmlFor="recv-supplier-select"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="recv-supplier-select" className="label block mb-1.5">
               {t('inventory.suppliers')}
             </label>
             <select
@@ -181,7 +164,7 @@ export function ReceiveStockModal({
               onChange={(e) => onSupplierIdChange(e.target.value)}
               aria-label={t('inventory.suppliers')}
               disabled={recvReason !== 'received'}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-40 text-sm"
+              className="field w-full disabled:opacity-40"
             >
               <option value="">{t('inventory.noneOption')}</option>
               {suppliers.map((s) => (
@@ -193,10 +176,7 @@ export function ReceiveStockModal({
           </div>
         </div>
         <div>
-          <label
-            htmlFor="recv-note-input"
-            className="text-xs font-medium text-muted-foreground block mb-1.5"
-          >
+          <label htmlFor="recv-note-input" className="label block mb-1.5">
             {t('inventory.notes')}
           </label>
           <input
@@ -206,7 +186,7 @@ export function ReceiveStockModal({
             onChange={(e) => onNoteChange(e.target.value)}
             aria-label={t('inventory.noteOptional')}
             placeholder={t('inventory.noteOptional')}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground text-sm focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground placeholder:text-muted-foreground"
+            className="field w-full"
           />
         </div>
       </div>

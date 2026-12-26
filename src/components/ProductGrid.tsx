@@ -128,20 +128,12 @@ const SortableProductCard = memo(function SortableProductCard({
 
   const badges = (isOutOfStock || isLowStock || variantCount > 0) && (
     <>
-      {isOutOfStock && (
-        <span className="bg-destructive text-destructive-foreground text-xs font-semibold px-1.5 py-0.5 rounded">
-          {t('register.outOfStock')}
-        </span>
-      )}
+      {isOutOfStock && <span className="badge badge-bad">{t('register.outOfStock')}</span>}
       {!isOutOfStock && isLowStock && (
-        <span className="bg-card text-warn border border-warn/40 text-xs font-semibold px-1.5 py-0.5 rounded">
-          {t('register.onlyLeft', { count: prod.stock })}
-        </span>
+        <span className="badge badge-warn">{t('register.onlyLeft', { count: prod.stock })}</span>
       )}
       {variantCount > 0 && (
-        <span className="bg-background/80 backdrop-blur-xs text-foreground border border-border text-xs font-medium px-1.5 py-0.5 rounded">
-          {t('register.variantOptionsCount', { count: variantCount })}
-        </span>
+        <span className="badge">{t('register.variantOptionsCount', { count: variantCount })}</span>
       )}
     </>
   );
@@ -149,7 +141,7 @@ const SortableProductCard = memo(function SortableProductCard({
     <motion.span
       initial={{ scale: 0, rotate: -10 }}
       animate={{ scale: 1, rotate: 0 }}
-      className="num min-w-6 h-6 flex items-center justify-center bg-foreground text-background text-xs font-semibold px-1.5 rounded-full shadow-xs"
+      className="num min-w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground text-xs font-semibold px-1.5 rounded-full"
     >
       {cartQty}
     </motion.span>
@@ -169,8 +161,8 @@ const SortableProductCard = memo(function SortableProductCard({
       }}
       whileHover={!isEditMode && !isUnavailable ? { y: -4, scale: 1.02 } : {}}
       whileTap={!isEditMode && !isUnavailable ? { scale: 0.96 } : {}}
-      className={`product-card relative rounded-xl overflow-hidden flex flex-col transition-all duration-150 select-none group border bg-card hover:border-foreground/20 hover:shadow-2xs ${
-        isTopMatch ? 'border-foreground/60 ring-2 ring-foreground/25' : 'border-border'
+      className={`product-card relative rounded-card overflow-hidden flex flex-col transition-all duration-150 select-none group border bg-card hover:border-foreground/20 hover:shadow-2xs ${
+        isTopMatch ? 'border-primary ring-2 ring-primary/25' : 'border-border'
       } ${isDragging ? 'is-dragging' : ''} ${
         isEditMode
           ? 'cursor-grab active:cursor-grabbing'
@@ -225,7 +217,7 @@ const SortableProductCard = memo(function SortableProductCard({
 
       {/* Edit mode drag handle */}
       {isEditMode && (
-        <div className="absolute top-2 inset-e-2 z-20 bg-background/80 backdrop-blur-xs text-muted-foreground p-1 rounded-md border border-border">
+        <div className="absolute top-2 inset-e-2 z-20 bg-background/80 backdrop-blur-xs text-muted-foreground p-1 rounded-control border border-border">
           <GripHorizontal size={13} />
         </div>
       )}
@@ -268,9 +260,9 @@ const SortableProductCard = memo(function SortableProductCard({
             )}
             {!showProductImages && inCart}
           </div>
-          <h3 className="font-medium text-foreground text-base line-clamp-2 leading-snug min-h-[2.75em]">
+          <p className="text-sm font-semibold leading-snug line-clamp-2 min-h-[2.75em]">
             {prod.name}
-          </h3>
+          </p>
         </div>
         <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-border">
           <span className="font-semibold text-foreground text-base num whitespace-nowrap">
@@ -282,9 +274,7 @@ const SortableProductCard = memo(function SortableProductCard({
             {settings.currency}
             {fmtAmount(displayPrice)}
           </span>
-          <span className="min-w-0 truncate text-xs font-mono text-muted-foreground uppercase">
-            {prod.sku.split('-').slice(-1)[0]}
-          </span>
+          <span className="label min-w-0 truncate">{prod.sku.split('-').slice(-1)[0]}</span>
         </div>
       </div>
     </motion.div>
@@ -424,7 +414,7 @@ const ProductGrid = ({
       <div id="catalog-controls" className="shrink-0 px-4 pt-3 pb-2">
         {/* Two rows until the screen is wide enough for one: beside the search box, the categories used to be
             cut off after the first or second. */}
-        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-x-2.5 gap-y-1.5 p-1.5 rounded-xl border border-border bg-card">
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-x-2.5 gap-y-1.5 p-1.5 rounded-card border border-border bg-card">
           {/* Search */}
           <div className="relative flex-1 2xl:flex-none">
             <Search
@@ -460,7 +450,7 @@ const ProductGrid = ({
               // the rest. The shortcut is isolated so it stays "Ctrl+K" in Arabic.
               title={t('register.searchHint')}
               placeholder={`${t('register.searchProducts')} \u2066(Ctrl+K)\u2069`}
-              className="input-shell w-full 2xl:w-60 ps-9 pe-11 rounded-lg text-sm"
+              className="field w-full 2xl:w-60 ps-9 pe-11"
             />
             <AnimatePresence>
               {search && (
@@ -497,9 +487,9 @@ const ProductGrid = ({
                   key={catId}
                   onClick={() => setSelectedCategory(catId)}
                   aria-pressed={isActive}
-                  className={`px-3 rounded-lg text-sm font-medium shrink-0 whitespace-nowrap transition-colors ${
+                  className={`px-3 rounded-control text-sm font-medium shrink-0 whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-foreground text-background font-semibold shadow-2xs'
+                      ? 'chosen'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
@@ -515,9 +505,9 @@ const ProductGrid = ({
               onClick={() => setIsEditMode(!isEditMode)}
               aria-pressed={isEditMode}
               aria-label={isEditMode ? t('register.doneEditing') : t('register.editLayout')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-medium shrink-0 transition-colors ${
                 isEditMode
-                  ? 'bg-destructive text-destructive-foreground font-semibold'
+                  ? 'chosen'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted border border-border'
               }`}
             >

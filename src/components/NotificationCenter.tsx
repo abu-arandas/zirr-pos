@@ -1,11 +1,11 @@
-import { X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNotificationStore } from '../stores/notificationStore';
 
-const toneClasses = {
-  info: 'border-slate-600 bg-slate-900 text-slate-100',
-  success: 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100',
-  error: 'border-rose-500/50 bg-rose-950/90 text-rose-100',
+const TONES = {
+  info: { icon: Info, border: 'border-border', color: 'text-muted-foreground' },
+  success: { icon: CheckCircle2, border: 'border-good/50', color: 'text-good' },
+  error: { icon: AlertTriangle, border: 'border-bad/50', color: 'text-bad' },
 } as const;
 
 /**
@@ -18,27 +18,31 @@ export default function NotificationCenter() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-4 top-4 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:end-6 sm:w-96"
+      className="dark pointer-events-none fixed inset-x-4 top-4 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:end-6 sm:w-96"
       aria-live="polite"
       aria-atomic="false"
     >
-      {notifications.map((notice) => (
-        <div
-          key={notice.id}
-          role={notice.tone === 'error' ? 'alert' : 'status'}
-          className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur ${toneClasses[notice.tone]}`}
-        >
-          <p className="min-w-0 flex-1 break-words">{notice.message}</p>
-          <button
-            type="button"
-            onClick={() => remove(notice.id)}
-            aria-label={t('common.dismiss')}
-            className="shrink-0 rounded-md p-1 opacity-70 hover:bg-white/10 hover:opacity-100"
+      {notifications.map((notice) => {
+        const { icon: Icon, border, color } = TONES[notice.tone];
+        return (
+          <div
+            key={notice.id}
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+            className={`pointer-events-auto flex w-full items-center gap-3 rounded-card border bg-card px-4 py-3 text-sm text-foreground shadow-2xl ${border}`}
           >
-            <X size={15} />
-          </button>
-        </div>
-      ))}
+            <Icon size={18} className={`shrink-0 ${color}`} aria-hidden="true" />
+            <p className="min-w-0 flex-1 break-words">{notice.message}</p>
+            <button
+              type="button"
+              onClick={() => remove(notice.id)}
+              aria-label={t('common.dismiss')}
+              className="icon-btn -my-1.5 -me-2 hover:bg-muted hover:text-foreground"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

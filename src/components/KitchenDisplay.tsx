@@ -7,7 +7,6 @@ import {
   VolumeX,
   CheckCircle2,
   Flame,
-  ChefHat,
   ShoppingBag,
   Truck,
   Check,
@@ -36,17 +35,15 @@ function ElapsedTimer({ createdAt }: { createdAt: string }) {
   const secs = elapsedSeconds % 60;
   const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
-  let colorClass = 'text-good border-emerald-500/20 bg-emerald-500/10';
+  let tone = 'badge-good';
   if (mins >= 10) {
-    colorClass = 'text-bad border-rose-500/30 bg-rose-500/10';
+    tone = 'badge-bad';
   } else if (mins >= 5) {
-    colorClass = 'text-warn border-amber-500/20 bg-amber-500/10';
+    tone = 'badge-warn';
   }
 
   return (
-    <div
-      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-sm font-semibold ${colorClass}`}
-    >
+    <div className={`badge ${tone}`}>
       <Clock size={14} className={mins >= 10 ? 'animate-pulse' : ''} />
       <span>{timeStr}</span>
     </div>
@@ -125,63 +122,52 @@ export function KitchenDisplay() {
       {/* KDS Header */}
       <header className="px-6 py-3.5 border-b border-border bg-card/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <ChefHat size={18} />
-          </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-semibold text-base tracking-tight">{t('kds.title')}</h1>
-              <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-secondary text-muted-foreground border border-border">
-                {t('kds.activeCount', { count: stats.total })}
-              </span>
+              <h1 className="page-title">{t('kds.title')}</h1>
+              <span className="badge">{t('kds.activeCount', { count: stats.total })}</span>
             </div>
             <p className="text-xs text-muted-foreground">{t('kds.subtitle')}</p>
           </div>
         </div>
 
         {/* Status Pill Filters */}
-        <div className="flex items-center gap-1.5 bg-secondary/70 p-1 rounded-xl border border-border">
+        <div className="flex items-center gap-1.5 bg-secondary/70 p-1 rounded-card border border-border">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              statusFilter === 'all'
-                ? 'bg-background text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all ${
+              statusFilter === 'all' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {t('kds.all')} ({stats.total})
           </button>
           <button
             onClick={() => setStatusFilter('pending')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-              statusFilter === 'pending'
-                ? 'bg-background text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
+              statusFilter === 'pending' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <span className="size-2 rounded-full bg-slate-400" />
+            <span className="dot text-muted-foreground" />
             {t('kds.new')} ({stats.pending})
           </button>
           <button
             onClick={() => setStatusFilter('preparing')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
               statusFilter === 'preparing'
-                ? 'bg-background text-foreground shadow-xs'
+                ? 'chosen'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <span className="size-2 rounded-full bg-blue-500 animate-ping" />
+            <span className="dot text-primary" />
             {t('kds.cooking')} ({stats.preparing})
           </button>
           <button
             onClick={() => setStatusFilter('ready')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-              statusFilter === 'ready'
-                ? 'bg-background text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
+              statusFilter === 'ready' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <span className="size-2 rounded-full bg-emerald-500" />
+            <span className="dot text-good" />
             {t('kds.ready')} ({stats.ready})
           </button>
         </div>
@@ -191,9 +177,9 @@ export function KitchenDisplay() {
           <button
             onClick={toggleAutoSound}
             title={autoSound ? t('kds.soundOn') : t('kds.soundOff')}
-            className={`size-9 rounded-xl border flex items-center justify-center transition-colors ${
+            className={`size-touch rounded-control border flex items-center justify-center transition-colors ${
               autoSound
-                ? 'bg-primary/10 border-primary/20 text-primary'
+                ? 'chosen'
                 : 'bg-card border-border text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -203,7 +189,7 @@ export function KitchenDisplay() {
           <button
             onClick={handleRecall}
             disabled={recentlyBumped.length === 0}
-            className={`px-3 h-9 rounded-xl border flex items-center gap-2 text-xs font-medium transition-all ${
+            className={`px-3 h-touch rounded-control border flex items-center gap-2 text-xs font-medium transition-all ${
               recentlyBumped.length > 0
                 ? 'bg-card border-border text-foreground hover:border-foreground/30 shadow-xs cursor-pointer'
                 : 'opacity-40 border-border/60 text-muted-foreground cursor-not-allowed'
@@ -212,7 +198,7 @@ export function KitchenDisplay() {
             <RotateCcw size={13} />
             <span>{t('kds.recall')}</span>
             {recentlyBumped.length > 0 && (
-              <span className="text-xs font-mono">({recentlyBumped.length})</span>
+              <span className="text-xs">({recentlyBumped.length})</span>
             )}
           </button>
         </div>
@@ -221,14 +207,12 @@ export function KitchenDisplay() {
       {/* Stations bar (if stations are configured) */}
       {kitchenStations.length > 0 && (
         <div className="px-6 py-2 border-b border-border/60 bg-muted/20 flex items-center gap-2 overflow-x-auto">
-          <span className="text-xs font-mono uppercase text-muted-foreground me-1">
-            {t('kds.station')}:
-          </span>
+          <span className="label me-1">{t('kds.station')}:</span>
           <button
             onClick={() => setActiveStationFilter('all')}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors ${
               activeStationFilter === 'all'
-                ? 'bg-foreground text-background'
+                ? 'chosen'
                 : 'bg-card border border-border text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -238,9 +222,9 @@ export function KitchenDisplay() {
             <button
               key={station.id}
               onClick={() => setActiveStationFilter(station.name)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors ${
                 activeStationFilter === station.name
-                  ? 'bg-foreground text-background'
+                  ? 'chosen'
                   : 'bg-card border border-border text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -254,12 +238,10 @@ export function KitchenDisplay() {
       <div className="flex-1 overflow-y-auto p-6 bg-muted/10">
         {filteredTickets.length === 0 ? (
           <div className="size-full min-h-[400px] flex flex-col items-center justify-center text-center p-8">
-            <div className="size-16 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground mb-4 border border-border">
+            <div className="size-16 rounded-card bg-secondary flex items-center justify-center text-muted-foreground mb-4 border border-border">
               <Utensils size={28} />
             </div>
-            <h2 className="font-semibold text-lg text-foreground mb-1">
-              {t('kds.noTicketsTitle')}
-            </h2>
+            <h2 className="section-title mb-1">{t('kds.noTicketsTitle')}</h2>
             <p className="text-sm text-muted-foreground max-w-sm">{t('kds.noTicketsDesc')}</p>
           </div>
         ) : (
@@ -277,23 +259,23 @@ export function KitchenDisplay() {
                     initial={{ opacity: 0, scale: 0.95, y: 15 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                    className={`rounded-2xl border bg-card flex flex-col shadow-xs overflow-hidden transition-all duration-200 ${
+                    className={`rounded-card border bg-card flex flex-col shadow-xs overflow-hidden transition-all duration-200 ${
                       isReady
-                        ? 'border-emerald-500/40 ring-1 ring-emerald-500/20'
+                        ? 'border-good/40 ring-1 ring-good/20'
                         : isPreparing
-                          ? 'border-blue-500/40'
+                          ? 'border-primary/40'
                           : 'border-border'
                     }`}
                   >
                     {/* Ticket Header */}
                     <div className="p-3.5 border-b border-border/80 bg-secondary/30 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-base font-bold text-foreground">
+                        <span className="text-base font-semibold text-foreground">
                           {ticket.orderNumber}
                         </span>
                         {/* Order Type Badge */}
                         {ticket.orderType === 'dine_in' && (
-                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-info border border-blue-500/20">
+                          <span className="badge badge-primary">
                             <Utensils size={10} />
                             {ticket.tableNumber
                               ? t('kds.table', { number: ticket.tableNumber })
@@ -301,13 +283,13 @@ export function KitchenDisplay() {
                           </span>
                         )}
                         {ticket.orderType === 'takeaway' && (
-                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-warn border border-amber-500/20">
+                          <span className="badge">
                             <ShoppingBag size={10} />
                             {t('kds.takeaway')}
                           </span>
                         )}
                         {ticket.orderType === 'delivery' && (
-                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-special border border-purple-500/20">
+                          <span className="badge">
                             <Truck size={10} />
                             {t('kds.delivery')}
                           </span>
@@ -348,19 +330,19 @@ export function KitchenDisplay() {
                             e.preventDefault();
                             toggleItemComplete(ticket.id, item.id);
                           }}
-                          className={`min-h-11 p-2 rounded-xl border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
+                          className={`min-h-touch p-2 rounded-control border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
                             item.completed ? 'line-through bg-secondary/20' : 'bg-secondary/40'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="size-7 rounded-md bg-foreground text-background font-mono text-base font-bold flex items-center justify-center shrink-0">
+                              <span className="size-7 rounded-control bg-secondary text-foreground text-base font-semibold flex items-center justify-center shrink-0">
                                 {item.quantity}
                               </span>
                               <div>
-                                <h2 className="font-semibold text-base text-foreground leading-snug">
+                                <p className="text-base font-semibold leading-snug">
                                   {item.productName}
-                                </h2>
+                                </p>
                                 {item.variantName && (
                                   <span className="text-xs text-muted-foreground block">
                                     {item.variantName}
@@ -369,7 +351,7 @@ export function KitchenDisplay() {
                               </div>
                             </div>
                             <div
-                              className={`size-7 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${
+                              className={`size-7 shrink-0 rounded-control border-2 flex items-center justify-center transition-colors ${
                                 item.completed
                                   ? 'bg-primary border-primary text-primary-foreground'
                                   : 'border-border'
@@ -385,7 +367,7 @@ export function KitchenDisplay() {
                               {item.modifiers.map((m) => (
                                 <span
                                   key={m.optionId}
-                                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-background border border-border text-foreground/90 font-medium"
+                                  className="text-xs px-1.5 py-0.5 rounded-control bg-background border border-border text-foreground/90 font-medium"
                                 >
                                   +{m.optionName}
                                 </span>
@@ -400,7 +382,7 @@ export function KitchenDisplay() {
                       ))}
 
                       {ticket.notes && (
-                        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-warn text-xs">
+                        <div className="p-2 rounded-control bg-warn/10 border border-warn/20 text-warn text-xs">
                           <span className="font-semibold">{t('kds.note')}</span> {ticket.notes}
                         </div>
                       )}
@@ -412,9 +394,9 @@ export function KitchenDisplay() {
                         onClick={() => bumpTicket(ticket.id)}
                         className={`btn-main flex-1 flex items-center justify-center transition-all active:scale-[0.98] ${
                           isReady
-                            ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm'
+                            ? 'bg-good text-good-foreground'
                             : isPreparing
-                              ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
+                              ? 'btn-primary'
                               : 'btn-secondary'
                         }`}
                       >

@@ -1,5 +1,5 @@
 export const tables = {
-  title: 'إدارة الطاولات',
+  title: 'الطاولات',
   subtitle: 'مخطط الصالة وحالة الجلوس والفواتير المفتوحة',
   addTable: 'إضافة طاولة',
   newTable: 'طاولة جديدة',

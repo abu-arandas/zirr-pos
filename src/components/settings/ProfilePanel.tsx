@@ -54,16 +54,11 @@ export function ProfilePanel({
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
       {/* General Info Card */}
-      <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-5">
-          {t('settings.generalDetails')}
-        </h3>
+      <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+        <h3 className="section-title mb-5">{t('settings.generalDetails')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label
-              htmlFor="set-store-name"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-store-name" className="label block mb-1.5">
               {t('settings.storeName')}
             </label>
             <input
@@ -71,14 +66,11 @@ export function ProfilePanel({
               type="text"
               value={settings.storeName}
               onChange={(e) => onUpdateSetting('storeName', e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
           <div>
-            <label
-              htmlFor="set-store-phone"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-store-phone" className="label block mb-1.5">
               {t('settings.storePhone')}
             </label>
             <input
@@ -86,14 +78,11 @@ export function ProfilePanel({
               type="text"
               value={settings.storePhone}
               onChange={(e) => onUpdateSetting('storePhone', e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
           <div>
-            <label
-              htmlFor="set-branch-name"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-branch-name" className="label block mb-1.5">
               {t('settings.branchName')}
             </label>
             <input
@@ -101,14 +90,11 @@ export function ProfilePanel({
               type="text"
               value={settings.branchName || ''}
               onChange={(e) => onUpdateSetting('branchName', e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
           <div>
-            <label
-              htmlFor="set-tax-number"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-tax-number" className="label block mb-1.5">
               {t('settings.taxNumber')}
             </label>
             <input
@@ -116,14 +102,11 @@ export function ProfilePanel({
               type="text"
               value={settings.taxNumber || ''}
               onChange={(e) => onUpdateSetting('taxNumber', e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
           <div className="md:col-span-2">
-            <label
-              htmlFor="set-store-address"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-store-address" className="label block mb-1.5">
               {t('settings.storeAddress')}
             </label>
             <input
@@ -131,14 +114,11 @@ export function ProfilePanel({
               type="text"
               value={settings.storeAddress}
               onChange={(e) => onUpdateSetting('storeAddress', e.target.value)}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </div>
           <div className="md:col-span-2">
-            <label
-              htmlFor="set-store-logo-url"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-store-logo-url" className="label block mb-1.5">
               {t('settings.storeLogoUrl')}
             </label>
             <div className="flex gap-2">
@@ -148,9 +128,9 @@ export function ProfilePanel({
                 placeholder={t('settings.logoUrlPlaceholder')}
                 value={settings.storeLogo || ''}
                 onChange={(e) => onUpdateSetting('storeLogo', e.target.value)}
-                className="flex-1 bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                className="field flex-1"
               />
-              <label className="btn-secondary h-9 px-3 text-xs cursor-pointer flex items-center shrink-0">
+              <label className="btn-secondary h-touch shrink-0">
                 {t('settings.uploadFile')}
                 <input
                   type="file"
@@ -170,11 +150,11 @@ export function ProfilePanel({
               </label>
             </div>
             {safeImageUrl(settings.storeLogo) && (
-              <div className="mt-3 p-3 bg-secondary/30 border border-border rounded-lg inline-block">
+              <div className="mt-3 p-3 bg-secondary/30 border border-border rounded-control inline-block">
                 <img
                   src={safeImageUrl(settings.storeLogo)}
                   alt={t('receiptCfg.tg_logo')}
-                  className="h-14 w-auto object-contain rounded"
+                  className="h-14 w-auto object-contain rounded-control"
                   referrerPolicy="no-referrer"
                 />
               </div>
@@ -182,13 +162,13 @@ export function ProfilePanel({
           </div>
 
           <div className="md:col-span-2">
-            <label className="flex items-start gap-3 p-3.5 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+            <label className="flex items-start gap-3 p-3.5 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
               <input
                 id="set-show-product-images"
                 type="checkbox"
                 checked={showProductImages}
                 onChange={(e) => onShowProductImagesChange(e.target.checked)}
-                className="mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
+                className="mt-0.5 shrink-0"
               />
               <span>
                 <span className="block text-xs font-semibold text-foreground">
@@ -202,13 +182,13 @@ export function ProfilePanel({
           </div>
 
           <div className="md:col-span-2">
-            <label className="flex items-start gap-3 p-3.5 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+            <label className="flex items-start gap-3 p-3.5 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
               <input
                 id="set-sound-effects"
                 type="checkbox"
                 checked={soundEffects}
                 onChange={(e) => onSoundEffectsChange(e.target.checked)}
-                className="mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
+                className="mt-0.5 shrink-0"
               />
               <span>
                 <span className="block text-xs font-semibold text-foreground">
@@ -227,7 +207,7 @@ export function ProfilePanel({
               it. Opened with noopener: it must not be able to script this
               window back. */}
           <div className="md:col-span-2">
-            <div className="flex items-start justify-between gap-3 p-3.5 bg-secondary/20 border border-border rounded-lg">
+            <div className="flex items-start justify-between gap-3 p-3.5 bg-secondary/20 border border-border rounded-control">
               <span>
                 <span className="block text-xs font-semibold text-foreground">
                   {t('settings.customerDisplay')}
@@ -245,7 +225,7 @@ export function ProfilePanel({
                     'noopener,noreferrer',
                   )
                 }
-                className="btn-secondary h-8 px-3 rounded-lg text-xs shrink-0"
+                className="btn-secondary shrink-0"
               >
                 {t('settings.openCustomerDisplay')}
               </button>
@@ -256,16 +236,11 @@ export function ProfilePanel({
 
       {/* Regional & Loyalty Settings */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
-          <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-4">
-            {t('settings.regional')}
-          </h3>
+        <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+          <h3 className="section-title mb-4">{t('settings.regional')}</h3>
           <div className="space-y-3.5">
             <div>
-              <label
-                htmlFor="set-currency-symbol"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-currency-symbol" className="label block mb-1.5">
                 {t('settings.currencySymbol')}
               </label>
               <input
@@ -273,14 +248,11 @@ export function ProfilePanel({
                 type="text"
                 value={settings.currency}
                 onChange={(e) => onUpdateSetting('currency', e.target.value)}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono"
+                className="field w-full"
               />
             </div>
             <div>
-              <label
-                htmlFor="set-currency-code"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-currency-code" className="label block mb-1.5">
                 {t('settings.currencyCode')}
               </label>
               <input
@@ -291,17 +263,14 @@ export function ProfilePanel({
                 value={settings.currencyCode ?? ''}
                 onChange={(e) => onUpdateSetting('currencyCode', e.target.value.toUpperCase())}
                 aria-describedby="set-currency-code-hint"
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono"
+                className="field w-full"
               />
               <p id="set-currency-code-hint" className="text-xs text-muted-foreground mt-1.5">
                 {t('settings.currencyCodeHint', { digits: currencyDigits(settings) })}
               </p>
             </div>
             <div>
-              <label
-                htmlFor="set-tax-rate"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-tax-rate" className="label block mb-1.5">
                 {t('settings.taxRate')}
               </label>
               <div className="relative">
@@ -312,25 +281,22 @@ export function ProfilePanel({
                   step="0.1"
                   value={settings.taxRate}
                   onChange={(e) => onUpdateSetting('taxRate', parseFloat(e.target.value) || 0)}
-                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono pe-8"
+                  className="field w-full pe-8"
                 />
-                <span className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-mono">
+                <span className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">
                   %
                 </span>
               </div>
             </div>
             <div>
-              <label
-                htmlFor="set-language"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-language" className="label block mb-1.5">
                 {t('settings.language')}
               </label>
               <select
                 id="set-language"
                 value={language}
                 onChange={(e) => onLanguageChange(e.target.value as Locale)}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                className="field w-full"
               >
                 <option value="en">{t('settings.english')}</option>
                 <option value="ar">{t('settings.arabic')}</option>
@@ -339,16 +305,11 @@ export function ProfilePanel({
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
-          <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-4">
-            {t('settings.loyaltyProgram')}
-          </h3>
+        <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+          <h3 className="section-title mb-4">{t('settings.loyaltyProgram')}</h3>
           <div className="space-y-3.5">
             <div>
-              <label
-                htmlFor="set-loyalty-points-rate"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-loyalty-points-rate" className="label block mb-1.5">
                 {t('settings.loyaltyPointsRate')}
               </label>
               <input
@@ -360,19 +321,16 @@ export function ProfilePanel({
                 onChange={(e) =>
                   onUpdateSetting('loyaltyPointsRate', parseFloat(e.target.value) || 0)
                 }
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+                className="field w-full"
                 placeholder={t('settings.loyaltyRatePlaceholder')}
               />
             </div>
             <div>
-              <label
-                htmlFor="set-loyalty-point-value"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-loyalty-point-value" className="label block mb-1.5">
                 {t('settings.loyaltyPointValue')}
               </label>
               <div className="relative">
-                <span className="absolute inset-s-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-mono">
+                <span className="absolute inset-s-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">
                   {settings.currency}
                 </span>
                 <input
@@ -384,7 +342,7 @@ export function ProfilePanel({
                   onChange={(e) =>
                     onUpdateSetting('loyaltyPointValue', parseFloat(e.target.value) || 0)
                   }
-                  className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors ps-7"
+                  className="field w-full ps-7"
                   placeholder={t('settings.loyaltyValuePlaceholder')}
                 />
               </div>
@@ -394,8 +352,8 @@ export function ProfilePanel({
       </div>
 
       {/* Receipt Email Template */}
-      <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-1.5 flex items-center gap-2">
+      <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+        <h3 className="section-title mb-1.5 flex items-center gap-2">
           <Mail size={14} className="text-muted-foreground" />
           {t('settings.emailTemplateTitle')}
         </h3>
@@ -404,10 +362,7 @@ export function ProfilePanel({
         </p>
         <div className="space-y-4">
           <div>
-            <label
-              htmlFor="set-email-subject"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-email-subject" className="label block mb-1.5">
               {t('settings.emailSubject')}
             </label>
             <input
@@ -415,15 +370,12 @@ export function ProfilePanel({
               type="text"
               value={emailWords.subject}
               onChange={(e) => saveEmailWords({ ...emailTemplate, subject: e.target.value })}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono"
+              className="field w-full"
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label
-                htmlFor="set-email-header"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-email-header" className="label block mb-1.5">
                 {t('settings.emailHeader')}
               </label>
               <textarea
@@ -431,14 +383,11 @@ export function ProfilePanel({
                 rows={3}
                 value={emailWords.header}
                 onChange={(e) => saveEmailWords({ ...emailTemplate, header: e.target.value })}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors resize-y font-mono"
+                className="field w-full resize-y"
               />
             </div>
             <div>
-              <label
-                htmlFor="set-email-footer"
-                className="block text-xs font-medium text-muted-foreground mb-1.5"
-              >
+              <label htmlFor="set-email-footer" className="label block mb-1.5">
                 {t('settings.emailFooter')}
               </label>
               <textarea
@@ -446,7 +395,7 @@ export function ProfilePanel({
                 rows={3}
                 value={emailWords.footer}
                 onChange={(e) => saveEmailWords({ ...emailTemplate, footer: e.target.value })}
-                className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors resize-y font-mono"
+                className="field w-full resize-y"
               />
             </div>
           </div>
@@ -454,7 +403,7 @@ export function ProfilePanel({
             <button
               type="button"
               onClick={() => onEmailTemplateChange(DEFAULT_EMAIL_TEMPLATE)}
-              className="btn-secondary h-8 px-3 text-xs gap-1.5"
+              className="btn-secondary"
             >
               <RotateCcw size={13} />
               {t('settings.resetTemplate')}

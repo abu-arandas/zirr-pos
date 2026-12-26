@@ -1,5 +1,5 @@
 export const storeAdmin = {
-  title: 'Stores & Staff',
+  title: 'Stores & staff',
   subtitle: 'Create stores, set currency/timezone, and manage who has access.',
   addStore: 'Add store',
   newStore: 'New store',

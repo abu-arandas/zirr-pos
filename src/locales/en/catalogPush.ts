@@ -1,5 +1,5 @@
 export const catalogPush = {
-  title: 'Catalog Push',
+  title: 'Catalog push',
   subtitle: 'Copy one store’s products, prices, and categories to others.',
   needTwoStores: 'You need at least two stores to push a catalog between them.',
   source: 'Source store',

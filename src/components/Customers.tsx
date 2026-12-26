@@ -150,16 +150,16 @@ export default function Customers() {
     if (points >= 200)
       return {
         name: t('customers.tierPlatinum'),
-        badge: 'bg-foreground/10 text-foreground border-foreground/20',
+        badge: 'badge-primary',
       };
     if (points >= 100)
       return {
         name: t('customers.tierGold'),
-        badge: 'bg-amber-500/10 text-warn border-amber-500/20',
+        badge: 'badge-warn',
       };
     return {
       name: t('customers.tierSilver'),
-      badge: 'bg-secondary text-muted-foreground border-border',
+      badge: '',
     };
   };
 
@@ -187,9 +187,7 @@ export default function Customers() {
           className="mb-6 shrink-0 flex items-center justify-between gap-4"
         >
           <div>
-            <h2 className="font-semibold tracking-tight text-foreground text-xl sm:text-2xl flex items-center gap-2">
-              <Users className="size-5 text-muted-foreground" /> {t('customers.customerLoyaltyCrm')}
-            </h2>
+            <h2 className="page-title">{t('customers.customerLoyaltyCrm')}</h2>
             <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
               {t('customers.manageCustomerAccounts')}
             </p>
@@ -197,7 +195,7 @@ export default function Customers() {
           <button
             id="add-customer-trigger-btn"
             onClick={handleOpenAddCustomer}
-            className="btn-primary h-9 px-4 text-xs font-medium gap-1.5 shrink-0"
+            className="btn-primary shrink-0"
           >
             <UserPlus size={15} />
             <span>{t('customers.newCustomer')}</span>
@@ -207,10 +205,10 @@ export default function Customers() {
         {/* Filter / Search Bar */}
         <div
           id="customers-filters"
-          className="bg-card border border-border rounded-xl p-3 shadow-2xs mb-5 shrink-0"
+          className="bg-card border border-border rounded-card p-3 shadow-2xs mb-5 shrink-0"
         >
           <div className="flex flex-col xl:flex-row gap-2.5">
-            <div className="flex-1 flex items-center gap-2 bg-secondary/50 border border-border px-3 py-1.5 rounded-lg focus-within:border-foreground/40 transition-colors">
+            <div className="field flex-1 flex items-center gap-2 py-0">
               <Search size={15} className="text-muted-foreground shrink-0" />
               <input
                 id="customer-search-input"
@@ -222,7 +220,7 @@ export default function Customers() {
                 className="flex-1 bg-transparent border-none text-foreground text-xs sm:text-sm focus:outline-none placeholder:text-muted-foreground"
               />
             </div>
-            <div className="flex bg-secondary/40 border border-border p-0.5 rounded-lg shrink-0">
+            <div className="flex bg-secondary/40 border border-border p-0.5 rounded-control shrink-0">
               {(
                 [
                   { id: 'name', label: t('customers.alphabetical') },
@@ -233,10 +231,8 @@ export default function Customers() {
                 <button
                   key={opt.id}
                   onClick={() => setSortBy(opt.id)}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-all shrink-0 ${
-                    sortBy === opt.id
-                      ? 'bg-background text-foreground shadow-2xs font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
+                  className={`px-3 py-1 rounded-control text-xs font-medium transition-all shrink-0 ${
+                    sortBy === opt.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {opt.label}
@@ -249,17 +245,15 @@ export default function Customers() {
         {/* Customer Cards Grid */}
         <div id="crm-grid-container" className="flex-1 overflow-y-auto pe-1 scrollbar-none">
           {sortedAndFilteredCustomers.length === 0 ? (
-            <div className="bg-card border border-dashed border-border rounded-xl p-12 flex flex-col items-center justify-center text-center">
+            <div className="bg-card border border-dashed border-border rounded-card p-12 flex flex-col items-center justify-center text-center">
               <div className="size-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground mb-3">
                 <Users size={18} />
               </div>
-              <h3 className="text-sm font-semibold text-foreground mb-1">
-                {t('customers.noCustomersMatching')}
-              </h3>
+              <h3 className="section-title mb-1">{t('customers.noCustomersMatching')}</h3>
               <p className="text-muted-foreground text-xs mb-5 max-w-sm">
                 {t('customers.noMatchHint')}
               </p>
-              <button onClick={handleOpenAddCustomer} className="btn-secondary h-8 px-3 text-xs">
+              <button onClick={handleOpenAddCustomer} className="btn-secondary">
                 + {t('customers.newCustomer')}
               </button>
             </div>
@@ -288,20 +282,18 @@ export default function Customers() {
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`bg-card border rounded-xl p-4 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group ${
+                    className={`bg-card border rounded-card p-4 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group ${
                       isSelected
-                        ? 'border-foreground ring-1 ring-foreground/20 bg-secondary/30'
+                        ? 'chosen'
                         : 'border-border hover:border-foreground/30 hover:bg-secondary/15'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="size-10 rounded-full bg-secondary border border-border flex items-center justify-center font-mono font-medium text-xs text-foreground shrink-0">
+                      <div className="size-10 rounded-full bg-secondary border border-border flex items-center justify-center font-medium text-xs text-foreground shrink-0">
                         {initials}
                       </div>
                       <div className="space-y-0.5 min-w-0 flex-1">
-                        <h4 className="font-semibold text-foreground text-base truncate">
-                          {cust.name}
-                        </h4>
+                        <p className="text-sm font-semibold truncate">{cust.name}</p>
                         <div className="flex flex-col space-y-0.5 text-xs text-muted-foreground">
                           {cust.email && (
                             <span className="flex items-center gap-1 truncate">
@@ -310,7 +302,7 @@ export default function Customers() {
                             </span>
                           )}
                           {cust.phone && (
-                            <span className="flex items-center gap-1 font-mono">
+                            <span className="flex items-center gap-1">
                               <Phone size={11} className="text-muted-foreground shrink-0" />{' '}
                               <span dir="ltr">{cust.phone}</span>
                             </span>
@@ -321,18 +313,12 @@ export default function Customers() {
 
                     <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-border">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`text-xs uppercase font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${tier.badge}`}
-                        >
-                          {tier.name}
-                        </span>
-                        <div className="flex items-center gap-1 bg-secondary border border-border rounded px-1.5 py-0.5">
-                          <span className="font-mono num font-semibold text-xs text-foreground">
+                        <span className={`badge ${tier.badge}`}>{tier.name}</span>
+                        <div className="badge">
+                          <span className="num font-semibold text-xs text-foreground">
                             {cust.points}
                           </span>
-                          <span className="text-xs text-muted-foreground font-mono uppercase">
-                            {t('customers.pointsShort')}
-                          </span>
+                          {t('customers.pointsShort')}
                         </div>
                       </div>
                       {/* Always shown: a touch till has no hover to reveal them with. */}
@@ -342,7 +328,7 @@ export default function Customers() {
                             e.stopPropagation();
                             handleOpenEditCustomer(cust);
                           }}
-                          className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                          className="icon-btn hover:text-foreground hover:bg-secondary"
                           aria-label={t('customers.editCustomerDetails')}
                         >
                           <Edit2 size={13} />
@@ -353,7 +339,7 @@ export default function Customers() {
                             e.stopPropagation();
                             confirmDelete(cust);
                           }}
-                          className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                          className="icon-btn hover:text-bad hover:bg-bad/10"
                           aria-label={t('customers.deleteCustomerRecord')}
                         >
                           <Trash2 size={13} />
@@ -371,27 +357,25 @@ export default function Customers() {
       {/* CRM Profile Sidebar */}
       <div
         id="crm-profile-section"
-        className="w-80 bg-card border border-border rounded-xl shadow-xs flex flex-col overflow-hidden shrink-0"
+        className="w-80 bg-card border border-border rounded-card shadow-xs flex flex-col overflow-hidden shrink-0"
       >
         {activeCustomer ? (
           <div className="flex flex-col h-full">
             <div className="p-4 border-b border-border bg-secondary/20 flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="size-11 rounded-full bg-secondary border border-border flex items-center justify-center font-mono font-semibold text-sm text-foreground">
+                <div className="size-11 rounded-full bg-secondary border border-border flex items-center justify-center font-semibold text-sm text-foreground">
                   {getInitials(activeCustomer.name)}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground text-sm leading-tight">
-                    {activeCustomer.name}
-                  </h3>
-                  <span className="text-xs font-mono text-muted-foreground mt-0.5 block">
+                  <h3 className="section-title">{activeCustomer.name}</h3>
+                  <span className="text-xs text-muted-foreground mt-0.5 block">
                     {t('common.id', { id: activeCustomer.id.substring(0, 8) })}
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedCustomerId(null)}
-                className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-secondary"
                 aria-label={t('register.close')}
               >
                 <X size={15} />
@@ -400,28 +384,22 @@ export default function Customers() {
 
             <div className="flex-1 p-4 overflow-y-auto space-y-5 scrollbar-none">
               <div id="crm-stats-block" className="grid grid-cols-2 gap-2">
-                <div className="bg-secondary/40 border border-border rounded-lg p-3 text-center">
-                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
-                    {t('customers.totalSpent')}
-                  </span>
-                  <p className="font-mono num font-semibold text-sm sm:text-base text-foreground">
+                <div className="bg-secondary/40 border border-border rounded-control p-3 text-center">
+                  <span className="label block mb-1">{t('customers.totalSpent')}</span>
+                  <p className="num font-semibold text-sm sm:text-base text-foreground">
                     {settings.currency}
                     {fmtAmount(activeCustomerStats.totalSpent)}
                   </p>
                 </div>
-                <div className="bg-secondary/40 border border-border rounded-lg p-3 text-center">
-                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
-                    {t('customers.orderCount')}
-                  </span>
-                  <p className="font-mono num font-semibold text-sm sm:text-base text-foreground">
+                <div className="bg-secondary/40 border border-border rounded-control p-3 text-center">
+                  <span className="label block mb-1">{t('customers.orderCount')}</span>
+                  <p className="num font-semibold text-sm sm:text-base text-foreground">
                     {activeCustomerStats.totalVisits}
                   </p>
                 </div>
-                <div className="bg-secondary/60 border border-border rounded-lg p-3 text-center col-span-2">
-                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
-                    {t('customers.averageTicketValue')}
-                  </span>
-                  <p className="font-mono num font-semibold text-base sm:text-lg text-foreground">
+                <div className="bg-secondary/60 border border-border rounded-control p-3 text-center col-span-2">
+                  <span className="label block mb-1">{t('customers.averageTicketValue')}</span>
+                  <p className="num font-semibold text-base sm:text-lg text-foreground">
                     {settings.currency}
                     {fmtAmount(activeCustomerStats.averageSpent)}
                   </p>
@@ -429,11 +407,11 @@ export default function Customers() {
               </div>
 
               <div className="space-y-2.5">
-                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono flex items-center gap-1.5 pb-2 border-b border-border">
+                <h4 className="section-title flex items-center gap-1.5 pb-2 border-b border-border">
                   <ShoppingBag size={13} /> {t('customers.purchaseHistoryLog')}
                 </h4>
                 {activeCustomerTransactions.length === 0 ? (
-                  <p className="text-xs text-muted-foreground text-center py-6 bg-secondary/30 rounded-lg border border-dashed border-border">
+                  <p className="text-xs text-muted-foreground text-center py-6 bg-secondary/30 rounded-control border border-dashed border-border">
                     {t('customers.noLinkedSales')}
                   </p>
                 ) : (
@@ -444,27 +422,23 @@ export default function Customers() {
                       .map((tx) => (
                         <div
                           key={tx.id}
-                          className="bg-secondary/30 hover:bg-secondary/60 border border-border rounded-lg p-2.5 flex items-center justify-between transition-colors"
+                          className="bg-secondary/30 hover:bg-secondary/60 border border-border rounded-control p-2.5 flex items-center justify-between transition-colors"
                         >
                           <div>
-                            <span className="font-mono num font-medium text-foreground text-xs block">
+                            <span className="num font-medium text-foreground text-xs block">
                               #{tx.id.substring(0, 8)}
                             </span>
-                            <span className="text-xs text-muted-foreground mt-0.5 block font-mono">
+                            <span className="text-xs text-muted-foreground mt-0.5 block">
                               {showDate(tx.date)}
                             </span>
                           </div>
                           <div className="text-end">
-                            <span className="font-mono num font-semibold text-xs text-foreground block">
+                            <span className="num font-semibold text-xs text-foreground block">
                               {settings.currency}
                               {fmtAmount(tx.total)}
                             </span>
                             <span
-                              className={`text-xs uppercase font-semibold px-1 py-px rounded border ${
-                                tx.status === 'refunded'
-                                  ? 'bg-destructive/10 text-bad border-destructive/20'
-                                  : 'bg-emerald-500/10 text-good border-emerald-500/20'
-                              }`}
+                              className={`badge ${tx.status === 'refunded' ? 'badge-bad' : 'badge-good'}`}
                             >
                               {tx.status === 'refunded'
                                 ? t('customers.refunded')
@@ -483,9 +457,7 @@ export default function Customers() {
             <div className="size-12 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground mb-3">
               <Users size={20} />
             </div>
-            <h4 className="font-semibold text-foreground text-sm mb-1">
-              {t('customers.crmProfileOffline')}
-            </h4>
+            <h4 className="section-title mb-1">{t('customers.crmProfileOffline')}</h4>
             <p className="text-xs text-muted-foreground max-w-[180px] leading-relaxed">
               {t('customers.selectClientCard')}
             </p>
@@ -509,10 +481,10 @@ export default function Customers() {
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="bg-card border border-border rounded-xl shadow-xl max-w-sm w-full overflow-hidden"
+              className="bg-card border border-border rounded-window shadow-xl max-w-sm w-full overflow-hidden"
             >
               <div className="p-4 border-b border-border flex justify-between items-center bg-secondary/20">
-                <h3 id="crm-form-title" className="font-semibold text-foreground text-sm">
+                <h3 id="crm-form-title" className="page-title">
                   {editingCustomer
                     ? t('customers.editCustomerRecord')
                     : t('customers.registerNewCustomer')}
@@ -520,7 +492,7 @@ export default function Customers() {
                 <button
                   type="button"
                   onClick={() => setCustomerModalOpen(false)}
-                  className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                  className="icon-btn hover:text-foreground hover:bg-secondary"
                   aria-label={t('register.close')}
                 >
                   <X size={15} />
@@ -530,10 +502,7 @@ export default function Customers() {
               <form onSubmit={handleSubmitCustomer}>
                 <div className="p-4 space-y-3.5">
                   <div className="space-y-1">
-                    <label
-                      htmlFor="form-cust-name"
-                      className="text-xs font-medium text-muted-foreground block"
-                    >
+                    <label htmlFor="form-cust-name" className="label block">
                       {t('customers.customerFullName')}
                     </label>
                     <input
@@ -543,15 +512,12 @@ export default function Customers() {
                       placeholder={t('customers.namePlaceholder')}
                       value={custName}
                       onChange={(e) => setCustName(e.target.value)}
-                      className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                      className="field w-full"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label
-                      htmlFor="form-cust-phone"
-                      className="text-xs font-medium text-muted-foreground block"
-                    >
+                    <label htmlFor="form-cust-phone" className="label block">
                       {t('customers.phoneNumber')}
                     </label>
                     <input
@@ -561,15 +527,12 @@ export default function Customers() {
                       placeholder={t('customers.phonePlaceholder')}
                       value={custPhone}
                       onChange={(e) => setCustPhone(e.target.value)}
-                      className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+                      className="field w-full"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label
-                      htmlFor="form-cust-email"
-                      className="text-xs font-medium text-muted-foreground block"
-                    >
+                    <label htmlFor="form-cust-email" className="label block">
                       {t('customers.emailAddress')}
                     </label>
                     <input
@@ -579,22 +542,20 @@ export default function Customers() {
                       placeholder={t('customers.emailPlaceholder')}
                       value={custEmail}
                       onChange={(e) => setCustEmail(e.target.value)}
-                      className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                      className="field w-full"
                     />
                   </div>
 
                   {editingCustomer && (
                     <div className="space-y-1 pt-2 border-t border-border">
-                      <label className="text-xs font-medium text-muted-foreground block">
-                        {t('customers.adjustLoyaltyPoints')}
-                      </label>
+                      <label className="label block">{t('customers.adjustLoyaltyPoints')}</label>
                       <input
                         id="form-cust-points"
                         type="number"
                         min="0"
                         value={custPoints}
                         onChange={(e) => setCustPoints(e.target.value)}
-                        className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono num font-semibold focus:outline-none focus:border-foreground/50 transition-colors"
+                        className="field w-full num font-semibold"
                       />
                     </div>
                   )}
@@ -604,15 +565,11 @@ export default function Customers() {
                   <button
                     type="button"
                     onClick={() => setCustomerModalOpen(false)}
-                    className="btn-secondary h-8 px-3 text-xs"
+                    className="btn-secondary"
                   >
                     {t('customers.cancel')}
                   </button>
-                  <button
-                    type="submit"
-                    id="form-submit-cust-btn"
-                    className="btn-primary h-8 px-3 text-xs font-medium gap-1.5"
-                  >
+                  <button type="submit" id="form-submit-cust-btn" className="btn-primary">
                     <Check size={14} />
                     <span>{t('customers.saveCustomer')}</span>
                   </button>
@@ -636,13 +593,13 @@ export default function Customers() {
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
-              className="bg-card border border-border rounded-xl shadow-xl max-w-sm w-full overflow-hidden"
+              className="bg-card border border-border rounded-window shadow-xl max-w-sm w-full overflow-hidden"
             >
               <div className="p-5 flex flex-col items-center text-center">
-                <div className="size-11 bg-destructive/10 text-bad rounded-full flex items-center justify-center mb-3">
+                <div className="size-11 bg-bad/10 text-bad rounded-full flex items-center justify-center mb-3">
                   <AlertTriangle size={22} />
                 </div>
-                <h3 id="crm-delete-title" className="text-base font-semibold text-foreground mb-1">
+                <h3 id="crm-delete-title" className="page-title mb-1">
                   {t('customers.deleteConfirm', { name: customerToDelete.name })}
                 </h3>
                 <p className="text-xs text-muted-foreground mb-5">
@@ -655,14 +612,14 @@ export default function Customers() {
                       setDeleteModalOpen(false);
                       setCustomerToDelete(null);
                     }}
-                    className="btn-secondary flex-1 h-9 text-xs"
+                    className="btn-secondary flex-1"
                   >
                     {t('customers.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleDeleteConfirm}
-                    className="btn-destructive flex-1 h-9 text-xs font-medium"
+                    className="btn-destructive flex-1"
                   >
                     {t('customers.delete')}
                   </button>

@@ -244,9 +244,7 @@ export default function ShiftScreen() {
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-background p-6 text-foreground">
       <div className="mb-6 shrink-0 flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <Clock className="size-5 text-muted-foreground" /> {t('shift.title')}
-          </h2>
+          <h2 className="page-title">{t('shift.title')}</h2>
           <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">{t('shift.subtitle')}</p>
         </div>
       </div>
@@ -259,25 +257,20 @@ export default function ShiftScreen() {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              className="bg-card border border-border rounded-xl p-8 max-w-md mx-auto text-center shadow-xs"
+              className="bg-card border border-border rounded-card p-8 max-w-md mx-auto text-center shadow-xs"
             >
               <div className="mx-auto size-12 rounded-full bg-secondary border border-border text-foreground flex items-center justify-center mb-4">
                 <Unlock size={20} />
               </div>
-              <h3 className="font-semibold text-base text-foreground mb-1">
-                {t('shift.noOpenShift')}
-              </h3>
+              <h3 className="section-title mb-1">{t('shift.noOpenShift')}</h3>
               <p className="text-xs text-muted-foreground mb-6">{t('shift.openHint')}</p>
 
-              <div className="text-start bg-secondary/30 p-4 rounded-xl border border-border">
-                <label
-                  htmlFor="opening-float-input"
-                  className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2"
-                >
+              <div className="text-start bg-secondary/30 p-4 rounded-card border border-border">
+                <label htmlFor="opening-float-input" className="label block mb-2">
                   {t('shift.openingFloat')}
                 </label>
-                <div className="flex items-center rounded-lg bg-background px-3 py-1 border border-border focus-within:border-foreground/50 transition-colors">
-                  <span className="font-mono text-sm text-muted-foreground">{cur}</span>
+                <div className="field flex items-center py-0">
+                  <span className="text-sm text-muted-foreground">{cur}</span>
                   <input
                     id="opening-float-input"
                     type="number"
@@ -286,7 +279,7 @@ export default function ShiftScreen() {
                     value={openFloat}
                     onChange={(e) => setOpenFloat(e.target.value)}
                     placeholder={fmtAmount(0)}
-                    className="flex-1 bg-transparent border-none p-2 font-mono num text-xl font-semibold text-foreground focus:outline-none"
+                    className="flex-1 bg-transparent border-none p-2 num text-xl font-semibold text-foreground focus:outline-none"
                   />
                 </div>
               </div>
@@ -295,7 +288,7 @@ export default function ShiftScreen() {
                 id="open-shift-btn"
                 onClick={handleOpen}
                 disabled={openFloat === ''}
-                className="btn-primary btn-main w-full mt-5 disabled:opacity-50"
+                className="btn-primary btn-main w-full mt-5"
               >
                 <Unlock size={18} />
                 {t('shift.openShift')}
@@ -310,34 +303,32 @@ export default function ShiftScreen() {
             >
               {/* Active Shift Overview */}
               <div className="lg:col-span-2 space-y-5">
-                <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+                <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2.5">
-                        <h3 className="font-semibold text-lg text-foreground">
-                          {t('shift.currentShift')}
-                        </h3>
-                        <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-emerald-500/10 text-good border-emerald-500/20 flex items-center gap-1.5">
-                          <span className="size-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                        <h3 className="section-title">{t('shift.currentShift')}</h3>
+                        <span className="badge badge-good">
+                          <span className="dot text-good" />
                           {t('shift.open')}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/40 px-2.5 py-1 rounded-md border border-border">
+                        <div className="badge">
                           <User size={13} className="text-muted-foreground" />
                           <span className="font-medium text-foreground">
                             {currentShift.openedBy}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/40 px-2.5 py-1 rounded-md border border-border">
+                        <div className="badge">
                           <Timer size={13} className="text-muted-foreground" />
-                          <span className="font-mono font-medium text-foreground">
+                          <span className="font-medium text-foreground">
                             {getShiftDuration(currentShift.openedAt)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/40 px-2.5 py-1 rounded-md border border-border">
+                        <div className="badge">
                           <ShoppingBag size={13} className="text-muted-foreground" />
-                          <span className="font-mono font-medium text-foreground">
+                          <span className="font-medium text-foreground">
                             {summary.saleCount} {t('shift.sales')}
                           </span>
                         </div>
@@ -351,7 +342,7 @@ export default function ShiftScreen() {
                           setMovementType('pay_in');
                           setMovementModalOpen(true);
                         }}
-                        className="h-8 px-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-good hover:bg-emerald-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                        className="btn-secondary"
                       >
                         <ArrowDownLeft size={13} />
                         <span>{t('shift.payIn')}</span>
@@ -361,15 +352,12 @@ export default function ShiftScreen() {
                           setMovementType('pay_out');
                           setMovementModalOpen(true);
                         }}
-                        className="h-8 px-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-warn hover:bg-amber-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                        className="btn-secondary"
                       >
                         <ArrowUpRight size={13} />
                         <span>{t('shift.payOut')}</span>
                       </button>
-                      <button
-                        onClick={() => setShareMenuOpen(true)}
-                        className="h-8 px-3 rounded-lg btn-secondary text-xs font-medium flex items-center gap-1.5"
-                      >
+                      <button onClick={() => setShareMenuOpen(true)} className="btn-secondary">
                         <Share2 size={13} />
                         <span>{t('shift.dailyReport')}</span>
                       </button>
@@ -402,22 +390,18 @@ export default function ShiftScreen() {
                   ].map((s) => (
                     <div
                       key={s.label}
-                      className="bg-card border border-border rounded-xl p-4 shadow-2xs"
+                      className="bg-card border border-border rounded-card p-4 shadow-2xs"
                     >
-                      <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1.5">
-                        {s.label}
-                      </span>
-                      <span className="font-mono font-semibold text-xl num text-foreground">
-                        {s.val}
-                      </span>
+                      <span className="label block mb-1.5">{s.label}</span>
+                      <span className="font-semibold text-xl num text-foreground">{s.val}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* Petty Cash & Drawer Movements Log */}
-                <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+                <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-semibold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <h4 className="section-title flex items-center gap-2">
                       <DollarSign size={14} className="text-muted-foreground" />
                       {t('shift.movementsLog', { count: currentShiftMovements.length })}
                     </h4>
@@ -429,14 +413,14 @@ export default function ShiftScreen() {
                       {currentShiftMovements.map((m) => (
                         <div
                           key={m.id}
-                          className="flex items-center justify-between p-2.5 rounded-lg border border-border/70 bg-secondary/30 text-xs"
+                          className="flex items-center justify-between p-2.5 rounded-control border border-border/70 bg-secondary/30 text-xs"
                         >
                           <div className="flex items-center gap-2.5">
                             <div
-                              className={`size-6 rounded-md flex items-center justify-center ${
+                              className={`size-6 rounded-control flex items-center justify-center ${
                                 m.type === 'pay_in'
-                                  ? 'bg-emerald-500/10 text-good'
-                                  : 'bg-amber-500/10 text-warn'
+                                  ? 'bg-good/10 text-good'
+                                  : 'bg-warn/10 text-warn'
                               }`}
                             >
                               {m.type === 'pay_in' ? (
@@ -447,13 +431,13 @@ export default function ShiftScreen() {
                             </div>
                             <div>
                               <span className="font-medium text-foreground block">{m.reason}</span>
-                              <span className="text-xs font-mono text-muted-foreground">
+                              <span className="text-xs text-muted-foreground">
                                 {showTime(m.createdAt)} • {m.performedBy}
                               </span>
                             </div>
                           </div>
                           <span
-                            className={`font-mono font-bold num ${
+                            className={`font-semibold num ${
                               m.type === 'pay_in' ? 'text-good' : 'text-warn'
                             }`}
                           >
@@ -469,14 +453,14 @@ export default function ShiftScreen() {
               </div>
 
               {/* Close Shift (Z-Report Style) */}
-              <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+              <div className="bg-card border border-border rounded-card p-5 shadow-2xs flex flex-col justify-between">
                 <div>
-                  <h3 className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2 mb-4">
+                  <h3 className="section-title flex items-center gap-2 mb-4">
                     <LockKeyhole size={15} className="text-muted-foreground" />{' '}
                     {t('shift.closeReconcile')}
                   </h3>
 
-                  <div className="space-y-2.5 text-xs font-mono">
+                  <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
                       <span className="text-muted-foreground">{t('shift.openingFloat')}</span>
                       <span className="num font-medium text-foreground">
@@ -527,11 +511,9 @@ export default function ShiftScreen() {
                     </div>
 
                     <div className="pt-1">
-                      <label className="block text-xs uppercase font-mono tracking-wider text-muted-foreground mb-1.5">
-                        {t('shift.countedCash')}
-                      </label>
-                      <div className="flex items-center rounded-lg bg-secondary/40 px-3 border border-border focus-within:border-foreground/50 transition-colors">
-                        <span className="font-mono text-xs text-muted-foreground">{cur}</span>
+                      <label className="label block mb-1.5">{t('shift.countedCash')}</label>
+                      <div className="field flex items-center py-0">
+                        <span className="text-xs text-muted-foreground">{cur}</span>
                         <input
                           id="counted-cash-input"
                           type="number"
@@ -547,13 +529,13 @@ export default function ShiftScreen() {
 
                     {variance !== null && (
                       <div
-                        className={`flex justify-between items-center text-xs font-mono rounded-lg px-3 py-2 border ${
+                        className={`flex justify-between items-center text-xs rounded-control px-3 py-2 border ${
                           Math.abs(variance) < tolerance
-                            ? 'bg-emerald-500/10 border-emerald-500/20 text-good'
-                            : 'bg-destructive/10 border-destructive/20 text-bad'
+                            ? 'bg-good/10 border-good/20 text-good'
+                            : 'bg-bad/10 border-bad/20 text-bad'
                         }`}
                       >
-                        <span className="font-semibold uppercase flex items-center gap-1.5">
+                        <span className="font-semibold flex items-center gap-1.5">
                           {Math.abs(variance) < tolerance ? (
                             <Check size={13} />
                           ) : (
@@ -575,7 +557,7 @@ export default function ShiftScreen() {
                         value={closeNote}
                         onChange={(e) => setCloseNote(e.target.value)}
                         placeholder={t('shift.notePlaceholder')}
-                        className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+                        className="field w-full"
                       />
                     </div>
                   </div>
@@ -586,7 +568,7 @@ export default function ShiftScreen() {
                     id="close-shift-btn"
                     onClick={handleClose}
                     disabled={countedCash === ''}
-                    className="btn-destructive btn-main w-full disabled:opacity-50"
+                    className="btn-destructive btn-main w-full"
                   >
                     {t('shift.closeShift')}
                   </button>
@@ -598,8 +580,8 @@ export default function ShiftScreen() {
 
         {/* Shift History Table */}
         {closedShifts.length > 0 && (
-          <div className="bg-card border border-border rounded-xl p-5 shadow-2xs mt-6">
-            <h3 className="font-semibold text-xs sm:text-sm text-foreground mb-4 flex items-center gap-2">
+          <div className="bg-card border border-border rounded-card p-5 shadow-2xs mt-6">
+            <h3 className="section-title mb-4 flex items-center gap-2">
               <Clock size={15} className="text-muted-foreground" />
               {t('shift.pastShifts')}
             </h3>
@@ -607,7 +589,7 @@ export default function ShiftScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-start text-xs">
                 <thead>
-                  <tr className="border-b border-border text-muted-foreground font-mono uppercase text-xs">
+                  <tr className="label border-b border-border">
                     <th className="pb-2 px-3 text-start">{t('shift.operator')}</th>
                     <th className="pb-2 px-3 text-start">{t('shift.closedBy')}</th>
                     <th className="pb-2 px-3 text-start">{t('shift.openedAt')}</th>
@@ -623,7 +605,7 @@ export default function ShiftScreen() {
                       <tr key={shift.id} className="hover:bg-secondary/15 transition-colors group">
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-2">
-                            <div className="size-6 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground font-mono font-semibold text-xs">
+                            <div className="size-6 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground font-semibold text-xs">
                               {shift.openedBy.charAt(0).toUpperCase()}
                             </div>
                             <span className="font-medium text-foreground">{shift.openedBy}</span>
@@ -632,7 +614,7 @@ export default function ShiftScreen() {
                         <td className="py-2.5 px-3">
                           {shift.closedBy ? (
                             <div className="flex items-center gap-2">
-                              <div className="size-6 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground font-mono font-semibold text-xs">
+                              <div className="size-6 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground font-semibold text-xs">
                                 {shift.closedBy.charAt(0).toUpperCase()}
                               </div>
                               <span className="text-muted-foreground">{shift.closedBy}</span>
@@ -641,23 +623,19 @@ export default function ShiftScreen() {
                             <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-muted-foreground text-xs">
+                        <td className="py-2.5 px-3 text-muted-foreground text-xs">
                           {showDateTime(shift.openedAt)}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-muted-foreground text-xs">
+                        <td className="py-2.5 px-3 text-muted-foreground text-xs">
                           {shift.closedAt ? showDateTime(shift.closedAt) : '—'}
                         </td>
-                        <td className="py-2.5 px-3 text-end font-mono num font-semibold text-foreground">
+                        <td className="py-2.5 px-3 text-end num font-semibold text-foreground">
                           {cur}
                           {fmtAmount(grossSales)}
                         </td>
                         <td className="py-2.5 px-3 text-end">
                           <span
-                            className={`text-xs font-mono num font-semibold px-1.5 py-0.5 rounded border ${
-                              Math.abs(v) < tolerance
-                                ? 'bg-emerald-500/10 text-good border-emerald-500/20'
-                                : 'bg-destructive/10 text-bad border-destructive/20'
-                            }`}
+                            className={`badge num ${Math.abs(v) < tolerance ? 'badge-good' : 'badge-bad'}`}
                           >
                             {v >= 0 ? '+' : ''}
                             {cur}
@@ -668,7 +646,7 @@ export default function ShiftScreen() {
                           <button
                             onClick={() => printReport(shift)}
                             aria-label={t('shift.printReport')}
-                            className="size-7 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                            className="icon-btn hover:text-foreground hover:bg-secondary"
                             title={t('shift.printReport')}
                           >
                             <Printer size={13} />
@@ -707,19 +685,19 @@ export default function ShiftScreen() {
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <Share2 size={16} className="text-primary" />
-                    <h3 id="daily-summary-title" className="font-semibold text-foreground text-sm">
+                    <h3 id="daily-summary-title" className="page-title">
                       {t('shift.shareDailySummary')}
                     </h3>
                   </div>
                   <button
                     onClick={() => setShareMenuOpen(false)}
-                    className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg"
+                    className="icon-btn hover:text-foreground"
                   >
                     <X size={14} />
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto my-4 p-3.5 rounded-xl border border-border bg-secondary/30 font-mono text-xs whitespace-pre-wrap leading-relaxed select-text text-foreground">
+                <div className="flex-1 overflow-y-auto my-4 p-3.5 rounded-card border border-border bg-secondary/30 text-xs whitespace-pre-wrap leading-relaxed select-text text-foreground">
                   {generateDailySummaryText({
                     storeName: settings.storeName,
                     currency: cur,
@@ -751,7 +729,7 @@ export default function ShiftScreen() {
                       const ok = await copyReportToClipboard(text);
                       if (ok) notify(t('shift.copiedToClipboard'));
                     }}
-                    className="btn-secondary h-9 px-3.5 rounded-xl text-xs flex items-center gap-1.5"
+                    className="btn-secondary"
                   >
                     <Copy size={13} />
                     <span>{t('shift.copyText')}</span>
@@ -773,7 +751,7 @@ export default function ShiftScreen() {
                         text,
                       );
                     }}
-                    className="btn-secondary h-9 px-3.5 rounded-xl text-xs flex items-center gap-1.5"
+                    className="btn-secondary"
                   >
                     <Mail size={13} />
                     <span>{t('shift.email')}</span>
@@ -792,7 +770,7 @@ export default function ShiftScreen() {
                       });
                       shareToWhatsApp(text);
                     }}
-                    className="h-9 px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition-colors"
+                    className="btn-primary"
                   >
                     <Send size={13} />
                     <span>{t('shift.whatsapp')}</span>

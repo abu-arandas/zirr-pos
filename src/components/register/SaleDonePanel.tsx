@@ -83,7 +83,7 @@ export function SaleDonePanel({
             initial={{ scale: 0, rotate: -45 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', damping: 12, delay: 0.3 }}
-            className="relative size-11 rounded-full bg-foreground text-background flex items-center justify-center shadow-xs"
+            className="relative size-11 rounded-full bg-good text-good-foreground flex items-center justify-center"
           >
             <Check size={22} strokeWidth={2.5} />
           </motion.div>
@@ -94,7 +94,7 @@ export function SaleDonePanel({
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 14, delay: 0.38 }}
-            className="origin-left rtl:origin-right text-lg font-semibold leading-tight text-foreground"
+            className="page-title origin-left rtl:origin-right"
           >
             {t('register.sold')}
           </motion.h2>
@@ -112,7 +112,7 @@ export function SaleDonePanel({
           {isCash ? t('register.changeDue') : t(paymentLabelKey(sale.paymentMethod))}
         </p>
         <p
-          className={`num font-bold leading-tight tracking-tight text-foreground ${
+          className={`num font-semibold leading-tight text-foreground ${
             figure.length > 8 ? 'text-4xl' : 'text-5xl'
           }`}
         >
@@ -154,7 +154,7 @@ export function SaleDonePanel({
               key={label}
               onClick={onClick}
               // Without a kitchen there are three, and the first takes the whole row.
-              className={`btn-secondary gap-1.5 px-1 rounded-xl text-sm font-medium ${
+              className={`btn-secondary px-1${
                 index === 0 && actions.length % 2 === 1 ? 'col-span-2' : ''
               }`}
             >

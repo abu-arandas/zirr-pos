@@ -137,11 +137,11 @@ export function RefundModal({
     );
     if (!computed) return null;
     return (
-      <div className="bg-secondary/30 rounded-xl p-3.5 border border-border space-y-1.5 mt-3 text-xs">
+      <div className="bg-secondary/30 rounded-card p-3.5 border border-border space-y-1.5 mt-3 text-xs">
         {computed.pointsReversal !== 0 && (
           <div className="flex justify-between text-muted-foreground">
             <span>{t('history.loyaltyAdjustment')}</span>
-            <span className="font-mono">
+            <span>
               {computed.pointsReversal > 0 ? '+' : ''}
               {t('history.points', { count: computed.pointsReversal })}
             </span>
@@ -149,14 +149,14 @@ export function RefundModal({
         )}
         <div className="flex justify-between text-muted-foreground">
           <span>{t('history.totalRefundedAfter')}</span>
-          <span className="font-mono text-foreground">
+          <span className="text-foreground">
             {settings.currency}
             {fmtAmount(computed.refundedAmount)}
           </span>
         </div>
         <div className="flex justify-between text-sm font-semibold text-foreground pt-1.5 border-t border-border">
           <span>{t('history.refundAmount')}</span>
-          <span className="text-foreground font-mono">
+          <span className="text-foreground">
             {settings.currency}
             {fmtAmount(computed.refundAmount)}
           </span>
@@ -176,16 +176,16 @@ export function RefundModal({
         initial={{ scale: 0.95, opacity: 0, y: 10 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0, y: 10 }}
-        className="bg-card border border-border max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] rounded-2xl shadow-xl"
+        className="bg-card border border-border max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] rounded-window shadow-xl"
       >
         <div className="px-6 py-4 border-b border-border bg-card flex justify-between items-center">
-          <h3 id="refund-modal-title" className="font-sans font-semibold text-foreground text-base">
+          <h3 id="refund-modal-title" className="page-title">
             {step === 1 ? t('history.refundStep1') : t('history.refundStep2')}
           </h3>
           <button
             onClick={onClose}
             aria-label={t('history.close')}
-            className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
+            className="icon-btn hover:text-foreground hover:bg-secondary"
           >
             <X size={16} />
           </button>
@@ -206,23 +206,21 @@ export function RefundModal({
                 return (
                   <div
                     key={idx}
-                    className="flex items-center justify-between bg-secondary/30 p-3 rounded-xl border border-border"
+                    className="flex items-center justify-between bg-secondary/30 p-3 rounded-card border border-border"
                   >
                     <div className="flex-1 min-w-0 pe-3">
-                      <h4 className="text-foreground font-medium text-xs truncate">
-                        {item.productName}
-                      </h4>
+                      <h4 className="section-title truncate">{item.productName}</h4>
                       {item.variantName && (
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {item.variantName}
                         </p>
                       )}
-                      <p className="text-xs text-muted-foreground mt-0.5 font-mono">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {settings.currency}
                         {fmtAmount(item.total / item.quantity)} {t('history.each')}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-background rounded-lg p-0.5 border border-border">
+                    <div className="flex items-center gap-2 bg-background rounded-control p-0.5 border border-border">
                       <button
                         onClick={() =>
                           setSelection({
@@ -231,11 +229,11 @@ export function RefundModal({
                           })
                         }
                         aria-label={`${t('history.decreaseRefundQty')} — ${displayName}`}
-                        className="size-7 flex items-center justify-center bg-secondary rounded-md text-foreground hover:bg-muted transition-colors"
+                        className="size-touch flex items-center justify-center bg-secondary rounded-control text-foreground hover:bg-muted transition-colors"
                       >
                         <Minus size={12} />
                       </button>
-                      <span className="w-5 text-center font-semibold font-mono text-xs text-foreground">
+                      <span className="w-5 text-center font-semibold text-xs text-foreground">
                         {current}
                       </span>
                       <button
@@ -246,7 +244,7 @@ export function RefundModal({
                           })
                         }
                         aria-label={`${t('history.increaseRefundQty')} — ${displayName}`}
-                        className="size-7 flex items-center justify-center bg-secondary rounded-md text-foreground hover:bg-muted transition-colors"
+                        className="size-touch flex items-center justify-center bg-secondary rounded-control text-foreground hover:bg-muted transition-colors"
                       >
                         <Plus size={12} />
                       </button>
@@ -261,7 +259,7 @@ export function RefundModal({
             <div className="space-y-4">
               {renderRefundAmounts()}
               {needsOverride && (
-                <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4">
+                <div className="bg-bad/10 border border-bad/20 rounded-card p-4">
                   <div className="flex items-center gap-2 text-bad mb-2 font-medium text-xs">
                     <Lock size={14} /> {t('history.managerAuthRequired')}
                   </div>
@@ -272,7 +270,7 @@ export function RefundModal({
                     data-autofocus
                     value={overridePin}
                     onChange={(e) => setOverridePin(e.target.value)}
-                    className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground text-center tracking-widest font-mono text-sm focus:outline-none focus:border-foreground"
+                    className="field w-full text-center"
                   />
                   {overrideError && (
                     <p className="text-xs text-bad mt-1.5 text-center">{overrideError}</p>
@@ -285,17 +283,14 @@ export function RefundModal({
 
         <div className="px-6 py-4 border-t border-border bg-card flex gap-2.5">
           {step === 2 && (
-            <button
-              onClick={() => setStep(1)}
-              className="btn-secondary text-xs h-9 px-4 rounded-lg"
-            >
+            <button onClick={() => setStep(1)} className="btn-secondary">
               {t('history.back')}
             </button>
           )}
           <button
             onClick={handleProcessRefund}
             disabled={step === 1 && Object.values(selection).reduce((a, b) => a + b, 0) === 0}
-            className="btn-primary flex-1 text-xs h-9 px-4 rounded-lg flex items-center justify-center gap-1.5 disabled:opacity-40"
+            className="btn-primary flex-1"
           >
             {step === 1 ? t('history.next') : t('history.confirmRefund')}{' '}
             {step === 1 && <ChevronRight size={14} />}

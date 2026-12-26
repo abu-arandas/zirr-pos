@@ -116,33 +116,33 @@ export function CustomerDisplay() {
   const isPaying = cfdData.status === 'paying';
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-zinc-950 text-zinc-100 overflow-hidden select-none font-sans">
+    <div className="dark flex flex-col h-screen w-screen bg-background text-foreground overflow-hidden select-none">
       {/* Top Brand Bar */}
-      <header className="px-8 py-4 border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur-md flex items-center justify-between shrink-0">
+      <header className="px-8 py-4 border-b border-border bg-card backdrop-blur-md flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-zinc-800 border border-zinc-700/60 flex items-center justify-center text-primary">
+          <div className="size-10 rounded-card bg-secondary border border-border flex items-center justify-center text-primary">
             <Logo size={24} tone="dark" />
           </div>
           <div>
-            <h1 className="font-bold text-lg tracking-tight text-zinc-100 leading-tight">
+            <h1 className="font-semibold text-lg text-foreground leading-tight">
               {cfdData.storeName || settings.storeName}
             </h1>
-            <p className="text-xs text-zinc-400 font-mono flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <span className="dot text-good" />
               {t('cfd.active')}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-sm font-mono text-zinc-400 bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-800">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-card border border-border">
             <Clock size={14} />
             <span>{time}</span>
           </div>
           <button
             onClick={toggleFullscreen}
             title={t('cfd.toggleFullscreen')}
-            className="size-9 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
+            className="icon-btn border border-border bg-card hover:text-foreground"
           >
             {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
           </button>
@@ -161,35 +161,35 @@ export function CustomerDisplay() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="flex-1 flex flex-col items-center justify-center p-12 text-center"
             >
-              <div className="size-24 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-6 shadow-2xl shadow-emerald-500/10 animate-bounce">
+              <div className="size-24 rounded-full bg-good/10 border-2 border-good/30 flex items-center justify-center text-good mb-6 animate-bounce">
                 <CheckCircle2 size={54} />
               </div>
-              <h2 className="text-3xl font-bold tracking-tight text-zinc-100 mb-2">
+              <h2 className="text-3xl font-semibold text-foreground mb-2">
                 {t('cfd.thankYouTitle')}
               </h2>
-              <p className="text-zinc-400 text-sm max-w-md mb-8">{t('cfd.thankYouBody')}</p>
+              <p className="text-muted-foreground text-sm max-w-md mb-8">{t('cfd.thankYouBody')}</p>
 
-              <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 min-w-[320px] max-w-sm space-y-3 font-mono">
-                <div className="flex justify-between items-center text-sm text-zinc-400">
+              <div className="bg-card border border-border rounded-card p-6 min-w-[320px] max-w-sm space-y-3">
+                <div className="flex justify-between items-center text-sm text-muted-foreground">
                   <span>{t('cfd.totalPaid')}</span>
-                  <span className="font-bold text-zinc-100">
+                  <span className="font-semibold text-foreground">
                     {cfdData.currency}
                     {fmtAmount(cfdData.paidAmount ?? cfdData.total)}
                   </span>
                 </div>
                 {cfdData.changeDue !== undefined && cfdData.changeDue > 0 && (
-                  <div className="flex justify-between items-center text-sm text-emerald-400 border-t border-dashed border-zinc-800 pt-2">
+                  <div className="flex justify-between items-center text-sm text-good border-t border-dashed border-border pt-2">
                     <span>{t('cfd.change')}</span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       {cfdData.currency}
                       {fmtAmount(cfdData.changeDue)}
                     </span>
                   </div>
                 )}
                 {cfdData.orderNumber && (
-                  <div className="flex justify-between items-center text-xs text-zinc-400 border-t border-zinc-800 pt-2">
+                  <div className="flex justify-between items-center text-xs text-muted-foreground border-t border-border pt-2">
                     <span>{t('cfd.order')}</span>
-                    <span className="font-bold text-zinc-300">{cfdData.orderNumber}</span>
+                    <span className="font-semibold text-foreground">{cfdData.orderNumber}</span>
                   </div>
                 )}
               </div>
@@ -208,21 +208,21 @@ export function CustomerDisplay() {
                   <Flame size={13} />
                   {t('cfd.welcome', { store: cfdData.storeName || settings.storeName })}
                 </span>
-                <h2 className="text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-100 leading-tight">
+                <h2 className="text-4xl lg:text-5xl font-semibold text-foreground leading-tight">
                   {t('cfd.idleHeadline')}
                 </h2>
-                <p className="text-zinc-400 text-base leading-relaxed max-w-lg">
+                <p className="text-muted-foreground text-base leading-relaxed max-w-lg">
                   {t('cfd.idleBody')}
                 </p>
 
                 <div className="flex items-center gap-4 pt-2">
-                  <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center gap-3">
-                    <QrCode size={24} className="text-zinc-400" />
+                  <div className="p-3.5 rounded-card bg-card border border-border flex items-center gap-3">
+                    <QrCode size={24} className="text-muted-foreground" />
                     <div>
-                      <span className="text-xs font-semibold text-zinc-200 block">
+                      <span className="text-xs font-semibold text-foreground block">
                         {t('cfd.contactlessTitle')}
                       </span>
-                      <span className="text-xs text-zinc-400 font-mono">
+                      <span className="text-xs text-muted-foreground">
                         {t('cfd.contactlessBody')}
                       </span>
                     </div>
@@ -234,18 +234,20 @@ export function CustomerDisplay() {
                   specific dish, its description and an 18.50 price as literals,
                   so every terminal running this build showed one shop's menu
                   item at a price nobody had set. Nothing here is invented. */}
-              <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900/90 to-zinc-950 p-8 shadow-2xl relative overflow-hidden">
+              <div className="w-full max-w-md rounded-card border border-border bg-card p-8 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 end-0 p-8 opacity-10 pointer-events-none">
                   <Sparkles size={160} />
                 </div>
-                <h3 className="text-2xl font-bold text-zinc-100 mb-2">
+                <h3 className="text-2xl font-semibold text-foreground mb-2">
                   {cfdData.storeName || settings.storeName}
                 </h3>
                 {settings.storeAddress && (
-                  <p className="text-xs text-zinc-400 leading-relaxed">{settings.storeAddress}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {settings.storeAddress}
+                  </p>
                 )}
                 {settings.storePhone && (
-                  <p className="text-xs text-zinc-400 font-mono mt-1">{settings.storePhone}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{settings.storePhone}</p>
                 )}
               </div>
             </motion.div>
@@ -259,9 +261,9 @@ export function CustomerDisplay() {
               className="flex-1 flex flex-col lg:flex-row overflow-hidden"
             >
               {/* Left Items Column */}
-              <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-e border-zinc-800 overflow-hidden bg-zinc-950/50">
-                <div className="px-6 py-3 border-b border-zinc-800/80 bg-zinc-900/40 flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase text-zinc-400 font-semibold flex items-center gap-2">
+              <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-e border-border overflow-hidden bg-background">
+                <div className="px-6 py-3 border-b border-border bg-card flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground font-semibold flex items-center gap-2">
                     <ShoppingBag size={14} />
                     {t('cfd.currentOrder', {
                       count: cfdData.items.reduce<number>((sum, i) => sum + i.quantity, 0),
@@ -275,18 +277,18 @@ export function CustomerDisplay() {
                       key={item.id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 flex items-center justify-between gap-4"
+                      className="p-4 rounded-card border border-border bg-card flex items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="size-8 rounded-xl bg-zinc-800 border border-zinc-700 font-mono text-xs font-bold text-zinc-100 flex items-center justify-center shrink-0">
+                        <div className="size-8 rounded-card bg-secondary border border-border text-xs font-semibold text-foreground flex items-center justify-center shrink-0">
                           {item.quantity}x
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-sm text-zinc-100 leading-snug">
+                          <h4 className="font-semibold text-sm text-foreground leading-snug">
                             {item.name}
                           </h4>
                           {item.variantName && (
-                            <span className="text-xs text-zinc-400 block font-medium">
+                            <span className="text-xs text-muted-foreground block font-medium">
                               {item.variantName}
                             </span>
                           )}
@@ -295,7 +297,7 @@ export function CustomerDisplay() {
                               {item.modifiers.map((m, idx) => (
                                 <span
                                   key={idx}
-                                  className="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/60"
+                                  className="text-xs px-2 py-0.5 rounded-control bg-secondary text-foreground border border-border"
                                 >
                                   +{m}
                                 </span>
@@ -306,12 +308,12 @@ export function CustomerDisplay() {
                       </div>
 
                       <div className="text-end shrink-0">
-                        <span className="font-mono text-base font-bold text-zinc-100 block num">
+                        <span className="text-base font-semibold text-foreground block num">
                           {cfdData.currency}
                           {fmtAmount(item.totalPrice)}
                         </span>
                         {item.quantity > 1 && (
-                          <span className="font-mono text-xs text-zinc-400">
+                          <span className="text-xs text-muted-foreground">
                             @{cfdData.currency}
                             {fmtAmount(item.unitPrice)}
                           </span>
@@ -323,22 +325,22 @@ export function CustomerDisplay() {
               </div>
 
               {/* Right Order Summary & Payment Column */}
-              <div className="w-full lg:w-96 flex flex-col justify-between p-6 bg-zinc-900/30">
+              <div className="w-full lg:w-96 flex flex-col justify-between p-6 bg-card/50">
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-xs uppercase tracking-wider text-zinc-400">
+                  <h3 className="font-semibold text-xs text-muted-foreground">
                     {t('cfd.orderSummary')}
                   </h3>
 
-                  <div className="space-y-2.5 font-mono text-sm">
-                    <div className="flex justify-between items-center text-zinc-400">
+                  <div className="space-y-2.5 text-sm">
+                    <div className="flex justify-between items-center text-muted-foreground">
                       <span>{t('cfd.subtotal')}</span>
-                      <span className="text-zinc-200">
+                      <span className="text-foreground">
                         {cfdData.currency}
                         {fmtAmount(cfdData.subtotal)}
                       </span>
                     </div>
                     {cfdData.discount > 0 && (
-                      <div className="flex justify-between items-center text-emerald-400">
+                      <div className="flex justify-between items-center text-good">
                         <span>{t('cfd.discounts')}</span>
                         <span>
                           -{cfdData.currency}
@@ -347,9 +349,9 @@ export function CustomerDisplay() {
                       </div>
                     )}
                     {cfdData.tax > 0 && (
-                      <div className="flex justify-between items-center text-zinc-400">
+                      <div className="flex justify-between items-center text-muted-foreground">
                         <span>{t('cfd.tax')}</span>
-                        <span className="text-zinc-200">
+                        <span className="text-foreground">
                           {cfdData.currency}
                           {fmtAmount(cfdData.tax)}
                         </span>
@@ -358,11 +360,9 @@ export function CustomerDisplay() {
                   </div>
 
                   {/* Big Total Box */}
-                  <div className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-1">
-                    <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 block">
-                      {t('cfd.totalDue')}
-                    </span>
-                    <span className="font-mono font-extrabold text-4xl text-zinc-100 tracking-tight block num">
+                  <div className="p-5 rounded-card bg-card border border-border space-y-1">
+                    <span className="text-xs text-muted-foreground block">{t('cfd.totalDue')}</span>
+                    <span className="font-semibold text-4xl text-foreground block num">
                       {cfdData.currency}
                       {fmtAmount(cfdData.total)}
                     </span>
@@ -373,20 +373,22 @@ export function CustomerDisplay() {
                     <motion.div
                       initial={{ opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="p-4 rounded-2xl border border-primary/40 bg-primary/10 flex items-center gap-3"
+                      className="p-4 rounded-card border border-primary/40 bg-primary/10 flex items-center gap-3"
                     >
                       <QrCode size={28} className="text-primary animate-pulse shrink-0" />
                       <div>
-                        <span className="text-xs font-semibold text-zinc-100 block">
+                        <span className="text-xs font-semibold text-foreground block">
                           {t('cfd.payPromptTitle')}
                         </span>
-                        <span className="text-xs text-zinc-400">{t('cfd.payPromptBody')}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t('cfd.payPromptBody')}
+                        </span>
                       </div>
                     </motion.div>
                   )}
                 </div>
 
-                <div className="pt-6 text-center text-xs text-zinc-400 font-mono">
+                <div className="pt-6 text-center text-xs text-muted-foreground">
                   {t('cfd.footer')}
                 </div>
               </div>

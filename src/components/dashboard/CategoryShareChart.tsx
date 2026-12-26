@@ -36,16 +36,14 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35 }}
-      className="bg-card border border-border rounded-xl p-6 shadow-2xs flex flex-col"
+      className="bg-card border border-border rounded-card p-6 shadow-2xs flex flex-col"
     >
       <div className="mb-4">
-        <h3 className="font-sans font-semibold text-foreground text-base">
-          {t('dashboard.salesByCategory')}
-        </h3>
+        <h3 className="section-title">{t('dashboard.salesByCategory')}</h3>
       </div>
       <div className="flex-1 min-h-55 w-full relative">
         {data.length === 0 ? (
-          <div className="size-full flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-xl border border-dashed border-border">
+          <div className="size-full flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
             {t('dashboard.noCategoryStats')}
           </div>
         ) : (
@@ -73,7 +71,7 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
             />
             <div className="flex flex-col min-w-0">
               <span className="text-xs text-muted-foreground truncate max-w-24">{item.name}</span>
-              <span className="text-xs font-semibold text-foreground font-mono">
+              <span className="text-xs font-semibold text-foreground">
                 {currency}
                 {fmtAmount(item.value)}
               </span>

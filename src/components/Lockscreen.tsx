@@ -12,27 +12,6 @@ import { lockoutStatus, formatRemaining, FREE_ATTEMPTS } from '../lib/pinThrottl
 import { useTranslation } from 'react-i18next';
 import { playErrorSound, playKeySound } from '../lib/audioFeedback';
 
-const ROLE_CONFIG = {
-  admin: {
-    gradient: 'from-zinc-800 to-zinc-900',
-    glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-foreground text-background border-foreground',
-    dot: 'bg-white',
-  },
-  manager: {
-    gradient: 'from-zinc-800 to-zinc-900',
-    glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-foreground/10 text-foreground border-foreground/20',
-    dot: 'bg-zinc-200',
-  },
-  cashier: {
-    gradient: 'from-zinc-800 to-zinc-900',
-    glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-muted text-muted-foreground border-border',
-    dot: 'bg-zinc-300',
-  },
-} as const;
-
 function getInitials(name: string) {
   return name
     .split(' ')
@@ -288,9 +267,6 @@ export default function Lockscreen() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedUser]);
 
-  const role = selectedUser?.role ?? 'cashier';
-  const roleCfg = ROLE_CONFIG[role];
-
   return (
     <div
       id="lockscreen-root"
@@ -312,11 +288,13 @@ export default function Lockscreen() {
           <div className="size-9 flex items-center justify-center">
             <Logo size={36} title="Zirr" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">
+          <span className="text-xl font-semibold text-foreground">
             {t('lockscreen.productName')}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground font-medium">{t('lockscreen.subtitle')}</p>
+        {selectedUser && (
+          <p className="text-xs text-muted-foreground font-medium">{t('lockscreen.subtitle')}</p>
+        )}
       </motion.div>
 
       {/* Main card */}
@@ -324,7 +302,7 @@ export default function Lockscreen() {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="w-full max-w-sm rounded-2xl bg-card border border-border shadow-xl overflow-hidden z-10"
+        className="w-full max-w-sm rounded-window bg-card border border-border shadow-xl overflow-hidden z-10"
       >
         {users.length === 0 ? (
           <form
@@ -334,29 +312,21 @@ export default function Lockscreen() {
               void handleFirstRunSetup();
             }}
           >
-            <h2 className="text-sm font-semibold text-foreground mb-1 text-center">
-              {t('lockscreen.setupTitle')}
-            </h2>
+            <h2 className="page-title mb-1 text-center">{t('lockscreen.setupTitle')}</h2>
             <p className="text-xs text-muted-foreground text-center mb-5">
               {t('lockscreen.setupSubtitle')}
             </p>
-            <label
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-              htmlFor="first-run-name"
-            >
+            <label className="label block mb-1.5" htmlFor="first-run-name">
               {t('lockscreen.setupName')}
             </label>
             <input
               id="first-run-name"
               value={setupName}
               onChange={(e) => setSetupName(e.target.value)}
-              className="input-shell w-full px-3 py-2 rounded-xl text-xs mb-3"
+              className="field w-full mb-3"
               autoComplete="name"
             />
-            <label
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-              htmlFor="first-run-pin"
-            >
+            <label className="label block mb-1.5" htmlFor="first-run-pin">
               {t('lockscreen.setupPin')}
             </label>
             <input
@@ -367,7 +337,7 @@ export default function Lockscreen() {
               pattern="[0-9]{4}"
               value={setupPin}
               onChange={(e) => setSetupPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="input-shell w-full px-3 py-2 rounded-xl text-xs font-mono tracking-[0.4em]"
+              className="field w-full"
               autoComplete="new-password"
             />
             {setupError && (
@@ -375,10 +345,7 @@ export default function Lockscreen() {
                 {setupError}
               </p>
             )}
-            <button
-              type="submit"
-              className="btn-primary mt-5 w-full py-2.5 rounded-xl text-xs font-medium"
-            >
+            <button type="submit" className="btn-primary btn-main mt-5 w-full">
               {t('lockscreen.setupButton')}
             </button>
           </form>
@@ -394,16 +361,13 @@ export default function Lockscreen() {
                 transition={{ duration: 0.2 }}
                 className="p-6"
               >
-                <h2 className="text-sm font-semibold text-foreground mb-1 text-center">
-                  {t('lockscreen.selectUser')}
-                </h2>
+                <h2 className="page-title mb-1 text-center">{t('lockscreen.selectUser')}</h2>
                 <p className="text-xs text-muted-foreground text-center mb-5">
                   {t('lockscreen.selectUserSub')}
                 </p>
 
                 <div className="space-y-2">
                   {activeUsers.map((user, i) => {
-                    const cfg = ROLE_CONFIG[user.role];
                     return (
                       <motion.button
                         key={user.id}
@@ -411,22 +375,18 @@ export default function Lockscreen() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.04 }}
                         onClick={() => setSelectedUser(user)}
-                        className="w-full flex items-center justify-between p-3 rounded-xl border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-all group text-start"
+                        className="w-full flex items-center justify-between p-3 rounded-control border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-all group text-start"
                       >
                         <div className="flex items-center gap-3">
                           {/* Avatar */}
-                          <div className="size-9 rounded-lg bg-foreground text-background flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+                          <div className="size-9 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                             {getInitials(user.name)}
                           </div>
                           <div>
                             <p className="text-foreground text-xs font-semibold leading-tight">
                               {user.name}
                             </p>
-                            <span
-                              className={`text-xs font-mono uppercase tracking-wider px-1.5 py-px rounded border ${cfg.badge} mt-1 inline-block`}
-                            >
-                              {t(`storeAdmin.role_${user.role}`)}
-                            </span>
+                            <span className="badge mt-1">{t(`storeAdmin.role_${user.role}`)}</span>
                           </div>
                         </div>
                         <ChevronRight
@@ -452,7 +412,7 @@ export default function Lockscreen() {
                 <div className="flex items-center justify-between mb-6">
                   <button
                     onClick={handleBackToUsers}
-                    className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs font-medium transition-colors p-1.5 rounded-lg hover:bg-muted"
+                    className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs font-medium transition-colors p-1.5 rounded-control hover:bg-muted"
                     aria-label={t('lockscreen.back')}
                   >
                     <ArrowLeft size={13} className="rtl:rotate-180" />
@@ -461,13 +421,11 @@ export default function Lockscreen() {
                   <div className="flex items-center gap-2">
                     <div className="text-end">
                       <p className="text-foreground text-xs font-semibold">{selectedUser.name}</p>
-                      <span
-                        className={`text-xs font-mono uppercase tracking-wider ${roleCfg.badge} px-1.5 py-px rounded border inline-block mt-0.5`}
-                      >
+                      <span className="badge mt-0.5">
                         {t(`storeAdmin.role_${selectedUser.role}`)}
                       </span>
                     </div>
-                    <div className="size-7 rounded-md bg-foreground text-background flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                       {getInitials(selectedUser.name)}
                     </div>
                   </div>
@@ -493,9 +451,9 @@ export default function Lockscreen() {
                         transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                         className={`size-3.5 rounded-full border transition-all duration-150 ${
                           error
-                            ? 'bg-destructive border-destructive shadow-xs'
+                            ? 'bg-bad border-bad'
                             : pin.length > idx
-                              ? 'bg-foreground border-foreground shadow-xs'
+                              ? 'bg-primary border-primary'
                               : 'border-muted-foreground/40 bg-transparent'
                         }`}
                       />
@@ -508,7 +466,7 @@ export default function Lockscreen() {
                       role="alert"
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-bad text-xs font-medium font-mono tabular-nums text-center"
+                      className="text-bad text-xs font-medium tabular-nums text-center"
                     >
                       {t('lockscreen.lockedOut', {
                         time: formatRemaining(lockout.remainingMs),
@@ -543,7 +501,7 @@ export default function Lockscreen() {
                       onClick={() => handleKeyPress(num)}
                       disabled={lockout.locked}
                       whileTap={{ scale: 0.92 }}
-                      className="size-16 rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground font-mono text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+                      className="size-key rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
                     >
                       {num}
                     </motion.button>
@@ -553,7 +511,7 @@ export default function Lockscreen() {
                     onClick={handleClear}
                     disabled={lockout.locked}
                     whileTap={{ scale: 0.92 }}
-                    className="size-16 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 text-xs font-medium uppercase tracking-wider transition-colors disabled:opacity-30 flex items-center justify-center"
+                    className="size-key rounded-full text-muted-foreground hover:text-bad hover:bg-bad/10 text-xs font-medium transition-colors disabled:opacity-30 flex items-center justify-center"
                   >
                     {t('lockscreen.clear')}
                   </motion.button>
@@ -563,7 +521,7 @@ export default function Lockscreen() {
                     disabled={lockout.locked}
                     onClick={() => handleKeyPress('0')}
                     whileTap={{ scale: 0.92 }}
-                    className="size-16 rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground font-mono text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+                    className="size-key rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
                   >
                     0
                   </motion.button>
@@ -573,7 +531,7 @@ export default function Lockscreen() {
                     disabled={lockout.locked}
                     whileTap={{ scale: 0.92 }}
                     aria-label={t('lockscreen.backspace')}
-                    className="size-16 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
+                    className="size-key rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
                   >
                     <Delete size={17} />
                   </motion.button>
