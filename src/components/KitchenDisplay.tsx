@@ -349,9 +349,7 @@ export function KitchenDisplay() {
                             toggleItemComplete(ticket.id, item.id);
                           }}
                           className={`min-h-11 p-2 rounded-xl border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
-                            item.completed
-                              ? 'opacity-70 line-through bg-secondary/20'
-                              : 'bg-secondary/40'
+                            item.completed ? 'line-through bg-secondary/20' : 'bg-secondary/40'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">

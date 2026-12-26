@@ -254,7 +254,7 @@ export function PaymentModal({
                         onClick={() => onRemoveSplit(idx)}
                         disabled={splitPayments.length <= 1}
                         aria-label={t('register.removePayment')}
-                        className="field-shell p-2.5 text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl disabled:opacity-25 transition-colors"
+                        className="field-shell p-2.5 text-muted-foreground hover:text-bad hover:bg-rose-500/10 rounded-xl disabled:opacity-25 transition-colors"
                       >
                         <X size={14} />
                       </button>

@@ -17,6 +17,9 @@ const SPACING_UNIT = 4;
 // Always dark, whatever the theme, so the named colours do not apply.
 const ALWAYS_DARK = ['src/components/CustomerDisplay.tsx', 'src/components/NotificationCenter.tsx'];
 
+// Said in full where a colour sits on a chip that is dark in the light theme: the count on the open menu item.
+const ON_A_DARK_CHIP = { 'src/components/Sidebar.tsx': ['text-amber-200'] };
+
 const HUES =
   'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 const problems = [];
@@ -39,30 +42,38 @@ for (const file of files) {
 
   if (!ALWAYS_DARK.includes(file)) {
     // A shade for the dark theme alone is fine as long as the light one is not a raw hue too.
-    for (const match of source.matchAll(new RegExp(`(?<![\\w:-])text-(${HUES})-\\d+`, 'g'))) {
-      if (/bg-zinc-900|bg-amber-400\/20/.test(lineAt(source, match.index))) continue;
+    for (const match of source.matchAll(
+      new RegExp(`(?<![\\w:-])((?:[\\w-]+:)*)text-(?:${HUES})-\\d+`, 'g'),
+    )) {
+      if (match[1].split(':').includes('dark')) continue;
+      if (ON_A_DARK_CHIP[file]?.includes(match[0])) continue;
       report(match.index, `${match[0]}: use text-good, -warn, -bad, -info or -special`);
     }
   }
 
-  for (const tag of source.matchAll(
-    /<(?:motion\.)?(?:button|select|input)\b[\s\S]*?className=(?:"|\{`)([^"`]*)/g,
-  )) {
-    for (const match of tag[1].matchAll(
-      /(?<![\w:-])min-[hw]-(?:\[([\d.]+)px\]|([\d.]+))(?![\w%/])/g,
+  for (const tag of source.matchAll(/<(?:motion\.)?(button|select|input)\b/g)) {
+    for (const match of openingTag(source, tag.index).matchAll(
+      /(?<![\w-])min-([hw])-(?:\[([\d.]+)px\]|([\d.]+))(?![\w%/])/g,
     )) {
-      const size = match[1] ? Number(match[1]) : Number(match[2]) * SPACING_UNIT;
-      // Beside a field's own label an input may shrink sideways; its height is what a finger needs.
-      if (size < SMALLEST_TARGET && !match[0].endsWith('min-w-0')) {
+      const size = match[2] ? Number(match[2]) : Number(match[3]) * SPACING_UNIT;
+      // A field may shrink sideways to share its row with a label; its height is what a finger needs.
+      const isFieldSharingItsRow = tag[1] === 'input' && match[1] === 'w' && size === 0;
+      if (size < SMALLEST_TARGET && !isFieldSharingItsRow) {
         report(tag.index, `${match[0]} on something that is pressed, the smallest is 44px`);
       }
     }
   }
 }
 
-function lineAt(source, index) {
-  const end = source.indexOf('\n', index);
-  return source.slice(source.lastIndexOf('\n', index) + 1, end < 0 ? undefined : end);
+/** Everything from `<button` to the `>` that ends it, however its classes are put together. */
+function openingTag(source, start) {
+  let depth = 0;
+  for (let i = start; i < source.length; i += 1) {
+    if (source[i] === '{') depth += 1;
+    else if (source[i] === '}') depth -= 1;
+    else if (source[i] === '>' && depth === 0) return source.slice(start, i);
+  }
+  return source.slice(start);
 }
 
 if (problems.length > 0) {

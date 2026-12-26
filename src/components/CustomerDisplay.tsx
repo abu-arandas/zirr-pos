@@ -178,7 +178,7 @@ export function CustomerDisplay() {
                   </div>
                 )}
                 {cfdData.orderNumber && (
-                  <div className="flex justify-between items-center text-xs text-zinc-500 border-t border-zinc-800 pt-2">
+                  <div className="flex justify-between items-center text-xs text-zinc-400 border-t border-zinc-800 pt-2">
                     <span>{t('cfd.order')}</span>
                     <span className="font-bold text-zinc-300">{cfdData.orderNumber}</span>
                   </div>
@@ -213,7 +213,7 @@ export function CustomerDisplay() {
                       <span className="text-xs font-semibold text-zinc-200 block">
                         {t('cfd.contactlessTitle')}
                       </span>
-                      <span className="text-xs text-zinc-500 font-mono">
+                      <span className="text-xs text-zinc-400 font-mono">
                         {t('cfd.contactlessBody')}
                       </span>
                     </div>
@@ -236,7 +236,7 @@ export function CustomerDisplay() {
                   <p className="text-xs text-zinc-400 leading-relaxed">{settings.storeAddress}</p>
                 )}
                 {settings.storePhone && (
-                  <p className="text-xs text-zinc-500 font-mono mt-1">{settings.storePhone}</p>
+                  <p className="text-xs text-zinc-400 font-mono mt-1">{settings.storePhone}</p>
                 )}
               </div>
             </motion.div>
@@ -302,7 +302,7 @@ export function CustomerDisplay() {
                           {fmtAmount(item.totalPrice)}
                         </span>
                         {item.quantity > 1 && (
-                          <span className="font-mono text-xs text-zinc-500">
+                          <span className="font-mono text-xs text-zinc-400">
                             @{cfdData.currency}
                             {fmtAmount(item.unitPrice)}
                           </span>
@@ -377,7 +377,7 @@ export function CustomerDisplay() {
                   )}
                 </div>
 
-                <div className="pt-6 text-center text-xs text-zinc-500 font-mono">
+                <div className="pt-6 text-center text-xs text-zinc-400 font-mono">
                   {t('cfd.footer')}
                 </div>
               </div>

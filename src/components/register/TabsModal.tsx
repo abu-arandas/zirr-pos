@@ -205,7 +205,7 @@ export function TabsModal({
                           onClick={() => onDiscard(tab)}
                           aria-label={t('register.discardTab')}
                           title={t('register.discardTab')}
-                          className="p-2 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                          className="p-2 rounded-lg text-muted-foreground hover:text-bad hover:bg-rose-500/10 transition-colors"
                         >
                           <Trash2 size={13} />
                         </button>

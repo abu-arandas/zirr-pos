@@ -311,9 +311,12 @@ export function useRegisterCart(
     setCart(lines);
   }, []);
 
-  // A cleared sale is only offered back while the next one has not begun.
+  // A cleared sale is only offered back until the next one begins. It is forgotten then rather than hidden, so
+  // taking the new sale's first customer or discount off again does not bring the old one back.
   const nextSaleBegan = cart.length > 0 || selectedCustomerId !== null || discountType !== 'none';
-  const removed = lastRemoved?.sale && nextSaleBegan ? null : lastRemoved;
+  const isOfferOver = !!lastRemoved?.sale && nextSaleBegan;
+  if (isOfferOver) setLastRemoved(null);
+  const removed = isOfferOver ? null : lastRemoved;
 
   const undoRemove = useCallback(() => {
     if (!removed) return;

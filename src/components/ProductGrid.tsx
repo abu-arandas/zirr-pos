@@ -134,7 +134,7 @@ const SortableProductCard = memo(function SortableProductCard({
         </span>
       )}
       {!isOutOfStock && isLowStock && (
-        <span className="bg-amber-500/10 text-warn border border-amber-500/20 text-xs font-semibold px-1.5 py-0.5 rounded">
+        <span className="bg-card text-warn border border-warn/40 text-xs font-semibold px-1.5 py-0.5 rounded">
           {t('register.onlyLeft', { count: prod.stock })}
         </span>
       )}
