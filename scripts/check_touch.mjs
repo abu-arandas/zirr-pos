@@ -45,6 +45,13 @@ app.commandLine.appendSwitch('no-sandbox');
 app.commandLine.appendSwitch('force-prefers-reduced-motion');
 app.on('window-all-closed', () => {});
 
+/** A value as it is written in a script. JSON leaves four characters alone that a script reads differently. */
+const literal = (value) =>
+  JSON.stringify(value).replace(
+    /[<>\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Fills the stores with a small café: products low and out of stock, open tables, tickets, sales, a shift. */
@@ -275,7 +282,7 @@ async function inspect(url, language, theme) {
 
   // An error inside the page comes back with its message, which executeJavaScript would drop.
   const run = async (fn, ...args) => {
-    const call = `(${fn})(${args.map((arg) => JSON.stringify(arg)).join(',')})`;
+    const call = `(${fn})(${args.map(literal).join(',')})`;
     const { value, error } = await window.webContents.executeJavaScript(
       `(async () => { try { return { value: await ${call} } } catch (e) { return { error: String(e?.stack ?? e) } } })()`,
     );
@@ -342,6 +349,18 @@ async function inspect(url, language, theme) {
   await click('.product-card');
   await click('.product-card');
   await look('a sale');
+  await click('#cart-promos-box button');
+  await look('adding a discount');
+  await click('#cart-promos-box button:last-child');
+  await click('#hold-order-btn');
+  await look('naming a parked order');
+  await click('[role=dialog] .btn-primary, [role=alertdialog] .btn-primary');
+  await click('#open-held-orders-btn');
+  await look('parked orders');
+  await click('[role=dialog] .btn-primary');
+  await click('#cart-items-container .icon-btn.ms-auto');
+  await look('a line just removed');
+  await click('#undo-remove-btn');
   await click('#cart-section .btn-main');
   await click('.pay-method-btn + .pay-method-btn');
   await look('paying in cash');

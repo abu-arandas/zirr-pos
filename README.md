@@ -538,7 +538,7 @@ A till is worked with a finger, often without looking, so everything that can be
   on the canvas, on a card and on its own pale tint, in both themes.
 
 `npm run check:design` reads the source for anything that breaks this. `npm run check:touch` opens the app on a
-sample shop at 1024 × 768 and measures 96 views, in Arabic and English, light and dark. On Linux without a
+sample shop at 1024 × 768 and measures every screen, in Arabic and English, light and dark. On Linux without a
 screen, run it as `xvfb-run -a npm run check:touch`.
 
 ---
