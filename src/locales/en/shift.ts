@@ -1,4 +1,5 @@
 export const shift = {
+  duration: '{{hours}}h {{minutes}}m',
   title: 'Shift & Cash Drawer',
   subtitle: 'Open and close register shifts, count the drawer, and print Z-reports.',
   noOpenShift: 'No Open Shift',

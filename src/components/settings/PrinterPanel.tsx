@@ -58,7 +58,7 @@ export function PrinterPanel({
   // Also used outside the list: the OS-printer datalist and the auto-scan toggle.
   const { detectedPrinters, networkScanSupported } = discovery;
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-3xl mx-auto space-y-6">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
       <ConnectedPrinters
         t={t}
         discovery={discovery}

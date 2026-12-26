@@ -5,6 +5,7 @@ import { escapeHtml as esc } from '../../../utils/formatting';
 import {
   formatDateTime,
   printableWidthMm,
+  receiptFooter,
   resolveCustomerLayout,
   taxLineLabel,
 } from '../../receiptFormat';
@@ -262,7 +263,7 @@ function receiptHtml(
 
       ${statusLines}
 
-      ${L.footer ? `<div class="center footer-msg">${esc(L.footer)}</div>` : ''}
+      ${L.footer ? `<div class="center footer-msg">${esc(receiptFooter(L.footer))}</div>` : ''}
       ${S.barcode ? barcodeBlock(tx.id, printerConfig.paperSize) : ''}
     </div>`;
 }

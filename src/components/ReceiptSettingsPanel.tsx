@@ -8,9 +8,10 @@ import {
   TIME_FORMATS,
   RECEIPT_FONTS,
   formatDateTime,
+  receiptFooter,
 } from '../lib/printing/receiptFormat';
 import { receiptPreviewDoc } from '../lib/printing/receipt';
-import { resolveReceiptLanguage } from '../lib/printing/receiptLanguage';
+import { resolveReceiptLanguage, withReceiptLanguage } from '../lib/printing/receiptLanguage';
 import { sampleReceiptTx } from '../lib/printing/sampleReceipt';
 
 interface ReceiptSettingsPanelProps {
@@ -100,13 +101,15 @@ export default function ReceiptSettingsPanel({
             <input
               value={layout.header}
               onChange={(e) => setField('header', e.target.value)}
-              placeholder={kind === 'kitchen' ? 'KITCHEN' : 'Welcome'}
+              placeholder={t(
+                kind === 'kitchen' ? 'receiptCfg.kitchenTitle' : 'receiptCfg.headerPlaceholder',
+              )}
               className={INPUT}
             />
           </Labeled>
           <Labeled label={t('receiptCfg.footer')}>
             <input
-              value={layout.footer}
+              value={withReceiptLanguage(printerConfig, () => receiptFooter(layout.footer))}
               onChange={(e) => setField('footer', e.target.value)}
               placeholder={t('receiptCfg.footerPlaceholder')}
               className={INPUT}
@@ -115,7 +118,7 @@ export default function ReceiptSettingsPanel({
         </div>
 
         {/* Typography */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <Labeled label={t('receiptCfg.font')}>
             <select
               value={layout.fontFamily}
@@ -178,7 +181,7 @@ export default function ReceiptSettingsPanel({
           <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
             {t('receiptCfg.fields')}
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             {TOGGLE_KEYS[kind].map((key) => (
               <label key={key} className="flex items-center gap-2 cursor-pointer group">
                 <input

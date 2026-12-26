@@ -2,6 +2,7 @@ import { Layers, Truck, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import type { StockAdjustment } from '../../types';
+import { showDateTime } from '../../lib/formatDate';
 
 export interface InventoryStockLogTabProps {
   t: TFunction;
@@ -46,7 +47,7 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
               adjustments.map((a) => (
                 <tr key={a.id} className="hover:bg-muted/40 transition-colors">
                   <td className="py-3 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
-                    {new Date(a.createdAt).toLocaleString()}
+                    {showDateTime(a.createdAt)}
                   </td>
                   <td className="py-3 px-4">
                     <span className="font-medium text-foreground block text-sm">

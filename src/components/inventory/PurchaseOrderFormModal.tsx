@@ -176,7 +176,7 @@ export function PurchaseOrderFormModal({
                     value={lineRow.unitCost}
                     onChange={(e) => onLineChange(idx, { unitCost: e.target.value })}
                     aria-label={t('inventory.poUnitCost')}
-                    placeholder="0.00"
+                    placeholder={fmtAmount(0)}
                     className="w-full bg-transparent p-2 text-sm text-foreground font-mono focus:outline-none"
                   />
                 </div>

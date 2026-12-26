@@ -25,7 +25,7 @@ export interface BusinessProfilePanelProps {
 export function BusinessProfilePanel({ t, profile, onChange }: BusinessProfilePanelProps) {
   const text = businessText(t);
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-3xl mx-auto space-y-4">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-4">
       <div>
         <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
           {t('business.panelTitle')}

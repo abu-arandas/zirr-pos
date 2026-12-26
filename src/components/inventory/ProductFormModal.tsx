@@ -81,7 +81,7 @@ export function ProductFormModal({
   onClose,
   onSubmit,
 }: ProductFormModalProps) {
-  const { step: moneyStep } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   // On a varianted product the stock box is the read-only sum of the matrix
   // below it. Leaving it editable would offer the operator a number that the
@@ -202,7 +202,7 @@ export function ProductFormModal({
                   step={moneyStep}
                   min="0"
                   required
-                  placeholder="0.00"
+                  placeholder={fmtAmount(0)}
                   value={prodPrice}
                   onChange={(e) => onPriceChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
@@ -222,7 +222,7 @@ export function ProductFormModal({
                   step={moneyStep}
                   min="0"
                   required
-                  placeholder="0.00"
+                  placeholder={fmtAmount(0)}
                   value={prodCost}
                   onChange={(e) => onCostChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"

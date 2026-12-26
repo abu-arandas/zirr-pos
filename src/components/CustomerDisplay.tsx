@@ -16,6 +16,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import Logo from './Logo';
 
 import { currencyDigits, formatAmount } from '../lib/money';
+import { showTime } from '../lib/formatDate';
 /**
  * The customer-facing display: a read-only mirror of the register, rendered on
  * a second monitor or tablet.
@@ -61,19 +62,15 @@ export function CustomerDisplay() {
   const fmtAmount = (n: number) => formatAmount(n, cfdData.digits ?? currencyDigits(settings));
 
   const [isFullscreen, setIsFullscreen] = useState(false);
-  // The clock follows the till's language, not the browser's, with Western
-  // digits in Arabic to match every amount on this screen.
-  const clockLocale = language === 'ar' ? 'ar-JO-u-nu-latn' : language;
-  const readClock = () =>
-    new Date().toLocaleTimeString(clockLocale, { hour: '2-digit', minute: '2-digit' });
+  const readClock = () => showTime(new Date(), language);
   const [time, setTime] = useState(readClock);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTime(new Date().toLocaleTimeString(clockLocale, { hour: '2-digit', minute: '2-digit' }));
+      setTime(showTime(new Date(), language));
     }, 1000);
     return () => clearInterval(timer);
-  }, [clockLocale]);
+  }, [language]);
 
   // An idle display gets no broadcasts, so also re-read the saved settings
   // every 15 seconds; one small IndexedDB read keeps a language switched at

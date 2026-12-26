@@ -4,10 +4,12 @@ import { Check, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BarcodeSvg } from '../BarcodeSvg';
 import type { PrinterConfig, ReceiptLayout, SaleTransaction, StoreSettings } from '../../types';
-import { resolveCustomerLayout } from '../../lib/printing/receiptFormat';
+import { receiptFooter, resolveCustomerLayout } from '../../lib/printing/receiptFormat';
 import { safeImageUrl } from '../../lib/imageUrl';
 
 import { useMoney } from '../../lib/useMoney';
+import { showDateTime } from '../../lib/formatDate';
+import { paymentLabelKey } from '../../lib/paymentLabel';
 /**
  * One button in the post-sale receipt modal — print, email, share — as an
  * icon, label and handler.
@@ -153,7 +155,7 @@ export function ReceiptModal({
                   {show.date && (
                     <div className="flex justify-between">
                       <span>{t('history.date')}</span>
-                      <span>{new Date(receipt.date).toLocaleString()}</span>
+                      <span>{showDateTime(receipt.date)}</span>
                     </div>
                   )}
                   {show.receiptNumber && (
@@ -254,7 +256,9 @@ export function ReceiptModal({
                   <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-4 space-y-1.5 text-[10px]">
                     <div className="flex justify-between">
                       <span>{t('register.method')}:</span>
-                      <span className="uppercase font-bold">{receipt.paymentMethod}</span>
+                      <span className="uppercase font-bold">
+                        {t(paymentLabelKey(receipt.paymentMethod))}
+                      </span>
                     </div>
                     {show.changeDue && receipt.paymentMethod === 'cash' && (
                       <>
@@ -286,7 +290,7 @@ export function ReceiptModal({
 
                 {resolvedLayout.footer && (
                   <div className="text-center pt-5 border-t border-dashed border-slate-300 dark:border-slate-700 text-[10px] text-slate-500 dark:text-slate-400">
-                    <p className="tracking-widest">{resolvedLayout.footer}</p>
+                    <p className="tracking-widest">{receiptFooter(resolvedLayout.footer)}</p>
                   </div>
                 )}
 

@@ -3,6 +3,7 @@ import { Plus, X, UtensilsCrossed, Trash2 } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { ModifierGroup, ModifierOption, StoreSettings } from '../../types';
 import { shortId } from '../../lib/utils/ids';
+import { useMoney } from '../../lib/useMoney';
 
 /** Props for {@link ModifiersEditor}. */
 export interface ModifiersEditorProps {
@@ -20,6 +21,7 @@ export interface ModifiersEditorProps {
  * check keeps working.
  */
 export function ModifiersEditor({ t, settings, modifierGroups, onChange }: ModifiersEditorProps) {
+  const { amount: fmtAmount } = useMoney();
   const addGroup = useCallback(() => {
     const newGroup: ModifierGroup = {
       id: shortId(),
@@ -184,7 +186,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                         type="number"
                         step="0.25"
                         min="0"
-                        placeholder="0.00"
+                        placeholder={fmtAmount(0)}
                         value={opt.priceDelta === 0 ? '' : opt.priceDelta}
                         onChange={(e) =>
                           updateOption(group.id, opt.id, {

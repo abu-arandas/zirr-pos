@@ -732,6 +732,31 @@ select {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
 }
 
+/* Layout every button shares. It lives in the components layer, below Tailwind's
+   utilities, so a button that asks for `hidden`, `rounded-xl` or
+   `justify-between` still gets it. Without this half the buttons in the app,
+   the ones that never spelled out `flex`, came out square-cornered with their
+   icon stacked above the label. */
+@layer base {
+  /* The browser centres table headings; ours sit over the column they name. */
+  th {
+    text-align: start;
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-destructive,
+  .btn-dashed-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-btn);
+    white-space: nowrap;
+  }
+}
+
 /* The single confirming action in a modal or primary trigger */
 .btn-primary {
   background: var(--primary);
@@ -813,6 +838,14 @@ select {
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
+}
+
+/* A signed amount reads left to right in Arabic too. Without isolation the
+   sign is a neutral character at the start of an RTL line, so "-JOD 6.500" was
+   shown as "JOD 6.500-". */
+span.num {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* ─── Keyboard shortcut chip ──────────────────────────────────────────────── */

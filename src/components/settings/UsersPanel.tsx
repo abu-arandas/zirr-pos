@@ -38,7 +38,7 @@ export function UsersPanel({
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-2xs max-w-3xl mx-auto">
+    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-2xs max-w-4xl mx-auto">
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
           <h3 className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2">

@@ -35,7 +35,7 @@ export function CashMovementModal({
   settings,
   onClose,
 }: CashMovementModalProps) {
-  const { step: moneyStep } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   const { t } = useTranslation();
   const [type, setType] = useState<CashMovementType>(initialType);
@@ -167,7 +167,7 @@ export function CashMovementModal({
                 min={moneyStep}
                 required
                 autoFocus
-                placeholder="0.00"
+                placeholder={fmtAmount(0)}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="w-full bg-background border border-border rounded-xl ps-9 pe-4 py-2.5 text-base font-mono font-bold text-foreground focus:outline-none focus:border-foreground"
@@ -183,8 +183,10 @@ export function CashMovementModal({
                   onClick={() => setAmount(String(amt))}
                   className="flex-1 py-1 rounded-lg border border-border bg-secondary hover:bg-muted text-xs font-mono font-medium transition-colors"
                 >
-                  +{settings.currency}
-                  {amt}
+                  <span className="num">
+                    +{settings.currency}
+                    {amt}
+                  </span>
                 </button>
               ))}
             </div>

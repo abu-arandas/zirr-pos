@@ -2,8 +2,10 @@ import { Search, Filter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PaymentIcon } from './PaymentIcon';
 import type { HistoryDateFilter, HistoryStatusFilter } from './useHistoryFilters';
+import { paymentLabelKey } from '../../lib/paymentLabel';
+import type { PaymentMethod } from '../../types';
 
-const PAYMENT_METHODS = ['cash', 'card', 'mobile', 'gift'];
+const PAYMENT_METHODS: PaymentMethod[] = ['cash', 'card', 'mobile', 'gift'];
 
 export interface HistoryFiltersProps {
   searchQuery: string;
@@ -106,7 +108,7 @@ export function HistoryFilters({
               }`}
             >
               <PaymentIcon method={method} />{' '}
-              <span className="uppercase text-[11px]">{method}</span>
+              <span className="uppercase text-[11px]">{t(paymentLabelKey(method))}</span>
             </button>
           ))}
         </div>

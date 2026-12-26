@@ -5,6 +5,8 @@ import type { SaleTransaction, StoreSettings, ReceiptLayout } from '../../types'
 import { safeImageUrl } from '../../lib/imageUrl';
 
 import { useMoney } from '../../lib/useMoney';
+import { showDate, showDateTime } from '../../lib/formatDate';
+import { receiptFooter } from '../../lib/printing/receiptFormat';
 export interface TransactionDetailPanelProps {
   transaction: SaleTransaction;
   settings: StoreSettings;
@@ -95,17 +97,19 @@ export function TransactionDetailPanel({
           <div className="space-y-1.5 border-b border-dashed border-border pb-4 mb-4">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('history.date')}</span>
-              <span>{new Date(transaction.date).toLocaleString()}</span>
+              <span>{showDateTime(transaction.date)}</span>
             </div>
             {isRefunded && transaction.refundDate && (
               <div className="flex justify-between text-destructive font-semibold">
                 <span>{t('history.refunded').toUpperCase()}:</span>
-                <span>{new Date(transaction.refundDate).toLocaleDateString()}</span>
+                <span>{showDate(transaction.refundDate)}</span>
               </div>
             )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('history.receipt')}</span>
-              <span className="font-semibold">{transaction.id.substring(0, 8)}...</span>
+              <span dir="ltr" className="font-semibold">
+                {transaction.id.substring(0, 12)}…
+              </span>
             </div>
             {transaction.operatorName && (
               <div className="flex justify-between">
@@ -122,20 +126,20 @@ export function TransactionDetailPanel({
           </div>
 
           <div className="space-y-2 border-b border-dashed border-border pb-4 mb-4">
-            <div className="grid grid-cols-12 text-muted-foreground font-semibold mb-1 text-[10px]">
-              <span className="col-span-8">{t('history.colItem')}</span>
-              <span className="col-span-2 text-center">{t('history.colQty')}</span>
-              <span className="col-span-2 text-end">{t('history.colTotal')}</span>
+            <div className="grid grid-cols-[1fr_2rem_5.5rem] text-muted-foreground font-semibold mb-1 text-[10px]">
+              <span>{t('history.colItem')}</span>
+              <span className="text-center">{t('history.colQty')}</span>
+              <span className="text-end whitespace-nowrap">{t('history.colTotal')}</span>
             </div>
             {transaction.items.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-12">
-                <span className="col-span-8 truncate pe-2">
+              <div key={idx} className="grid grid-cols-[1fr_2rem_5.5rem]">
+                <span className="truncate pe-2">
                   {item.variantName
                     ? `${item.productName} — ${item.variantName}`
                     : item.productName}
                 </span>
-                <span className="col-span-2 text-center">{item.quantity}</span>
-                <span className="col-span-2 text-end">
+                <span className="text-center">{item.quantity}</span>
+                <span className="text-end whitespace-nowrap">
                   {settings.currency}
                   {fmtAmount(item.total)}
                 </span>
@@ -154,7 +158,7 @@ export function TransactionDetailPanel({
             {transaction.discount > 0 && (
               <div className="flex justify-between text-destructive">
                 <span>{t('history.discount')}</span>
-                <span>
+                <span className="num">
                   -{settings.currency}
                   {fmtAmount(transaction.discount)}
                 </span>
@@ -182,7 +186,7 @@ export function TransactionDetailPanel({
                 method: t(`history.method_${transaction.paymentMethod}`),
               })}
             </p>
-            <p className="mt-1 font-semibold uppercase">{receiptLayout.footer}</p>
+            <p className="mt-1 font-semibold uppercase">{receiptFooter(receiptLayout.footer)}</p>
           </div>
         </div>
       </div>

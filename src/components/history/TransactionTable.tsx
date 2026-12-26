@@ -5,6 +5,8 @@ import type { SaleTransaction } from '../../types';
 import { PaymentIcon } from './PaymentIcon';
 
 import { useMoney } from '../../lib/useMoney';
+import { showTime } from '../../lib/formatDate';
+import { paymentLabelKey } from '../../lib/paymentLabel';
 export interface TransactionTableProps {
   /** Rows after filtering, used for the select-all state and the footer totals. */
   filteredTransactions: SaleTransaction[];
@@ -115,12 +117,11 @@ export function TransactionTable({
                           />
                         </td>
                         <td className="py-3 px-2 font-mono font-medium text-foreground text-xs">
-                          {tx.id.length > 12 ? `${tx.id.substring(0, 12)}…` : tx.id}
+                          <span dir="ltr">
+                            {tx.id.length > 12 ? `${tx.id.substring(0, 12)}…` : tx.id}
+                          </span>
                           <div className="text-[10px] text-muted-foreground mt-0.5 font-sans">
-                            {new Date(tx.date).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                            {showTime(tx.date)}
                           </div>
                         </td>
                         <td className="p-3">
@@ -144,7 +145,7 @@ export function TransactionTable({
                         <td className="p-3">
                           <div className="flex items-center justify-center gap-1.5 font-mono uppercase text-[10px] text-muted-foreground bg-secondary/60 py-0.5 px-2 rounded-md border border-border">
                             <PaymentIcon method={tx.paymentMethod} />
-                            <span>{tx.paymentMethod}</span>
+                            <span>{t(paymentLabelKey(tx.paymentMethod))}</span>
                           </div>
                         </td>
                         <td className="p-3 text-center">

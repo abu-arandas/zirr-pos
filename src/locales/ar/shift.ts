@@ -1,4 +1,5 @@
 export const shift = {
+  duration: '{{hours}} س {{minutes}} د',
   title: 'الوردية ودرج النقد',
   subtitle: 'افتح وأغلق ورديات الصندوق، وعُدّ الدرج، واطبع تقارير Z.',
   noOpenShift: 'لا توجد وردية مفتوحة',

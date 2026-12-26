@@ -9,6 +9,7 @@ import { SaleTransaction, Shift, CashMovement } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, formatAmount, roundMoney } from './money';
 import { summarizeShift } from './shiftReport';
 import i18n from './i18n';
+import { showTime } from './formatDate';
 
 /** Everything the summary needs; `shift` and `cashMovements` are absent when
  * the day ran without an opened shift. */
@@ -113,7 +114,7 @@ export function generateDailySummaryText(data: DailySummaryData): string {
     topProducts.length > 0 ? `🍔 *${r('topItems')}*` : null,
     ...topProducts.map(([name, qty], idx) => `${idx + 1}. ${r('topItem', { name, count: qty })}`),
     ``,
-    r('generated', { store: storeName, time: new Date().toLocaleTimeString() }),
+    r('generated', { store: storeName, time: showTime(new Date()) }),
   ].filter((line): line is string => line !== null);
 
   return lines.join('\n');

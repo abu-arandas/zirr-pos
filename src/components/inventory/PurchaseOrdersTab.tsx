@@ -6,6 +6,7 @@ import { askConfirmation } from '../../lib/utils/ui';
 import { InventoryTable } from './InventoryTable';
 
 import { useMoney } from '../../lib/useMoney';
+import { showDateTime } from '../../lib/formatDate';
 export interface InventoryPurchaseOrdersTabProps {
   t: TFunction;
   settings: StoreSettings;
@@ -59,7 +60,7 @@ export function InventoryPurchaseOrdersTab({
             <td className="py-3 px-4">
               <span className="font-mono font-medium text-foreground block text-xs">{po.id}</span>
               <span className="text-[10px] text-muted-foreground font-mono mt-0.5 block">
-                {new Date(po.createdAt).toLocaleString()}
+                {showDateTime(po.createdAt)}
                 {po.createdBy && <> · {po.createdBy}</>}
               </span>
               {po.note && (
