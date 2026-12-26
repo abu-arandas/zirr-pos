@@ -285,7 +285,7 @@ export default function Customers() {
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`bg-card border rounded-xl p-4 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group ${
+                    className={`relative bg-card border rounded-xl p-4 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group ${
                       isSelected
                         ? 'border-foreground ring-1 ring-foreground/20 bg-secondary/30'
                         : 'border-border hover:border-foreground/30 hover:bg-secondary/15'
@@ -316,7 +316,7 @@ export default function Customers() {
                       </div>
                     </div>
 
-                    <div className="relative flex items-center justify-between mt-auto pt-3 border-t border-border">
+                    <div className="flex items-center justify-between mt-auto pt-3 border-t border-border">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${tier.badge}`}
@@ -332,7 +332,7 @@ export default function Customers() {
                           </span>
                         </div>
                       </div>
-                      <div className="absolute inset-e-0 bottom-0 flex items-center gap-1 rounded-md bg-card opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                      <div className="absolute inset-e-2 top-2 flex items-center gap-1 rounded-md bg-card opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
