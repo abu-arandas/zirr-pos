@@ -41,6 +41,47 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
   }
 }
 
+// Set once the project refused a password sign-in for want of a CAPTCHA token: from then on this terminal signs in
+// through the server (signInThroughServer) without trying the password grant first.
+let captchaOn = false;
+
+/** The till sign-in function's answer (supabase/functions/pos-device-signin). */
+interface ServerSession {
+  access_token?: unknown;
+  refresh_token?: unknown;
+}
+
+/**
+ * Signs a till in through Zirr Cloud's `pos-device-signin` function, for a project whose CAPTCHA protection is on:
+ * the function signs POS accounts in with the service role, which Supabase asks for no token, and the client then
+ * holds that session and renews it like any other (a refresh needs no token either).
+ */
+async function signInThroughServer(
+  client: SupabaseClient,
+  email: string,
+  password: string,
+): Promise<boolean> {
+  const { data, error } = await client.functions.invoke<ServerSession>('pos-device-signin', {
+    body: { email, password },
+  });
+  if (error || typeof data?.access_token !== 'string' || typeof data.refresh_token !== 'string') {
+    console.warn(
+      'Supabase device sign-in through the server failed:',
+      error?.message ?? 'no session',
+    );
+    return false;
+  }
+  const { error: held } = await client.auth.setSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+  });
+  if (held) {
+    console.warn('Supabase device session could not be used:', held.message);
+    return false;
+  }
+  return true;
+}
+
 /**
  * Signs the client in with a Supabase Auth "device" account so it operates as an
  * authenticated role (required when RLS is enabled). No-op when no credentials
@@ -63,6 +104,9 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
  * the cheaper of the two ways out: it succeeds without ever reaching
  * signInWithPassword, and only a failed refresh falls through to a full
  * password sign-in.
+ *
+ * Once the shared project's CAPTCHA protection is on, a password sign-in without a Turnstile token comes back
+ * `captcha_failed`; the terminal then signs in through the server instead (signInThroughServer), and keeps doing so.
  */
 export async function signInDevice(
   client: SupabaseClient,
@@ -76,9 +120,21 @@ export async function signInDevice(
       if (data?.session) return true; // still signed in on this client
       authedEmail = ''; // expired or signed out — re-authenticate below
     }
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) {
-      console.warn('Supabase device sign-in failed:', error.message);
+    if (!captchaOn) {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (!error) {
+        authedEmail = email;
+        return true;
+      }
+      if (error.code !== 'captcha_failed') {
+        console.warn('Supabase device sign-in failed:', error.message);
+        authedEmail = '';
+        return false;
+      }
+      // The project asks every password sign-in for a bot-check token, which a till has nobody to give.
+      captchaOn = true;
+    }
+    if (!(await signInThroughServer(client, email, password))) {
       authedEmail = '';
       return false;
     }

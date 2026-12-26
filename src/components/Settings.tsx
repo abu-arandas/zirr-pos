@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { zirrCloudGap } from '../lib/supabase/zirrCloud';
 import { startZirrShop } from '../lib/supabase/startShop';
+import { turnstileOn } from '../lib/turnstile';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Settings as SettingsIcon,
@@ -462,7 +463,7 @@ export default function Settings() {
   };
 
   /** Opens a Zirr Cloud shop for this account and makes this terminal its first till. */
-  const handleStartShop = async (company: string, storeName: string) => {
+  const handleStartShop = async (company: string, storeName: string, captchaToken?: string) => {
     if (!company.trim() || !storeName.trim()) {
       notify(t('settings.startShopMissing'), 'error');
       return;
@@ -471,12 +472,17 @@ export default function Settings() {
       notify(t('settings.zirrCloudNeedsDevice'), 'error');
       return;
     }
+    if (turnstileOn && !captchaToken) {
+      notify(t('settings.humanCheckMissing'), 'error');
+      return;
+    }
     setBusy('start');
     const result = await startZirrShop({
       authEmail: sbAuthEmail,
       authPassword: sbAuthPassword,
       company,
       storeName,
+      captchaToken,
     });
     setBusy(null);
     if (!result.ok) {

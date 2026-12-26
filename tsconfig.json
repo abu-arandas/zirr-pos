@@ -24,5 +24,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["vite/client"]
-  }
+  },
+  // Edge Functions run on Deno, with its own globals and checks (deno check).
+  "exclude": ["node_modules", "supabase/functions"]
 }
