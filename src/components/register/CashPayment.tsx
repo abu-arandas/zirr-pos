@@ -38,20 +38,24 @@ export function CashPayment({ totalAmount, cashText, onCashChange }: CashPayment
     onCashChange(pressPadKey(isKeying ? cashText : '', key, digits));
   };
 
-  const noteButton = (amount: number, label?: string) => (
-    <motion.button
-      key={label ?? amount}
-      whileTap={{ scale: 0.96 }}
-      onClick={() => choose(amount)}
-      aria-pressed={cashText === fmtAmount(amount)}
-      className={`quick-cash-btn h-16 rounded-xl px-1 text-lg font-semibold ${
-        cashText === fmtAmount(amount) ? 'is-active' : ''
-      }`}
-    >
-      {label && <span className="block text-sm leading-tight">{label}</span>}
-      <span className="num leading-tight">{fmtAmount(amount)}</span>
-    </motion.button>
-  );
+  const noteButton = (amount: number, label?: string) => {
+    // Whether it was tapped or keyed in: 20 and 20.000 are the same note.
+    const isReceived = cashText !== '' && received === amount;
+    return (
+      <motion.button
+        key={label ?? amount}
+        whileTap={{ scale: 0.96 }}
+        onClick={() => choose(amount)}
+        aria-pressed={isReceived}
+        className={`quick-cash-btn h-16 rounded-xl px-1 text-lg font-semibold ${
+          isReceived ? 'is-active' : ''
+        }`}
+      >
+        {label && <span className="block text-sm leading-tight">{label}</span>}
+        <span className="num leading-tight">{fmtAmount(amount)}</span>
+      </motion.button>
+    );
+  };
 
   return (
     <div className="grid gap-4 sm:grid-cols-[1fr_15rem]">
