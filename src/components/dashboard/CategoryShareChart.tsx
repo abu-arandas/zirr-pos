@@ -70,9 +70,7 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
               style={{ '--swatch-color': item.color } as CSSProperties}
             />
             <div className="flex flex-col min-w-0">
-              <span className="text-[11px] text-muted-foreground truncate max-w-24">
-                {item.name}
-              </span>
+              <span className="text-xs text-muted-foreground truncate max-w-24">{item.name}</span>
               <span className="text-xs font-semibold text-foreground font-mono">
                 {currency}
                 {item.value.toFixed(0)}

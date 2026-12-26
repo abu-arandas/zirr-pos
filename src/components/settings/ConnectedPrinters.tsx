@@ -15,7 +15,7 @@ export const printerToolbarButtonClass =
 
 /** Shared styling for the per-row action buttons on the right of each entry. */
 export const printerRowActionClass =
-  'text-[11px] font-medium px-2.5 py-1 rounded-md bg-secondary text-foreground hover:bg-foreground hover:text-background border border-border transition-colors';
+  'text-xs font-medium px-2.5 py-1 rounded-md bg-secondary text-foreground hover:bg-foreground hover:text-background border border-border transition-colors';
 
 export interface ScanNetworkButtonProps {
   t: TFunction;
@@ -144,7 +144,7 @@ export function ConnectedPrinters({
                     {p.name}
                   </span>
                   {p.detail && (
-                    <span className="text-[11px] text-muted-foreground block truncate font-mono">
+                    <span className="text-xs text-muted-foreground block truncate font-mono">
                       {p.detail}
                     </span>
                   )}

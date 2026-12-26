@@ -21,7 +21,7 @@ export function DangerZonePanel({
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 relative overflow-hidden">
         <div className="relative z-10 space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-destructive flex items-center gap-2 mb-1">
+            <h3 className="text-sm font-semibold text-bad flex items-center gap-2 mb-1">
               <AlertTriangle size={16} />
               {t('settings.dangerZone')}
             </h3>
@@ -34,7 +34,7 @@ export function DangerZonePanel({
                 <h4 className="text-xs font-semibold text-foreground">
                   {t('settings.deleteAllTransactions')}
                 </h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {t('settings.deleteAllTransactionsHint')}
                 </p>
               </div>
@@ -52,7 +52,7 @@ export function DangerZonePanel({
                 <h4 className="text-xs font-semibold text-foreground">
                   {t('settings.resetToDefaults')}
                 </h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {t('settings.resetToDefaultsHint')}
                 </p>
               </div>

@@ -132,7 +132,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                   className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-xs text-foreground focus:outline-none focus:border-foreground"
                 />
                 <div className="flex items-center gap-1.5 bg-background border border-border rounded-lg px-2 py-1">
-                  <label className="text-[10px] uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
+                  <label className="text-xs uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
                     <input
                       type="checkbox"
                       checked={(group.minSelections ?? 0) > 0}
@@ -145,7 +145,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                   </label>
                 </div>
                 <div className="flex items-center gap-1.5 bg-background border border-border rounded-lg px-2 py-1">
-                  <label className="text-[10px] uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
+                  <label className="text-xs uppercase font-mono text-muted-foreground cursor-pointer flex items-center gap-1">
                     <input
                       type="checkbox"
                       checked={(group.maxSelections ?? 1) > 1}
@@ -179,7 +179,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                       className="flex-1 bg-background border border-border rounded-md px-2.5 py-1 text-xs text-foreground focus:outline-none focus:border-foreground"
                     />
                     <div className="relative w-28">
-                      <span className="absolute inset-y-0 start-2 flex items-center text-[10px] text-muted-foreground font-mono">
+                      <span className="absolute inset-y-0 start-2 flex items-center text-xs text-muted-foreground font-mono">
                         +{settings.currency}
                       </span>
                       <input
@@ -209,7 +209,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                 <button
                   type="button"
                   onClick={() => addOption(group.id)}
-                  className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors pt-1"
+                  className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors pt-1"
                 >
                   <Plus size={11} />
                   <span>{t('inventory.addOption')}</span>

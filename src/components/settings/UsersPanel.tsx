@@ -30,11 +30,11 @@ export function UsersPanel({
   };
   const roleStyle: Record<UserAccount['role'], string> = {
     admin:
-      'text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-foreground/10 text-foreground border-foreground/20',
+      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-foreground/10 text-foreground border-foreground/20',
     manager:
-      'text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-amber-500/10 text-warn border-amber-500/20',
     cashier:
-      'text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border',
+      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border',
   };
 
   return (
@@ -73,7 +73,7 @@ export function UsersPanel({
                     {u.name}
                   </span>
                   {currentUser?.id === u.id && (
-                    <span className="text-[10px] uppercase font-semibold text-foreground bg-foreground/10 px-1.5 py-px rounded border border-foreground/20">
+                    <span className="text-xs uppercase font-semibold text-foreground bg-foreground/10 px-1.5 py-px rounded border border-foreground/20">
                       {t('settings.youBadge')}
                     </span>
                   )}
@@ -81,7 +81,7 @@ export function UsersPanel({
                 <div className="flex items-center gap-2 mt-1">
                   <span className={roleStyle[u.role]}>{roleLabel[u.role]}</span>
                   <span
-                    className={`text-[10px] font-mono uppercase ${u.active ? 'text-emerald-500' : 'text-muted-foreground'}`}
+                    className={`text-xs font-mono uppercase ${u.active ? 'text-good' : 'text-muted-foreground'}`}
                   >
                     {u.active ? t('settings.statusActive') : t('settings.statusInactive')}
                   </span>

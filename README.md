@@ -357,6 +357,8 @@ the app. It is saved on the terminal with every change and rebuilt from the curr
 opens again, so a price or stock level that moved in between is applied, and the operator is told which items
 changed.
 
+Removing a line, taking its quantity below one, or clearing the cart shows **Undo** in the cart for eight seconds.
+
 If a different operator unlocks the till, the register asks whether to continue the open sale or put it on hold.
 On hold it joins the parked orders under the name of whoever left it. Like them, it is not cloud-synced.
 
@@ -504,7 +506,8 @@ nothing will now tell you when one breaks — so they are listed here rather tha
 Before opening a pull request:
 
 ```bash
-npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run build && npm run perf:check
+npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run check:design && npm run build && npm run perf:check
+npm run check:touch
 ```
 
 CI runs exactly that on every pull request (the `verify` job), and a release
@@ -521,7 +524,22 @@ cashier does.
 
 `npm run check:money` runs the app's own sale, refund, table-bill and shift code: random sales
 returned piece by piece, points spent twice, a refund made in a later shift. It needs nothing
-installed beyond the project, and it is the only app test there is.
+installed beyond the project.
+
+### Sizes and colours
+
+A till is worked with a finger, often without looking, so everything that can be pressed is at least
+44 × 44 pixels, no text is under 12, and text stands out from its background by at least 4.5 to 1.
+
+- **Sizes** come from one rule in `src/index.css`, under "Sizes for fingers and eyes", so a new button has them
+  without asking. The action a screen or window exists for takes `btn-main`, which is 56 high, and a button
+  that is only an icon takes `icon-btn`.
+- **Coloured words** use `text-good`, `text-warn`, `text-bad`, `text-info` or `text-special`. Each is readable
+  on the canvas, on a card and on its own pale tint, in both themes.
+
+`npm run check:design` reads the source for anything that breaks this. `npm run check:touch` opens the app on a
+sample shop at 1024 × 768 and measures every screen, in Arabic and English, light and dark. On Linux without a
+screen, run it as `xvfb-run -a npm run check:touch`.
 
 ---
 
@@ -536,6 +554,8 @@ installed beyond the project, and it is the only app test there is.
 | `lint`                    | `tsc --noEmit && eslint .`                            |
 | `check:locales`           | English and Arabic keys match, and every key resolves |
 | `check:money`             | Sales, refunds, table bills and shifts always add up  |
+| `check:design`            | No small text, small button or pale colour in `src/`  |
+| `check:touch`             | The same, measured on every screen of the running app |
 | `format` / `format:check` | Prettier                                              |
 | `perf:check`              | Assert the initial JS and CSS gzip budgets            |
 | `electron:dev`            | Vite + Electron together                              |

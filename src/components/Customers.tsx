@@ -155,7 +155,7 @@ export default function Customers() {
     if (points >= 100)
       return {
         name: t('customers.tierGold'),
-        badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+        badge: 'bg-amber-500/10 text-warn border-amber-500/20',
       };
     return {
       name: t('customers.tierSilver'),
@@ -266,7 +266,7 @@ export default function Customers() {
           ) : (
             <div
               id="crm-grid"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-4"
+              className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-3 pb-4"
             >
               {sortedAndFilteredCustomers.map((cust) => {
                 const tier = getCustomerTier(cust.points);
@@ -299,10 +299,10 @@ export default function Customers() {
                         {initials}
                       </div>
                       <div className="space-y-0.5 min-w-0 flex-1">
-                        <h4 className="font-semibold text-foreground text-xs sm:text-sm truncate">
+                        <h4 className="font-semibold text-foreground text-base truncate">
                           {cust.name}
                         </h4>
-                        <div className="flex flex-col space-y-0.5 text-[11px] text-muted-foreground">
+                        <div className="flex flex-col space-y-0.5 text-xs text-muted-foreground">
                           {cust.email && (
                             <span className="flex items-center gap-1 truncate">
                               <Mail size={11} className="text-muted-foreground shrink-0" />
@@ -319,10 +319,10 @@ export default function Customers() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-auto pt-3 border-t border-border">
+                    <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-border">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${tier.badge}`}
+                          className={`text-xs uppercase font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${tier.badge}`}
                         >
                           {tier.name}
                         </span>
@@ -330,7 +330,7 @@ export default function Customers() {
                           <span className="font-mono num font-semibold text-xs text-foreground">
                             {cust.points}
                           </span>
-                          <span className="text-[9px] text-muted-foreground font-mono uppercase">
+                          <span className="text-xs text-muted-foreground font-mono uppercase">
                             {t('customers.pointsShort')}
                           </span>
                         </div>
@@ -384,7 +384,7 @@ export default function Customers() {
                   <h3 className="font-semibold text-foreground text-sm leading-tight">
                     {activeCustomer.name}
                   </h3>
-                  <span className="text-[11px] font-mono text-muted-foreground mt-0.5 block">
+                  <span className="text-xs font-mono text-muted-foreground mt-0.5 block">
                     {t('common.id', { id: activeCustomer.id.substring(0, 8) })}
                   </span>
                 </div>
@@ -401,7 +401,7 @@ export default function Customers() {
             <div className="flex-1 p-4 overflow-y-auto space-y-5 scrollbar-none">
               <div id="crm-stats-block" className="grid grid-cols-2 gap-2">
                 <div className="bg-secondary/40 border border-border rounded-lg p-3 text-center">
-                  <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider block mb-1">
+                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
                     {t('customers.totalSpent')}
                   </span>
                   <p className="font-mono num font-semibold text-sm sm:text-base text-foreground">
@@ -410,7 +410,7 @@ export default function Customers() {
                   </p>
                 </div>
                 <div className="bg-secondary/40 border border-border rounded-lg p-3 text-center">
-                  <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider block mb-1">
+                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
                     {t('customers.orderCount')}
                   </span>
                   <p className="font-mono num font-semibold text-sm sm:text-base text-foreground">
@@ -418,7 +418,7 @@ export default function Customers() {
                   </p>
                 </div>
                 <div className="bg-secondary/60 border border-border rounded-lg p-3 text-center col-span-2">
-                  <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider block mb-1">
+                  <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider block mb-1">
                     {t('customers.averageTicketValue')}
                   </span>
                   <p className="font-mono num font-semibold text-base sm:text-lg text-foreground">
@@ -429,7 +429,7 @@ export default function Customers() {
               </div>
 
               <div className="space-y-2.5">
-                <h4 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider font-mono flex items-center gap-1.5 pb-2 border-b border-border">
+                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono flex items-center gap-1.5 pb-2 border-b border-border">
                   <ShoppingBag size={13} /> {t('customers.purchaseHistoryLog')}
                 </h4>
                 {activeCustomerTransactions.length === 0 ? (
@@ -450,7 +450,7 @@ export default function Customers() {
                             <span className="font-mono num font-medium text-foreground text-xs block">
                               #{tx.id.substring(0, 8)}
                             </span>
-                            <span className="text-[10px] text-muted-foreground mt-0.5 block font-mono">
+                            <span className="text-xs text-muted-foreground mt-0.5 block font-mono">
                               {showDate(tx.date)}
                             </span>
                           </div>
@@ -460,10 +460,10 @@ export default function Customers() {
                               {fmtAmount(tx.total)}
                             </span>
                             <span
-                              className={`text-[9px] uppercase font-semibold px-1 py-px rounded border ${
+                              className={`text-xs uppercase font-semibold px-1 py-px rounded border ${
                                 tx.status === 'refunded'
-                                  ? 'bg-destructive/10 text-destructive border-destructive/20'
-                                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                  ? 'bg-destructive/10 text-bad border-destructive/20'
+                                  : 'bg-emerald-500/10 text-good border-emerald-500/20'
                               }`}
                             >
                               {tx.status === 'refunded'
@@ -639,7 +639,7 @@ export default function Customers() {
               className="bg-card border border-border rounded-xl shadow-xl max-w-sm w-full overflow-hidden"
             >
               <div className="p-5 flex flex-col items-center text-center">
-                <div className="size-11 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mb-3">
+                <div className="size-11 bg-destructive/10 text-bad rounded-full flex items-center justify-center mb-3">
                   <AlertTriangle size={22} />
                 </div>
                 <h3 id="crm-delete-title" className="text-base font-semibold text-foreground mb-1">

@@ -96,7 +96,7 @@ export function InventoryProductsTab({
         <div className="flex items-center gap-2">
           <label
             htmlFor="filter-category-select"
-            className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider font-mono"
+            className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono"
           >
             {t('inventory.category')}
           </label>
@@ -117,7 +117,7 @@ export function InventoryProductsTab({
 
         {/* Stock status filter */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider font-mono">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             {t('inventory.stockLevel')}
           </span>
           <div className="flex bg-muted/60 p-0.5 rounded-lg border border-border">
@@ -135,7 +135,7 @@ export function InventoryProductsTab({
               onClick={() => onStockFilterChange('low')}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 stockFilter === 'low'
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold shadow-2xs'
+                  ? 'bg-amber-500/15 text-warn font-semibold shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -145,7 +145,7 @@ export function InventoryProductsTab({
               onClick={() => onStockFilterChange('out')}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 stockFilter === 'out'
-                  ? 'bg-destructive/15 text-destructive font-semibold shadow-2xs'
+                  ? 'bg-destructive/15 text-bad font-semibold shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -163,7 +163,7 @@ export function InventoryProductsTab({
         <div className="flex-1 overflow-y-auto">
           <table id="inventory-table" className="w-full text-start border-collapse table-fixed">
             <thead>
-              <tr className="bg-muted/70 text-muted-foreground text-[11px] font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-xs">
+              <tr className="bg-muted/70 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-xs">
                 <th className="py-3 px-4 w-1/4">{t('inventory.productDetails')}</th>
                 <th
                   className="p-3 w-1/8"
@@ -219,7 +219,7 @@ export function InventoryProductsTab({
                     {t('inventory.stock')} <ArrowUpDown size={11} />
                   </button>
                 </th>
-                <th className="p-3 w-20 text-center">{t('inventory.actions')}</th>
+                <th className="p-3 w-28 text-center">{t('inventory.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-xs text-foreground">
@@ -263,7 +263,7 @@ export function InventoryProductsTab({
                           <span className="font-medium block truncate text-foreground text-xs">
                             {prod.name}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground block mt-0.5">
+                          <span className="text-xs font-mono text-muted-foreground block mt-0.5">
                             {t('inventory.thresholdAlert')}: {prod.minStock}
                           </span>
                         </div>
@@ -272,7 +272,7 @@ export function InventoryProductsTab({
                         {prod.sku}
                       </td>
                       <td className="p-3">
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded border border-border bg-muted/60 text-foreground">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded border border-border bg-muted/60 text-foreground">
                           {getProductCategoryName(prod.category)}
                         </span>
                       </td>
@@ -285,13 +285,7 @@ export function InventoryProductsTab({
                         {fmtAmount(prod.cost)}
                       </td>
                       <td className="p-3 text-end font-mono font-medium">
-                        <span
-                          className={
-                            margin >= 50
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-muted-foreground'
-                          }
-                        >
+                        <span className={margin >= 50 ? 'text-good' : 'text-muted-foreground'}>
                           {margin.toFixed(0)}%
                         </span>
                       </td>
@@ -300,9 +294,9 @@ export function InventoryProductsTab({
                           <div
                             className={`px-2 py-0.5 rounded-full font-mono text-xs inline-flex items-center gap-1 border ${
                               isOut
-                                ? 'bg-destructive/10 text-destructive border-destructive/20'
+                                ? 'bg-destructive/10 text-bad border-destructive/20'
                                 : isLow
-                                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                                  ? 'bg-amber-500/10 text-warn border-amber-500/20'
                                   : 'bg-muted text-foreground border-border'
                             }`}
                           >
@@ -311,8 +305,8 @@ export function InventoryProductsTab({
                           </div>
                         </div>
                       </td>
-                      <td className="p-3">
-                        <div className="flex items-center justify-center gap-1">
+                      <td className="px-2">
+                        <div className="flex items-center justify-center">
                           <button
                             onClick={() => onEditProduct(prod)}
                             aria-label={t('inventory.editCatalogProduct')}

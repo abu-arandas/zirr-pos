@@ -81,7 +81,7 @@ export function AddCustomerModal({
                 <div key={label}>
                   <label
                     htmlFor={`customer-field-${label}`}
-                    className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block mb-1"
+                    className="text-xs font-medium text-muted-foreground uppercase tracking-wider block mb-1"
                   >
                     {label}
                   </label>

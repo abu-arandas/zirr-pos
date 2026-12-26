@@ -33,7 +33,7 @@ export function DeleteTransactionsModal({
         exit={{ scale: 0.95, opacity: 0 }}
         className="bg-card border border-border max-w-sm w-full p-6 text-center rounded-2xl shadow-xl"
       >
-        <div className="size-12 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto mb-3">
+        <div className="size-12 bg-destructive/10 text-bad rounded-full flex items-center justify-center mx-auto mb-3">
           <AlertTriangle size={24} />
         </div>
         <h3 id="delete-tx-title" className="text-base font-semibold text-foreground mb-1.5">

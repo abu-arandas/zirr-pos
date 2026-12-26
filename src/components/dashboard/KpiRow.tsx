@@ -85,7 +85,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
                 <ArrowDownRight size={13} className="me-0.5" /> {t('dashboard.belowAvg')}
               </span>
             )}
-            <span className="text-muted-foreground font-mono text-[11px] whitespace-nowrap">
+            <span className="text-muted-foreground font-mono text-xs whitespace-nowrap">
               {t('dashboard.vsAvg', {
                 amount: `${currency}${kpis.avgDailyRevenue.toFixed(0)}`,
               })}
@@ -113,7 +113,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
             <span className="badge badge-blue px-2 py-0.5">
               {t('dashboard.margin').replace(':', '')} {margin}%
             </span>
-            <span className="text-muted-foreground font-mono text-[11px]">
+            <span className="text-muted-foreground font-mono text-xs">
               {t('dashboard.exclTax')}
             </span>
             {/* The margin above is AFTER these came off. A thin day looks the

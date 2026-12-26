@@ -66,7 +66,7 @@ export function PaymentMethodsPanel({
                   }
                 />
               </div>
-              <span className="text-[11px] text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground font-mono">
                 {t('dashboard.percentOfTotal', { percent: pct.toFixed(1) })}
               </span>
             </div>

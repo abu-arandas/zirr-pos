@@ -64,23 +64,23 @@ export function SupabasePanel({
           {t('settings.supabaseConfig')}
         </h3>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground uppercase">
+          <span className="text-xs font-mono text-muted-foreground uppercase">
             {t('settings.status')}
           </span>
           {supabaseConfig.status === 'connected' && (
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 flex items-center gap-1.5">
+            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-emerald-500/10 text-good border-emerald-500/20 flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-emerald-500"></span>
               {t('settings.statusConnected')}
             </span>
           )}
           {supabaseConfig.status === 'disconnected' && (
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border flex items-center gap-1.5">
+            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-muted-foreground"></span>
               {t('settings.statusDisconnected')}
             </span>
           )}
           {supabaseConfig.status === 'error' && (
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/20 flex items-center gap-1.5">
+            <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-destructive/10 text-bad border-destructive/20 flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-destructive"></span>
               {t('settings.statusError')}
             </span>
@@ -90,7 +90,7 @@ export function SupabasePanel({
 
       <div className="p-5 space-y-5">
         <div className="rounded-xl border border-border p-4 bg-secondary/15 flex flex-wrap items-center gap-3">
-          <p className="flex-1 min-w-[14rem] text-[11px] text-muted-foreground leading-relaxed">
+          <p className="flex-1 min-w-[14rem] text-xs text-muted-foreground leading-relaxed">
             {zirr ? t('settings.zirrCloudActive') : t('settings.zirrCloudHint')}
           </p>
           <button
@@ -150,7 +150,7 @@ export function SupabasePanel({
         </div>
 
         <div className="rounded-xl border border-border p-4 bg-secondary/15">
-          <p className="text-[11px] text-muted-foreground mb-3">{t('settings.deviceAuthHint')}</p>
+          <p className="text-xs text-muted-foreground mb-3">{t('settings.deviceAuthHint')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label
@@ -207,7 +207,7 @@ export function SupabasePanel({
             onChange={(e) => onSbStoreIdChange(e.target.value)}
             className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
           />
-          <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+          <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
             {t('settings.storeIdHint')}
           </p>
         </div>
@@ -219,7 +219,7 @@ export function SupabasePanel({
                 <Store size={14} className="text-muted-foreground" />
                 {t('settings.startShopTitle')}
               </h4>
-              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 {t('settings.startShopHint')}
               </p>
             </div>
@@ -272,13 +272,13 @@ export function SupabasePanel({
             type="checkbox"
             checked={sbEnabled}
             onChange={(e) => onToggleEnabled(e.target.checked)}
-            className="mt-0.5 size-4 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+            className="mt-0.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <div>
             <span className="block text-xs font-semibold text-foreground">
               {t('settings.enableSync')}
             </span>
-            <span className="block text-[11px] text-muted-foreground mt-0.5">
+            <span className="block text-xs text-muted-foreground mt-0.5">
               {t('settings.enableSyncHint')}
             </span>
           </div>

@@ -7,16 +7,16 @@ import { CreditCard, DollarSign, Smartphone, Gift, Award } from 'lucide-react';
 export function PaymentIcon({ method }: { method: string }) {
   switch (method) {
     case 'card':
-      return <CreditCard size={13} className="text-blue-400" />;
+      return <CreditCard size={13} className="text-info" />;
     case 'cash':
-      return <DollarSign size={13} className="text-emerald-400" />;
+      return <DollarSign size={13} className="text-good" />;
     case 'mobile':
-      return <Smartphone size={13} className="text-purple-400" />;
+      return <Smartphone size={13} className="text-special" />;
     case 'gift':
-      return <Gift size={13} className="text-amber-400" />;
+      return <Gift size={13} className="text-warn" />;
     case 'loyalty':
-      return <Award size={13} className="text-emerald-400" />;
+      return <Award size={13} className="text-good" />;
     default:
-      return <CreditCard size={13} className="text-slate-500 dark:text-slate-400" />;
+      return <CreditCard size={13} className="text-muted-foreground" />;
   }
 }

@@ -49,9 +49,7 @@ export function TransactionDetailPanel({
         <div className="flex items-center space-x-2">
           <Check
             size={16}
-            className={
-              isRefunded ? 'text-destructive' : isPartial ? 'text-amber-500' : 'text-emerald-500'
-            }
+            className={isRefunded ? 'text-bad' : isPartial ? 'text-warn' : 'text-good'}
           />
           <span className="font-sans font-semibold text-sm text-foreground">
             {isRefunded
@@ -73,7 +71,7 @@ export function TransactionDetailPanel({
       <div className="flex-1 p-5 overflow-y-auto bg-muted/20 flex flex-col justify-between scrollbar-none relative">
         <div
           id="audit-receipt-mockup"
-          className="bg-card text-foreground border border-border rounded-xl p-5 shadow-2xs font-mono text-[11px] relative z-10"
+          className="bg-card text-foreground border border-border rounded-xl p-5 shadow-2xs font-mono text-xs relative z-10"
         >
           <div className="text-center border-b border-dashed border-border pb-4 mb-4">
             <div className="flex justify-center mb-2">
@@ -90,8 +88,8 @@ export function TransactionDetailPanel({
             <h4 className="font-bold text-foreground text-xs uppercase tracking-wider">
               {settings.storeName}
             </h4>
-            <p className="text-[10px] text-muted-foreground mt-0.5">{settings.storeAddress}</p>
-            <p className="text-[10px] text-muted-foreground">{settings.storePhone}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{settings.storeAddress}</p>
+            <p className="text-xs text-muted-foreground">{settings.storePhone}</p>
           </div>
 
           <div className="space-y-1.5 border-b border-dashed border-border pb-4 mb-4">
@@ -100,7 +98,7 @@ export function TransactionDetailPanel({
               <span>{showDateTime(transaction.date)}</span>
             </div>
             {isRefunded && transaction.refundDate && (
-              <div className="flex justify-between text-destructive font-semibold">
+              <div className="flex justify-between text-bad font-semibold">
                 <span>{t('history.refunded').toUpperCase()}:</span>
                 <span>{showDate(transaction.refundDate)}</span>
               </div>
@@ -126,7 +124,7 @@ export function TransactionDetailPanel({
           </div>
 
           <div className="space-y-2 border-b border-dashed border-border pb-4 mb-4">
-            <div className="grid grid-cols-[1fr_2rem_5.5rem] text-muted-foreground font-semibold mb-1 text-[10px]">
+            <div className="grid grid-cols-[1fr_2rem_5.5rem] text-muted-foreground font-semibold mb-1 text-xs">
               <span>{t('history.colItem')}</span>
               <span className="text-center">{t('history.colQty')}</span>
               <span className="text-end whitespace-nowrap">{t('history.colTotal')}</span>
@@ -156,7 +154,7 @@ export function TransactionDetailPanel({
               </span>
             </div>
             {transaction.discount > 0 && (
-              <div className="flex justify-between text-destructive">
+              <div className="flex justify-between text-bad">
                 <span>{t('history.discount')}</span>
                 <span className="num">
                   -{settings.currency}
@@ -180,7 +178,7 @@ export function TransactionDetailPanel({
             </div>
           </div>
 
-          <div className="space-y-1 text-center text-[10px] text-muted-foreground">
+          <div className="space-y-1 text-center text-xs text-muted-foreground">
             <p>
               {t('history.paidVia', {
                 method: t(`history.method_${transaction.paymentMethod}`),

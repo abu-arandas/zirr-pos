@@ -19,8 +19,8 @@ const PRESENCE_DOT: Record<StorePresence, string> = {
 };
 
 const PRESENCE_BADGE: Record<StorePresence, string> = {
-  online: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-  stale: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+  online: 'text-good bg-emerald-500/10 border-emerald-500/20',
+  stale: 'text-warn bg-amber-500/10 border-amber-500/20',
   offline: 'text-muted-foreground bg-secondary/60 border-border',
 };
 
@@ -100,10 +100,10 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
+              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
                 {t('fleet.storesOnline')}
               </span>
-              <Radio size={16} className="text-emerald-500" />
+              <Radio size={16} className="text-good" />
             </div>
             <p className="font-mono num font-semibold text-foreground text-2xl">
               {summary.onlineCount}
@@ -115,19 +115,19 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
           </div>
           <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
+              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
                 {t('fleet.revenueToday')}
               </span>
-              <TrendingUp size={16} className="text-emerald-500" />
+              <TrendingUp size={16} className="text-good" />
             </div>
-            <p className="font-mono num font-semibold text-emerald-600 dark:text-emerald-400 text-2xl">
+            <p className="font-mono num font-semibold text-good text-2xl">
               {cur}
               {fmtAmount(summary.totalRevenue)}
             </p>
           </div>
           <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
+              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
                 {t('fleet.ordersToday')}
               </span>
               <StoreIcon size={16} className="text-foreground" />
@@ -163,7 +163,7 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
                       <span className="text-sm font-semibold text-foreground block truncate">
                         {s.storeName}
                       </span>
-                      <span className="text-[11px] font-mono text-muted-foreground">
+                      <span className="text-xs font-mono text-muted-foreground">
                         {s.lastSeenAt
                           ? `${t('fleet.lastSeen')} ${showDateTime(s.lastSeenAt)}`
                           : t('fleet.neverSeen')}
@@ -176,12 +176,12 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
                         {cur}
                         {fmtAmount(s.revenue)}
                       </span>
-                      <span className="text-[11px] font-mono text-muted-foreground">
+                      <span className="text-xs font-mono text-muted-foreground">
                         {s.orders} {t('fleet.ordersLabel')}
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border ${PRESENCE_BADGE[s.presence]}`}
+                      className={`text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${PRESENCE_BADGE[s.presence]}`}
                     >
                       {t(`fleet.presence_${s.presence}`)}
                     </span>

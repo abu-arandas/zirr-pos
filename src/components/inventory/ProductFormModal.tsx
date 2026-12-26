@@ -251,10 +251,7 @@ export function ProductFormModal({
                   }`}
                 />
                 {stockIsDerived && (
-                  <p
-                    id="form-prod-stock-derived"
-                    className="text-[11px] text-muted-foreground mt-1"
-                  >
+                  <p id="form-prod-stock-derived" className="text-xs text-muted-foreground mt-1">
                     {t('inventory.variantStockHint')}
                   </p>
                 )}

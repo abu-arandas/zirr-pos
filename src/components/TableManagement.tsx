@@ -9,6 +9,7 @@ import {
   Receipt,
   X,
   Check,
+  Pencil,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +58,8 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
     return () => clearInterval(timer);
   }, []);
   const [modalOpen, setModalOpen] = useState(false);
+  // Deleting a table is rare and cannot be taken back, so it is kept away from the buttons used all day.
+  const [isEditing, setIsEditing] = useState(false);
   // Focus trap, Escape-to-close and the dialog role, the same as every other
   // form dialog in the app. This one was a bare positioned div.
   const addTableModalRef = useModalA11y(modalOpen, () => setModalOpen(false));
@@ -102,26 +105,25 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
     switch (status) {
       case 'available':
         return {
-          badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+          badge: 'bg-emerald-500/10 text-good border-emerald-500/20',
           dot: 'bg-emerald-500',
           card: 'border-border hover:border-emerald-500/40',
         };
       case 'occupied':
         return {
-          badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+          badge: 'bg-blue-500/10 text-info border-blue-500/20',
           dot: 'bg-blue-500',
           card: 'border-blue-500/30 bg-blue-500/[0.02]',
         };
       case 'bill_requested':
         return {
-          badge:
-            'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 animate-pulse',
-          dot: 'bg-amber-500',
+          badge: 'bg-amber-500/10 text-warn border-amber-500/20',
+          dot: 'bg-amber-500 animate-pulse',
           card: 'border-amber-500/40 bg-amber-500/[0.02]',
         };
       case 'reserved':
         return {
-          badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+          badge: 'bg-purple-500/10 text-special border-purple-500/20',
           dot: 'bg-purple-500',
           card: 'border-purple-500/30 bg-purple-500/[0.02]',
         };
@@ -143,7 +145,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                 {t('tables.count', { count: stats.total })}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">{t('tables.subtitle')}</p>
+            <p className="text-xs text-muted-foreground">{t('tables.subtitle')}</p>
           </div>
         </div>
 
@@ -171,18 +173,29 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
           </div>
         </div>
 
-        <button
-          onClick={() => setModalOpen(true)}
-          className="btn-primary h-9 px-3.5 text-xs rounded-xl flex items-center gap-1.5 active:scale-[0.98]"
-        >
-          <Plus size={14} />
-          <span>{t('tables.addTable')}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            id="edit-tables-btn"
+            onClick={() => setIsEditing(!isEditing)}
+            aria-pressed={isEditing}
+            className="btn-secondary px-3.5 text-sm rounded-xl gap-1.5"
+          >
+            {isEditing ? <Check size={16} /> : <Pencil size={16} />}
+            <span>{isEditing ? t('tables.doneEditing') : t('tables.editTables')}</span>
+          </button>
+          <button
+            onClick={() => setModalOpen(true)}
+            className="btn-primary px-3.5 text-sm rounded-xl gap-1.5"
+          >
+            <Plus size={16} />
+            <span>{t('tables.addTable')}</span>
+          </button>
+        </div>
       </header>
 
       {/* Sections bar */}
       <div className="px-6 py-2.5 border-b border-border/70 bg-card/30 flex items-center gap-2 overflow-x-auto">
-        <span className="text-[11px] font-mono uppercase text-muted-foreground me-1">
+        <span className="text-xs font-mono uppercase text-muted-foreground me-1">
           {t('tables.section')}:
         </span>
         {sections.map((sec) => (
@@ -216,7 +229,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                   {/* Card top */}
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block">
+                      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">
                         {sectionLabel(table.section || DEFAULT_SECTION)}
                       </span>
                       <h3 className="font-semibold text-base text-foreground leading-snug">
@@ -225,7 +238,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${colors.badge}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${colors.badge}`}
                     >
                       <span className={`size-1.5 rounded-full ${colors.dot}`} />
                       {t(`tables.status_${table.status}`)}
@@ -276,90 +289,96 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                 </div>
 
                 {/* Actions Footer */}
-                <div className="mt-4 pt-2 flex flex-wrap items-center gap-1.5">
-                  {table.status === 'available' && (
+                {isEditing ? (
+                  <div className="mt-4 pt-2 flex">
                     <button
-                      onClick={() => {
-                        occupyTable(table.id);
-                        if (onSelectTableForRegister) onSelectTableForRegister(table);
+                      onClick={async () => {
+                        if (
+                          await askConfirmation(t('tables.deleteConfirm', { name: table.name }))
+                        ) {
+                          deleteTable(table.id);
+                        }
                       }}
-                      className="flex-1 whitespace-nowrap btn-primary h-8 px-2 rounded-lg text-xs font-medium"
+                      aria-label={`${t('tables.deleteTable')} — ${table.name}`}
+                      className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-destructive/30 text-sm font-medium text-bad hover:bg-destructive/10"
                     >
-                      <span>{t('tables.seatAndOrder')}</span>
+                      <Trash2 size={16} />
+                      {t('tables.deleteTable')}
                     </button>
-                  )}
-
-                  {table.status === 'occupied' && (
-                    <>
+                  </div>
+                ) : (
+                  <div className="mt-4 pt-2 flex flex-wrap items-center gap-1.5">
+                    {table.status === 'available' && (
                       <button
                         onClick={() => {
+                          occupyTable(table.id);
                           if (onSelectTableForRegister) onSelectTableForRegister(table);
                         }}
-                        className="flex-1 whitespace-nowrap btn-secondary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
+                        className="flex-1 whitespace-nowrap btn-primary px-2 rounded-lg text-sm font-medium"
                       >
-                        <Receipt size={12} />
-                        <span>{t('tables.viewAddItems')}</span>
+                        <span>{t('tables.seatAndOrder')}</span>
                       </button>
+                    )}
+
+                    {table.status === 'occupied' && (
+                      <>
+                        <button
+                          onClick={() => {
+                            if (onSelectTableForRegister) onSelectTableForRegister(table);
+                          }}
+                          className="flex-1 whitespace-nowrap btn-secondary rounded-lg text-sm font-medium flex items-center justify-center gap-1"
+                        >
+                          <Receipt size={16} />
+                          <span>{t('tables.viewAddItems')}</span>
+                        </button>
+                        <button
+                          onClick={() => requestBill(table.id)}
+                          className="px-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-warn hover:bg-amber-500/20 text-sm font-medium"
+                        >
+                          {t('tables.requestBill')}
+                        </button>
+                      </>
+                    )}
+
+                    {table.status === 'bill_requested' && (
+                      <>
+                        <button
+                          onClick={() => {
+                            if (onSelectTableForRegister) onSelectTableForRegister(table);
+                          }}
+                          className="flex-1 whitespace-nowrap btn-primary rounded-lg text-sm font-medium flex items-center justify-center gap-1"
+                        >
+                          <Receipt size={16} />
+                          <span>{t('tables.payCheck')}</span>
+                        </button>
+                        <button
+                          onClick={() => releaseTable(table.id)}
+                          className="px-2.5 rounded-lg border border-border hover:bg-secondary text-sm"
+                        >
+                          {t('tables.clear')}
+                        </button>
+                      </>
+                    )}
+
+                    {table.status === 'available' && (
                       <button
-                        onClick={() => requestBill(table.id)}
-                        className="px-2.5 h-8 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 text-xs font-medium"
+                        onClick={() => reserveTable(table.id)}
+                        className="px-2.5 rounded-lg border border-border hover:bg-secondary text-sm"
                       >
-                        {t('tables.requestBill')}
+                        {t('tables.reserve')}
                       </button>
-                    </>
-                  )}
+                    )}
 
-                  {table.status === 'bill_requested' && (
-                    <>
+                    {table.status === 'reserved' && (
                       <button
-                        onClick={() => {
-                          if (onSelectTableForRegister) onSelectTableForRegister(table);
-                        }}
-                        className="flex-1 whitespace-nowrap btn-primary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
+                        onClick={() => occupyTable(table.id)}
+                        className="flex-1 whitespace-nowrap btn-primary rounded-lg text-sm font-medium"
                       >
-                        <Receipt size={12} />
-                        <span>{t('tables.payCheck')}</span>
+                        {t('tables.seatReservation')}
                       </button>
-                      <button
-                        onClick={() => releaseTable(table.id)}
-                        className="px-2.5 h-8 rounded-lg border border-border hover:bg-secondary text-xs"
-                      >
-                        {t('tables.clear')}
-                      </button>
-                    </>
-                  )}
-
-                  {table.status === 'available' && (
-                    <button
-                      onClick={() => reserveTable(table.id)}
-                      className="px-2.5 h-8 rounded-lg border border-border hover:bg-secondary text-xs"
-                    >
-                      {t('tables.reserve')}
-                    </button>
-                  )}
-
-                  {table.status === 'reserved' && (
-                    <button
-                      onClick={() => occupyTable(table.id)}
-                      className="flex-1 whitespace-nowrap btn-primary h-8 rounded-lg text-xs font-medium"
-                    >
-                      {t('tables.seatReservation')}
-                    </button>
-                  )}
-
-                  <button
-                    onClick={async () => {
-                      if (await askConfirmation(t('tables.deleteConfirm', { name: table.name }))) {
-                        deleteTable(table.id);
-                      }
-                    }}
-                    title={t('tables.deleteTable')}
-                    aria-label={t('tables.deleteTable')}
-                    className="size-8 inline-flex items-center justify-center rounded-lg border border-transparent hover:border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
+                    )}
+                  </div>
+                )}
               </motion.div>
             );
           })}

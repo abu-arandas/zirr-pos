@@ -55,7 +55,7 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
           <span className="font-mono font-semibold text-xl text-foreground block">
             {report.countByStatus.draft + report.countByStatus.ordered}
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-xs font-mono text-muted-foreground">
             {report.countByStatus.received} {t('dashboard.poReceivedCount')}
           </span>
         </div>
@@ -87,7 +87,7 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
                       {currency}
                       {fmtAmount(s.received)}
                       {s.outstanding > 0 && (
-                        <span className="text-muted-foreground ms-1.5 text-[11px]">
+                        <span className="text-muted-foreground ms-1.5 text-xs">
                           +{currency}
                           {fmtAmount(s.outstanding)}
                         </span>
@@ -105,7 +105,7 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
                         }
                       />
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                    <span className="text-xs font-mono text-muted-foreground shrink-0">
                       {s.orders} {t('dashboard.poOrdersLabel')}
                     </span>
                   </div>

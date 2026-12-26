@@ -75,7 +75,7 @@ export function BusinessProfilePanel({ t, profile, onChange }: BusinessProfilePa
               type="checkbox"
               checked={isModuleEnabled(profile, module)}
               onChange={(e) => onChange(withModule(profile, module, e.target.checked))}
-              className="size-4 mt-0.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+              className="mt-0.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
             />
             <span>
               <span className="block text-xs font-medium text-foreground">

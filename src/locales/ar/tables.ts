@@ -29,6 +29,8 @@ export const tables = {
   seatAndOrder: 'إجلاس وطلب',
   requestBill: 'الفاتورة',
   deleteTable: 'حذف الطاولة',
+  editTables: 'تعديل الطاولات',
+  doneEditing: 'تم',
   deleteConfirm: 'حذف {{name}}؟',
   nameLabel: 'اسم الطاولة أو رقمها *',
   namePlaceholder: 'مثال: طاولة 12 أو التراس 4',

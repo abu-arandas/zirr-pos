@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
-import { Search, X, LayoutGrid, GripHorizontal, Check } from 'lucide-react';
+import { Search, X, LayoutGrid, GripHorizontal } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product, ProductVariant, SelectedModifier, StoreSettings } from '../types';
 import { useProductStore } from '../stores/productStore';
@@ -126,34 +126,33 @@ const SortableProductCard = memo(function SortableProductCard({
   const showProductImages = useSettingsStore((s) => s.showProductImages);
   const { t } = useTranslation();
 
-  const badges = (
+  const badges = (isOutOfStock || isLowStock || variantCount > 0) && (
     <>
       {isOutOfStock && (
-        <span className="bg-destructive text-destructive-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">
+        <span className="bg-destructive text-destructive-foreground text-xs font-semibold px-1.5 py-0.5 rounded">
           {t('register.outOfStock')}
         </span>
       )}
       {!isOutOfStock && isLowStock && (
-        <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase">
+        <span className="bg-card text-warn border border-warn/40 text-xs font-semibold px-1.5 py-0.5 rounded">
           {t('register.onlyLeft', { count: prod.stock })}
         </span>
       )}
       {variantCount > 0 && (
-        <span className="bg-background/80 backdrop-blur-xs text-foreground border border-border text-[9px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wider">
+        <span className="bg-background/80 backdrop-blur-xs text-foreground border border-border text-xs font-medium px-1.5 py-0.5 rounded">
           {t('register.variantOptionsCount', { count: variantCount })}
         </span>
       )}
-      {cartQty > 0 && !isEditMode && (
-        <motion.span
-          initial={{ scale: 0, rotate: -10 }}
-          animate={{ scale: 1, rotate: 0 }}
-          className="flex items-center gap-1 bg-foreground text-background text-[9px] font-semibold px-1.5 py-0.5 rounded-full shadow-xs"
-        >
-          <Check size={9} className="stroke-3" />
-          {cartQty}
-        </motion.span>
-      )}
     </>
+  );
+  const inCart = cartQty > 0 && !isEditMode && (
+    <motion.span
+      initial={{ scale: 0, rotate: -10 }}
+      animate={{ scale: 1, rotate: 0 }}
+      className="num min-w-6 h-6 flex items-center justify-center bg-foreground text-background text-xs font-semibold px-1.5 rounded-full shadow-xs"
+    >
+      {cartQty}
+    </motion.span>
   );
 
   return (
@@ -215,11 +214,12 @@ const SortableProductCard = memo(function SortableProductCard({
           }
         : {})}
     >
-      {/* On a photo the badges sit over it. Without one they share a line with the
-          category, which they used to cover. */}
+      {/* On a photo the badges sit over it. Without one they take the place of the category: a warning
+          matters more, and there is room for one of the two. */}
       {showProductImages && (
         <div className="absolute top-2 inset-s-2 z-20 flex flex-col items-start gap-1">
           {badges}
+          {inCart}
         </div>
       )}
 
@@ -257,30 +257,32 @@ const SortableProductCard = memo(function SortableProductCard({
       <div className="p-3 flex-1 flex flex-col justify-between pointer-events-none">
         <div>
           <div
-            className={`flex items-start justify-between gap-1.5 mb-1 min-h-4.5 ${isEditMode ? 'pe-6' : ''}`}
+            className={`flex items-center justify-between gap-1.5 mb-1 min-h-6 ${isEditMode ? 'pe-6' : ''}`}
           >
-            <span className="min-w-0 truncate text-[9px] leading-4.5 font-mono uppercase tracking-wider text-muted-foreground">
-              {t(`categories.${categoryName.toLowerCase()}`, { defaultValue: categoryName })}
-            </span>
-            {!showProductImages && (
-              <div className="shrink-0 flex flex-wrap items-center justify-end gap-1">{badges}</div>
+            {!showProductImages && badges ? (
+              <div className="min-w-0 flex flex-wrap items-center gap-1">{badges}</div>
+            ) : (
+              <span className="min-w-0 truncate text-xs text-muted-foreground">
+                {t(`categories.${categoryName.toLowerCase()}`, { defaultValue: categoryName })}
+              </span>
             )}
+            {!showProductImages && inCart}
           </div>
-          <h3 className="font-medium text-foreground text-[13px] tracking-tight line-clamp-2 leading-snug min-h-[2.4em]">
+          <h3 className="font-medium text-foreground text-base line-clamp-2 leading-snug min-h-[2.75em]">
             {prod.name}
           </h3>
         </div>
         <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-border">
-          <span className="font-mono font-semibold text-foreground text-sm tracking-tight num whitespace-nowrap">
+          <span className="font-semibold text-foreground text-base num whitespace-nowrap">
             {isPriceFrom && (
-              <span className="font-sans text-[9px] font-medium uppercase tracking-wider text-muted-foreground me-1">
+              <span className="text-xs font-medium text-muted-foreground me-1">
                 {t('register.priceFrom')}
               </span>
             )}
             {settings.currency}
             {fmtAmount(displayPrice)}
           </span>
-          <span className="min-w-0 truncate text-[9px] font-mono text-muted-foreground uppercase tracking-wider">
+          <span className="min-w-0 truncate text-xs font-mono text-muted-foreground uppercase">
             {prod.sku.split('-').slice(-1)[0]}
           </span>
         </div>
@@ -458,7 +460,7 @@ const ProductGrid = ({
               // the rest. The shortcut is isolated so it stays "Ctrl+K" in Arabic.
               title={t('register.searchHint')}
               placeholder={`${t('register.searchProducts')} \u2066(Ctrl+K)\u2069`}
-              className="input-shell w-full 2xl:w-60 ps-8 pe-7 py-1.5 rounded-lg text-xs"
+              className="input-shell w-full 2xl:w-60 ps-9 pe-11 rounded-lg text-sm"
             />
             <AnimatePresence>
               {search && (
@@ -468,9 +470,9 @@ const ProductGrid = ({
                   exit={{ opacity: 0, scale: 0.8 }}
                   onClick={() => setSearch('')}
                   aria-label={t('register.clearSearch')}
-                  className="absolute inset-e-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="icon-btn absolute inset-e-0 top-0 hover:text-foreground"
                 >
-                  <X size={12} />
+                  <X size={16} />
                 </motion.button>
               )}
             </AnimatePresence>
@@ -479,7 +481,7 @@ const ProductGrid = ({
           {/* Category pills. They wrap rather than scroll sideways, which hid whatever did not fit. */}
           <div
             id="category-pills"
-            className="order-last 2xl:order-none basis-full 2xl:basis-0 2xl:flex-1 min-w-0 max-h-24 flex flex-wrap items-center gap-1 overflow-y-auto"
+            className="order-last 2xl:order-none basis-full 2xl:basis-0 2xl:flex-1 min-w-0 max-h-[5.75rem] flex flex-wrap items-center gap-1 overflow-y-auto"
           >
             {[{ id: 'all', name: null }, ...categories].map((cat) => {
               const catId = cat.id;
@@ -495,7 +497,7 @@ const ProductGrid = ({
                   key={catId}
                   onClick={() => setSelectedCategory(catId)}
                   aria-pressed={isActive}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 whitespace-nowrap transition-colors ${
+                  className={`px-3 rounded-lg text-sm font-medium shrink-0 whitespace-nowrap transition-colors ${
                     isActive
                       ? 'bg-foreground text-background font-semibold shadow-2xs'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -539,10 +541,10 @@ const ProductGrid = ({
               className="h-64 flex flex-col items-center justify-center text-center"
             >
               <span className="text-5xl mb-4 animate-float-slow">🔍</span>
-              <p className="text-slate-600 dark:text-slate-400 text-sm font-semibold">
+              <p className="text-muted-foreground text-sm font-semibold">
                 {t('register.noProducts')}
               </p>
-              <p className="text-slate-600 dark:text-slate-400 text-xs mt-1">
+              <p className="text-muted-foreground text-xs mt-1">
                 {t('register.tryDifferentSearch')}
               </p>
             </motion.div>

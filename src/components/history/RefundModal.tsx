@@ -213,11 +213,11 @@ export function RefundModal({
                         {item.productName}
                       </h4>
                       {item.variantName && (
-                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {item.variantName}
                         </p>
                       )}
-                      <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
+                      <p className="text-xs text-muted-foreground mt-0.5 font-mono">
                         {settings.currency}
                         {fmtAmount(item.total / item.quantity)} {t('history.each')}
                       </p>
@@ -262,7 +262,7 @@ export function RefundModal({
               {renderRefundAmounts()}
               {needsOverride && (
                 <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4">
-                  <div className="flex items-center gap-2 text-destructive mb-2 font-medium text-xs">
+                  <div className="flex items-center gap-2 text-bad mb-2 font-medium text-xs">
                     <Lock size={14} /> {t('history.managerAuthRequired')}
                   </div>
                   <input
@@ -275,7 +275,7 @@ export function RefundModal({
                     className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground text-center tracking-widest font-mono text-sm focus:outline-none focus:border-foreground"
                   />
                   {overrideError && (
-                    <p className="text-xs text-destructive mt-1.5 text-center">{overrideError}</p>
+                    <p className="text-xs text-bad mt-1.5 text-center">{overrideError}</p>
                   )}
                 </div>
               )}

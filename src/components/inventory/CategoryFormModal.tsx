@@ -63,7 +63,7 @@ export function CategoryFormModal({
             htmlFor="new-cat-name-input"
             className="text-xs font-medium text-muted-foreground block mb-1.5"
           >
-            {t('inventory.categoryName')} *
+            {t('inventory.categoryName')}
           </label>
           <input
             id="new-cat-name-input"

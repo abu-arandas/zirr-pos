@@ -96,7 +96,7 @@ export function VariantPickerModal({
           <h3 id="variant-picker-title" className="font-semibold text-foreground text-sm truncate">
             {product.name}
           </h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{t('register.chooseVariant')}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t('register.chooseVariant')}</p>
         </div>
         <button
           onClick={onClose}
@@ -110,7 +110,7 @@ export function VariantPickerModal({
       <div className="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
         {types.map((type) => (
           <div key={type.id}>
-            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-2">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
               {type.name}
             </p>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={type.name}>
@@ -153,7 +153,7 @@ export function VariantPickerModal({
             {settings.currency}
             {fmtAmount(variantPrice(product, chosen))}
           </p>
-          <p className="text-[10px] text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground truncate">
             {chosen
               ? variantLabel(product, chosen) || product.sku
               : t('register.variantUnavailable')}

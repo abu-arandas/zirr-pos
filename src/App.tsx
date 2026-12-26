@@ -410,7 +410,7 @@ export default function App() {
               >
                 {settings.storeName}
               </h1>
-              <span className="text-[10px] uppercase font-mono font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border">
+              <span className="text-xs uppercase font-mono font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border">
                 {t(`storeAdmin.role_${currentUser.role}`)}
               </span>
             </div>
@@ -481,7 +481,7 @@ export default function App() {
                       </div>
                       {item.badge !== undefined && (
                         <span
-                          className={`font-mono text-[10px] px-1.5 py-px rounded-full font-medium ${
+                          className={`font-mono text-xs px-1.5 py-px rounded-full font-medium ${
                             isSel
                               ? 'bg-background/20 text-background'
                               : 'bg-muted text-muted-foreground border border-border'

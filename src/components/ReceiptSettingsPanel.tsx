@@ -184,7 +184,7 @@ export default function ReceiptSettingsPanel({
 
         {/* Field toggles */}
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
+          <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
             {t('receiptCfg.fields')}
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -194,7 +194,7 @@ export default function ReceiptSettingsPanel({
                   type="checkbox"
                   checked={Boolean(layout.show[key])}
                   onChange={(e) => setToggle(key, e.target.checked)}
-                  className="accent-foreground size-3.5 shrink-0 rounded border-border"
+                  className="accent-foreground shrink-0 rounded border-border"
                 />
                 <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate">
                   {t(`receiptCfg.tg_${key}`)}
@@ -207,7 +207,7 @@ export default function ReceiptSettingsPanel({
 
       {/* Live preview */}
       <div className="lg:sticky lg:top-0 self-start">
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+        <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
           <Eye size={12} /> {t('receiptCfg.preview')}
         </p>
         <div className="rounded-xl overflow-x-auto border border-border bg-white shadow-xs">
@@ -230,7 +230,7 @@ const INPUT =
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
       <div className="mt-1">{children}</div>

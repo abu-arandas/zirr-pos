@@ -36,18 +36,18 @@ function ElapsedTimer({ createdAt }: { createdAt: string }) {
   const secs = elapsedSeconds % 60;
   const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
-  let colorClass = 'text-emerald-500 border-emerald-500/20 bg-emerald-500/10';
+  let colorClass = 'text-good border-emerald-500/20 bg-emerald-500/10';
   if (mins >= 10) {
-    colorClass = 'text-rose-500 border-rose-500/30 bg-rose-500/10 animate-pulse';
+    colorClass = 'text-bad border-rose-500/30 bg-rose-500/10';
   } else if (mins >= 5) {
-    colorClass = 'text-amber-500 border-amber-500/20 bg-amber-500/10';
+    colorClass = 'text-warn border-amber-500/20 bg-amber-500/10';
   }
 
   return (
     <div
-      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-xs font-semibold ${colorClass}`}
+      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-sm font-semibold ${colorClass}`}
     >
-      <Clock size={12} />
+      <Clock size={14} className={mins >= 10 ? 'animate-pulse' : ''} />
       <span>{timeStr}</span>
     </div>
   );
@@ -135,7 +135,7 @@ export function KitchenDisplay() {
                 {t('kds.activeCount', { count: stats.total })}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">{t('kds.subtitle')}</p>
+            <p className="text-xs text-muted-foreground">{t('kds.subtitle')}</p>
           </div>
         </div>
 
@@ -212,7 +212,7 @@ export function KitchenDisplay() {
             <RotateCcw size={13} />
             <span>{t('kds.recall')}</span>
             {recentlyBumped.length > 0 && (
-              <span className="text-[10px] font-mono opacity-60">({recentlyBumped.length})</span>
+              <span className="text-xs font-mono">({recentlyBumped.length})</span>
             )}
           </button>
         </div>
@@ -221,7 +221,7 @@ export function KitchenDisplay() {
       {/* Stations bar (if stations are configured) */}
       {kitchenStations.length > 0 && (
         <div className="px-6 py-2 border-b border-border/60 bg-muted/20 flex items-center gap-2 overflow-x-auto">
-          <span className="text-[11px] font-mono uppercase text-muted-foreground me-1">
+          <span className="text-xs font-mono uppercase text-muted-foreground me-1">
             {t('kds.station')}:
           </span>
           <button
@@ -293,7 +293,7 @@ export function KitchenDisplay() {
                         </span>
                         {/* Order Type Badge */}
                         {ticket.orderType === 'dine_in' && (
-                          <span className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-info border border-blue-500/20">
                             <Utensils size={10} />
                             {ticket.tableNumber
                               ? t('kds.table', { number: ticket.tableNumber })
@@ -301,13 +301,13 @@ export function KitchenDisplay() {
                           </span>
                         )}
                         {ticket.orderType === 'takeaway' && (
-                          <span className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-warn border border-amber-500/20">
                             <ShoppingBag size={10} />
                             {t('kds.takeaway')}
                           </span>
                         )}
                         {ticket.orderType === 'delivery' && (
-                          <span className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                          <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-special border border-purple-500/20">
                             <Truck size={10} />
                             {t('kds.delivery')}
                           </span>
@@ -319,14 +319,14 @@ export function KitchenDisplay() {
 
                     {/* Customer & Server meta if present */}
                     {(ticket.customerName || ticket.serverName) && (
-                      <div className="px-3.5 py-1.5 border-b border-border/40 text-[11px] text-muted-foreground flex items-center justify-between">
+                      <div className="px-3.5 py-1.5 border-b border-border/40 text-xs text-muted-foreground flex items-center justify-between">
                         {ticket.customerName && (
                           <span className="truncate">
                             {t('kds.guest', { name: ticket.customerName })}
                           </span>
                         )}
                         {ticket.serverName && (
-                          <span className="truncate opacity-75">
+                          <span className="truncate">
                             {t('kds.server', { name: ticket.serverName })}
                           </span>
                         )}
@@ -338,37 +338,44 @@ export function KitchenDisplay() {
                       {ticket.items.map((item) => (
                         <div
                           key={item.id}
+                          role="checkbox"
+                          aria-checked={!!item.completed}
+                          aria-label={`${item.quantity} × ${item.productName}`}
+                          tabIndex={0}
                           onClick={() => toggleItemComplete(ticket.id, item.id)}
-                          className={`p-2 rounded-xl border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
-                            item.completed
-                              ? 'opacity-40 line-through bg-secondary/20'
-                              : 'bg-secondary/40'
+                          onKeyDown={(e) => {
+                            if (e.key !== 'Enter' && e.key !== ' ') return;
+                            e.preventDefault();
+                            toggleItemComplete(ticket.id, item.id);
+                          }}
+                          className={`min-h-11 p-2 rounded-xl border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
+                            item.completed ? 'line-through bg-secondary/20' : 'bg-secondary/40'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="size-6 rounded-md bg-foreground text-background font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                              <span className="size-7 rounded-md bg-foreground text-background font-mono text-base font-bold flex items-center justify-center shrink-0">
                                 {item.quantity}
                               </span>
                               <div>
-                                <h2 className="font-semibold text-xs text-foreground leading-snug">
+                                <h2 className="font-semibold text-base text-foreground leading-snug">
                                   {item.productName}
                                 </h2>
                                 {item.variantName && (
-                                  <span className="text-[11px] text-muted-foreground block">
+                                  <span className="text-xs text-muted-foreground block">
                                     {item.variantName}
                                   </span>
                                 )}
                               </div>
                             </div>
                             <div
-                              className={`size-5 rounded border flex items-center justify-center transition-colors ${
+                              className={`size-7 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${
                                 item.completed
                                   ? 'bg-primary border-primary text-primary-foreground'
                                   : 'border-border'
                               }`}
                             >
-                              {item.completed && <Check size={12} className="stroke-3" />}
+                              {item.completed && <Check size={16} className="stroke-3" />}
                             </div>
                           </div>
 
@@ -378,7 +385,7 @@ export function KitchenDisplay() {
                               {item.modifiers.map((m) => (
                                 <span
                                   key={m.optionId}
-                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-background border border-border text-foreground/90 font-medium"
+                                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-background border border-border text-foreground/90 font-medium"
                                 >
                                   +{m.optionName}
                                 </span>
@@ -387,15 +394,13 @@ export function KitchenDisplay() {
                           )}
 
                           {item.notes && (
-                            <p className="mt-1 ps-8 text-[11px] text-amber-500 italic">
-                              "{item.notes}"
-                            </p>
+                            <p className="mt-1 ps-8 text-xs text-warn italic">"{item.notes}"</p>
                           )}
                         </div>
                       ))}
 
                       {ticket.notes && (
-                        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
+                        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-warn text-xs">
                           <span className="font-semibold">{t('kds.note')}</span> {ticket.notes}
                         </div>
                       )}
@@ -405,9 +410,9 @@ export function KitchenDisplay() {
                     <div className="p-3 border-t border-border bg-card flex items-center gap-2">
                       <button
                         onClick={() => bumpTicket(ticket.id)}
-                        className={`flex-1 h-10 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+                        className={`btn-main flex-1 flex items-center justify-center transition-all active:scale-[0.98] ${
                           isReady
-                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                            ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm'
                             : isPreparing
                               ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
                               : 'btn-secondary'
@@ -415,19 +420,19 @@ export function KitchenDisplay() {
                       >
                         {isPending && (
                           <>
-                            <Flame size={14} />
+                            <Flame size={18} />
                             <span>{t('kds.startCooking')}</span>
                           </>
                         )}
                         {isPreparing && (
                           <>
-                            <CheckCircle2 size={14} />
+                            <CheckCircle2 size={18} />
                             <span>{t('kds.markReady')}</span>
                           </>
                         )}
                         {isReady && (
                           <>
-                            <Check size={14} className="stroke-3" />
+                            <Check size={18} className="stroke-3" />
                             <span>{t('kds.bumpComplete')}</span>
                           </>
                         )}

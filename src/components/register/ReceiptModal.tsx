@@ -139,19 +139,19 @@ export function ReceiptModal({
                     </div>
                   )}
                   {show.storeName && (
-                    <h4 className="font-bold text-slate-900 dark:text-white text-base uppercase tracking-widest">
+                    <h4 className="font-bold text-foreground text-base uppercase tracking-widest">
                       {settings.storeName}
                     </h4>
                   )}
                   {show.address && settings.storeAddress && (
-                    <p className="text-[10px] text-slate-500 mt-2">{settings.storeAddress}</p>
+                    <p className="text-xs text-muted-foreground mt-2">{settings.storeAddress}</p>
                   )}
                   {show.phone && settings.storePhone && (
-                    <p className="text-[10px] text-slate-500">{settings.storePhone}</p>
+                    <p className="text-xs text-muted-foreground">{settings.storePhone}</p>
                   )}
                 </div>
 
-                <div className="space-y-1.5 text-[10px] border-b border-dashed border-slate-300 dark:border-slate-700 pb-4">
+                <div className="space-y-1.5 text-xs border-b border-dashed border-slate-300 dark:border-slate-700 pb-4">
                   {show.date && (
                     <div className="flex justify-between">
                       <span>{t('history.date')}</span>
@@ -173,7 +173,7 @@ export function ReceiptModal({
                     </div>
                   )}
                   {show.customer && receipt.customerName && (
-                    <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-bold mt-1">
+                    <div className="flex justify-between text-good font-bold mt-1">
                       <span>{t('register.member')}:</span>
                       <span>{receipt.customerName}</span>
                     </div>
@@ -185,7 +185,7 @@ export function ReceiptModal({
                     <div key={idx}>
                       <div className="flex justify-between items-start gap-4">
                         <span className="flex-1 pe-2">
-                          <span className="opacity-70 me-1">{item.quantity}x</span>
+                          <span className="me-1">{item.quantity}x</span>
                           {item.variantName
                             ? `${item.productName} — ${item.variantName}`
                             : item.productName}
@@ -198,7 +198,7 @@ export function ReceiptModal({
                         )}
                       </div>
                       {show.itemUnitPrice && item.quantity > 1 && (
-                        <div className="text-[10px] opacity-60 ps-4">
+                        <div className="text-xs ps-4">
                           @ {settings.currency}
                           {fmtAmount(item.price)} {t('register.each')}
                         </div>
@@ -217,7 +217,7 @@ export function ReceiptModal({
                       </span>
                     </div>
                     {receipt.discount > 0 && (
-                      <div className="flex justify-between text-amber-700 dark:text-amber-400">
+                      <div className="flex justify-between text-warn">
                         <span>{t('register.discount').toUpperCase()}</span>
                         <span className="num">
                           -{settings.currency}
@@ -238,7 +238,7 @@ export function ReceiptModal({
                         {fmtAmount(receipt.tax)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-900 dark:text-white font-bold pt-3 border-t border-slate-300 dark:border-slate-700 mt-2 text-sm">
+                    <div className="flex justify-between text-foreground font-bold pt-3 border-t border-slate-300 dark:border-slate-700 mt-2 text-sm">
                       <span>{t('register.totalPaid')}:</span>
                       <span className="num">
                         {settings.currency}
@@ -246,7 +246,7 @@ export function ReceiptModal({
                       </span>
                     </div>
                     {receipt.discount > 0 && (
-                      <div className="text-center font-bold text-amber-700 dark:text-amber-400 border border-dashed border-amber-400/50 rounded py-1 mt-2">
+                      <div className="text-center font-bold text-warn border border-dashed border-amber-400/50 rounded py-1 mt-2">
                         {t('register.youSaved')} {settings.currency}
                         {fmtAmount(receipt.discount)}
                       </div>
@@ -255,7 +255,7 @@ export function ReceiptModal({
                 )}
 
                 {show.paymentDetails && (
-                  <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-4 space-y-1.5 text-[10px]">
+                  <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-4 space-y-1.5 text-xs">
                     <div className="flex justify-between">
                       <span>{t('register.method')}:</span>
                       <span className="uppercase font-bold">
@@ -271,7 +271,7 @@ export function ReceiptModal({
                             {fmtAmount(receipt.cashPaid || 0)}
                           </span>
                         </div>
-                        <div className="flex justify-between text-slate-900 dark:text-white font-bold">
+                        <div className="flex justify-between text-foreground font-bold">
                           <span>{t('register.change')}:</span>
                           <span>
                             {settings.currency}
@@ -284,14 +284,14 @@ export function ReceiptModal({
                 )}
 
                 {show.loyalty && receipt.customerName && (receipt.pointsEarned ?? 0) > 0 && (
-                  <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-bold">
+                  <div className="flex justify-between text-good font-bold">
                     <span>{t('register.pointsEarned')}:</span>
                     <span>{receipt.pointsEarned}</span>
                   </div>
                 )}
 
                 {resolvedLayout.footer && (
-                  <div className="text-center pt-5 border-t border-dashed border-slate-300 dark:border-slate-700 text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-center pt-5 border-t border-dashed border-slate-300 dark:border-slate-700 text-xs text-muted-foreground">
                     <p className="tracking-widest">{receiptFooter(resolvedLayout.footer)}</p>
                   </div>
                 )}
@@ -303,7 +303,7 @@ export function ReceiptModal({
                     </div>
                     <span
                       dir="ltr"
-                      className="font-mono text-[10px] tracking-wider text-center break-all text-slate-500"
+                      className="font-mono text-xs tracking-wider text-center break-all text-muted-foreground"
                     >
                       {receipt.id}
                     </span>
@@ -328,7 +328,7 @@ export function ReceiptModal({
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 onClick={onClose}
-                className="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold"
+                className="btn-primary btn-main w-full"
               >
                 {t('register.newSale')}
               </motion.button>

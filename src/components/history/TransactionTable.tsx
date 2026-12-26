@@ -43,18 +43,20 @@ export function TransactionTable({
       <div className="flex-1 overflow-y-auto scrollbar-none relative">
         <table id="history-table" className="w-full text-start border-collapse table-fixed">
           <thead className="sticky top-0 z-20">
-            <tr className="bg-muted/50 text-muted-foreground text-[11px] font-medium uppercase tracking-wider font-mono border-b border-border">
-              <th className="p-3 w-12 text-center">
-                <input
-                  type="checkbox"
-                  aria-label={t('history.selectAll')}
-                  className="rounded border-border text-foreground focus:ring-foreground cursor-pointer size-3.5"
-                  checked={
-                    filteredTransactions.length > 0 &&
-                    selectedTxIds.length === filteredTransactions.length
-                  }
-                  onChange={(e) => onToggleSelectAll(e.target.checked)}
-                />
+            <tr className="bg-muted/50 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border">
+              <th className="w-14">
+                <label className="mx-auto flex size-11 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label={t('history.selectAll')}
+                    className="rounded border-border text-foreground focus:ring-foreground cursor-pointer"
+                    checked={
+                      filteredTransactions.length > 0 &&
+                      selectedTxIds.length === filteredTransactions.length
+                    }
+                    onChange={(e) => onToggleSelectAll(e.target.checked)}
+                  />
+                </label>
               </th>
               <th className="py-3 px-2 w-36 text-start">{t('history.receiptId')}</th>
               <th className="p-3 w-1/4 text-start">{t('history.customer')}</th>
@@ -80,7 +82,7 @@ export function TransactionTable({
                   <tr>
                     <td
                       colSpan={7}
-                      className="py-1.5 px-4 bg-secondary/40 text-xs font-mono font-medium text-muted-foreground sticky top-10 z-10 backdrop-blur-sm border-y border-border uppercase tracking-wider"
+                      className="py-1.5 px-4 bg-secondary/40 text-xs font-mono font-medium text-muted-foreground sticky top-11 z-10 backdrop-blur-sm border-y border-border uppercase tracking-wider"
                     >
                       {dateLabel}
                     </td>
@@ -105,22 +107,24 @@ export function TransactionTable({
                         tabIndex={0}
                         className={`transition-colors cursor-pointer border-b border-border/50 last:border-0 ${
                           isSelected ? 'bg-secondary/80' : 'hover:bg-muted/30'
-                        } ${isRefunded ? 'opacity-60' : ''}`}
+                        }`}
                       >
-                        <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            aria-label={`${t('history.selectTransaction')} ${tx.id.substring(0, 12)}`}
-                            className="rounded border-border text-foreground focus:ring-foreground cursor-pointer size-3.5"
-                            checked={isChecked}
-                            onChange={() => onToggleTx(tx.id)}
-                          />
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <label className="mx-auto flex size-11 cursor-pointer items-center justify-center">
+                            <input
+                              type="checkbox"
+                              aria-label={`${t('history.selectTransaction')} ${tx.id.substring(0, 12)}`}
+                              className="rounded border-border text-foreground focus:ring-foreground cursor-pointer"
+                              checked={isChecked}
+                              onChange={() => onToggleTx(tx.id)}
+                            />
+                          </label>
                         </td>
                         <td className="py-3 px-2 font-mono font-medium text-foreground text-xs">
                           <span dir="ltr">
                             {tx.id.length > 12 ? `${tx.id.substring(0, 12)}…` : tx.id}
                           </span>
-                          <div className="text-[10px] text-muted-foreground mt-0.5 font-sans">
+                          <div className="text-xs text-muted-foreground mt-0.5 font-sans">
                             {showTime(tx.date)}
                           </div>
                         </td>
@@ -143,7 +147,7 @@ export function TransactionTable({
                           {fmtAmount(tx.total)}
                         </td>
                         <td className="p-3">
-                          <div className="flex items-center justify-center gap-1.5 font-mono uppercase text-[10px] text-muted-foreground bg-secondary/60 py-0.5 px-2 rounded-md border border-border">
+                          <div className="flex items-center justify-center gap-1.5 font-mono uppercase text-xs text-muted-foreground bg-secondary/60 py-0.5 px-2 rounded-md border border-border">
                             <PaymentIcon method={tx.paymentMethod} />
                             <span>{t(paymentLabelKey(tx.paymentMethod))}</span>
                           </div>
