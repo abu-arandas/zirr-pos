@@ -135,7 +135,7 @@ export function CountDrawerModal({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-5 py-3">
         <button
           type="button"
           className="btn-secondary"
@@ -147,7 +147,10 @@ export function CountDrawerModal({
         >
           {t('shift.countAgain')}
         </button>
-        <p className="flex items-baseline gap-3" aria-live="polite">
+        <p
+          className="flex items-baseline gap-3 max-sm:order-first max-sm:w-full max-sm:justify-between"
+          aria-live="polite"
+        >
           <span className="text-sm text-muted-foreground">{t('shift.inTheDrawer')}</span>
           <span id="count-total" className="num text-2xl font-semibold">
             {currency}

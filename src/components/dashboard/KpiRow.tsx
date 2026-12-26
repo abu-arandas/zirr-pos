@@ -25,13 +25,16 @@ function KpiCard({ id, label, icon, value, footer, delay }: KpiCardProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
-      className="bg-card border border-border rounded-card p-4 shadow-2xs"
+      className="@container bg-card border border-border rounded-card p-4 shadow-2xs"
     >
       <div className="flex justify-between items-center gap-2 text-muted-foreground">
         <span className="label">{label}</span>
         {icon}
       </div>
-      <p className="num text-3xl font-semibold my-1.5 whitespace-nowrap">{value}</p>
+      {/* Sized by the card, all four alike: JOD 123,456.500 still fits on a small till. */}
+      <p className="num text-xl @[13rem]:text-2xl @[17rem]:text-3xl font-semibold my-1.5 whitespace-nowrap">
+        {value}
+      </p>
       <div className="min-h-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {footer}
       </div>
@@ -66,7 +69,7 @@ export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
 
   return (
     <div id="kpi-row" className="space-y-3">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
           id="kpi-sales"
           label={t('dashboard.todaysRevenue')}

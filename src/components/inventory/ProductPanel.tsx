@@ -105,7 +105,7 @@ export function ProductPanel({
         e.stopPropagation();
         onClose();
       }}
-      className="w-96 xl:w-104 shrink-0 flex flex-col overflow-hidden rounded-card border border-border bg-card shadow-2xs focus:outline-none"
+      className="w-96 xl:w-104 shrink-0 flex flex-col overflow-hidden rounded-card border border-border bg-card shadow-2xs focus:outline-none max-md:fixed max-md:inset-0 max-md:z-40 max-md:w-auto"
     >
       <div className="ps-4 pe-2 py-2 border-b border-border flex justify-between items-center gap-2">
         <h3 id="product-form-title" className="section-title min-w-0 truncate">

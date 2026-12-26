@@ -9,7 +9,7 @@
 //   * Undo puts back exactly what was taken off, and never more than there is;
 //   * cash is read the way it was keyed in, and Exact always pays the bill without change;
 //   * a sale's number is its own for good;
-//   * what a table orders is on its bill once, and in the kitchen once;
+//   * what a table orders is on its bill once, and in the kitchen once, also when the stations come later;
 //   * a drawer counted by note and coin comes to what is in it.
 //
 // Run from the project root:   node scripts/check_money.mjs
@@ -623,6 +623,28 @@ test('what a table orders is on its bill once, and in the kitchen once', () => {
   assert.equal(app.tabOfTable(app.useTabStore.getState().tabs, table.id), undefined);
   assert.equal(sell().total, 20);
   assert.equal(cooked(), 5, 'an order without a table goes to the kitchen when it is paid');
+});
+
+test('an order made before there were kitchen stations is cooked when it is paid', () => {
+  const tickets = () => app.useKdsStore.getState().tickets.length;
+  const table = { id: 't2', name: 'T2', seats: 2, section: 'Main', status: 'available' };
+  app.useTableStore.setState({ tables: [table] });
+  const before = tickets();
+
+  app.useSettingsStore.setState({ businessProfile: app.legacyProfile(), kitchenStations: [] });
+  const tab = app.addToTable(table, [{ ...coffee, quantity: 1 }], {
+    addedBy: 'Ehab',
+    customer: null,
+  });
+  assert.equal(tickets(), before, 'no station, no ticket');
+
+  app.useSettingsStore.setState({
+    kitchenStations: [{ id: 's', name: 'Kitchen', categoryIds: ['c'] }],
+  });
+  const paid = app.settleTab({ ...checkout({ cashPaidText: '10' }), tabId: tab.id });
+  assert.equal(paid.success, true, paid.error);
+  assert.equal(paid.sale.kitchenItems.length, 1, 'the order was not lost');
+  assert.equal(tickets(), before + 1);
 });
 
 test('a drawer counted by note and coin comes to what is in it', () => {

@@ -9,9 +9,7 @@ import type {
   Tab,
   UserAccount,
 } from '../types';
-import { isModuleEnabled } from '../lib/businessProfile';
-import { useSettingsStore } from '../stores/settingsStore';
-import { asOrderItems, sendToKitchen } from './kitchenService';
+import { asOrderItems, hasKitchen, sendToKitchen } from './kitchenService';
 import { commitSale, type CommitSaleResult } from './saleService';
 import { useTabStore } from '../stores/tabStore';
 import { useTableStore } from '../stores/tableStore';
@@ -26,8 +24,8 @@ export function addRound(
   items: HeldOrderItem[],
   addedBy: string | null = null,
 ): Tab | null {
-  const hasKitchen = isModuleEnabled(useSettingsStore.getState().businessProfile, 'kitchen');
-  const tab = useTabStore.getState().addRound(tabId, items, addedBy, hasKitchen);
+  // Marked only when the kitchen really gets it: a round without a ticket is sent when the bill is paid.
+  const tab = useTabStore.getState().addRound(tabId, items, addedBy, hasKitchen());
   if (!tab) return null;
   sendToKitchen({
     orderNumber: tab.label,

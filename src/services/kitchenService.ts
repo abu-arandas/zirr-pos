@@ -17,19 +17,24 @@ export interface KitchenOrder {
 }
 
 /**
- * Puts a ticket on the kitchen screen.
- *
- * Only with the kitchen module on AND kitchen stations set up. Otherwise a shop with no kitchen — a retail
- * counter selling clothing — would pile up a ticket for every sale it ever rang up, also one that still has
- * stations left over from an earlier configuration.
+ * Whether an order gets a ticket: only with the kitchen module on AND kitchen stations set up. Otherwise a shop
+ * with no kitchen — a retail counter selling clothing — would pile up a ticket for every sale it ever rang up,
+ * also one that still has stations left over from an earlier configuration.
+ */
+export function hasKitchen(): boolean {
+  const { kitchenStations, businessProfile } = useSettingsStore.getState();
+  return isModuleEnabled(businessProfile, 'kitchen') && kitchenStations.length > 0;
+}
+
+/**
+ * Puts a ticket on the kitchen screen, in a shop that has a kitchen.
  *
  * Items carry the station that routeKitchenTickets gives them, so that the screen's station filter has something
  * to go by. A ticket that cannot be made never stops the sale it belongs to.
  */
 export function sendToKitchen(order: KitchenOrder): void {
-  const { kitchenStations, businessProfile } = useSettingsStore.getState();
-  if (!isModuleEnabled(businessProfile, 'kitchen') || kitchenStations.length === 0) return;
-  if (order.items.length === 0) return;
+  if (!hasKitchen() || order.items.length === 0) return;
+  const { kitchenStations } = useSettingsStore.getState();
   try {
     const categories = new Map(
       useProductStore.getState().products.map((product) => [product.id, product.category]),

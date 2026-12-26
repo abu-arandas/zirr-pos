@@ -88,7 +88,7 @@ for (const file of files) {
 
   // `w-full${extra}` makes one long name that means nothing, and both classes are lost without a word.
   for (const match of source.matchAll(/className=\{`([^`]*)/g)) {
-    const joined = /[\w\])]\$\{|\}[\w[]/.exec(withoutCode(match[1]));
+    const joined = /[\w\])}]\$\{|\}[\w[]/.exec(withoutCode(match[1]));
     if (joined) report(match.index, 'class names that run together: put a space beside ${');
   }
 
