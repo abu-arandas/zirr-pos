@@ -144,8 +144,9 @@ export function allTogglesOn(): ReceiptToggles {
 export const DEFAULT_RECEIPT_FOOTER = 'Thank you for shopping with us!';
 
 /**
- * The footer to print, for the renderers to call. A store that never wrote its own gets the built-in
- * sentence in the receipt's language; its own words are left as typed.
+ * The footer to print, for the renderers to call. A store that never wrote its
+ * own gets the built-in sentence in the receipt's language; its own words are
+ * left as typed.
  */
 export function receiptFooter(footer: string): string {
   return footer === DEFAULT_RECEIPT_FOOTER ? receiptT('receipt.defaultFooter') : footer;

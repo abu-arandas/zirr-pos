@@ -732,11 +732,6 @@ select {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
 }
 
-/* Layout every button shares. It lives in the components layer, below Tailwind's
-   utilities, so a button that asks for `hidden`, `rounded-xl` or
-   `justify-between` still gets it. Without this half the buttons in the app,
-   the ones that never spelled out `flex`, came out square-cornered with their
-   icon stacked above the label. */
 @layer base {
   /* The browser centres table headings; ours sit over the column they name. */
   th {
@@ -744,6 +739,11 @@ select {
   }
 }
 
+/* Layout every button shares. It lives in the components layer, below Tailwind's
+   utilities, so a button that asks for `hidden`, `rounded-xl` or
+   `justify-between` still gets it. Without this half the buttons in the app,
+   the ones that never spelled out `flex`, came out square-cornered with their
+   icon stacked above the label. */
 @layer components {
   .btn-primary,
   .btn-secondary,
