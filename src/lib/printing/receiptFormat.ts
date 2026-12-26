@@ -153,6 +153,15 @@ export function receiptFooter(footer: string): string {
 }
 
 /**
+ * The footer to save. Settings shows the built-in sentence translated, so one
+ * that was edited and put back has to be saved as the built-in again, or it
+ * would stop following the receipt language.
+ */
+export function storedReceiptFooter(typed: string): string {
+  return typed === receiptT('receipt.defaultFooter') ? DEFAULT_RECEIPT_FOOTER : typed;
+}
+
+/**
  * A sensible starting customer receipt: everything on except the two newly
  * added blocks (branch name, tax number), which stay off until an operator
  * fills those store fields in.

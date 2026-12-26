@@ -3,7 +3,7 @@ import { Mail, RotateCcw } from 'lucide-react';
 import type { StoreSettings, ReceiptEmailTemplate } from '../../types';
 import { safeImageUrl } from '../../lib/imageUrl';
 import { DEFAULT_EMAIL_TEMPLATE } from '../../lib/emailTemplate';
-import { localizedEmailTemplate } from '../../lib/digitalReceipt';
+import { localizedEmailTemplate, storedEmailTemplate } from '../../lib/digitalReceipt';
 import { withReceiptLanguage } from '../../lib/printing/receiptLanguage';
 import { useSettingsStore } from '../../stores/settingsStore';
 import type { Locale } from '../../lib/i18n';
@@ -48,6 +48,8 @@ export function ProfilePanel({
   const emailWords = withReceiptLanguage(printerConfig, () =>
     localizedEmailTemplate(emailTemplate),
   );
+  const saveEmailWords = (words: ReceiptEmailTemplate) =>
+    onEmailTemplateChange(withReceiptLanguage(printerConfig, () => storedEmailTemplate(words)));
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
@@ -412,7 +414,7 @@ export function ProfilePanel({
               id="set-email-subject"
               type="text"
               value={emailWords.subject}
-              onChange={(e) => onEmailTemplateChange({ ...emailTemplate, subject: e.target.value })}
+              onChange={(e) => saveEmailWords({ ...emailTemplate, subject: e.target.value })}
               className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono"
             />
           </div>
@@ -428,9 +430,7 @@ export function ProfilePanel({
                 id="set-email-header"
                 rows={3}
                 value={emailWords.header}
-                onChange={(e) =>
-                  onEmailTemplateChange({ ...emailTemplate, header: e.target.value })
-                }
+                onChange={(e) => saveEmailWords({ ...emailTemplate, header: e.target.value })}
                 className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors resize-y font-mono"
               />
             </div>
@@ -445,9 +445,7 @@ export function ProfilePanel({
                 id="set-email-footer"
                 rows={3}
                 value={emailWords.footer}
-                onChange={(e) =>
-                  onEmailTemplateChange({ ...emailTemplate, footer: e.target.value })
-                }
+                onChange={(e) => saveEmailWords({ ...emailTemplate, footer: e.target.value })}
                 className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors resize-y font-mono"
               />
             </div>

@@ -138,13 +138,34 @@ export interface ReceiptEmail {
  * language; the store's own words are left as typed.
  */
 export function localizedEmailTemplate(template: ReceiptEmailTemplate): ReceiptEmailTemplate {
-  const pick = (field: keyof ReceiptEmailTemplate, key: string) =>
-    template[field] === DEFAULT_EMAIL_TEMPLATE[field] ? receiptT(key) : template[field];
+  return swapWording(template, DEFAULT_EMAIL_TEMPLATE, builtInEmailWords());
+}
+
+/**
+ * The e-mail wording to save: the reverse, so built-in text that was edited and
+ * put back goes on following the receipt language.
+ */
+export function storedEmailTemplate(typed: ReceiptEmailTemplate): ReceiptEmailTemplate {
+  return swapWording(typed, builtInEmailWords(), DEFAULT_EMAIL_TEMPLATE);
+}
+
+function builtInEmailWords(): ReceiptEmailTemplate {
   return {
-    subject: pick('subject', 'receipt.emailSubject'),
-    header: pick('header', 'receipt.emailHeader'),
-    footer: pick('footer', 'receipt.emailFooter'),
+    subject: receiptT('receipt.emailSubject'),
+    header: receiptT('receipt.emailHeader'),
+    footer: receiptT('receipt.emailFooter'),
   };
+}
+
+/** Each field that still reads as in `from`, replaced by the same one in `to`. */
+function swapWording(
+  template: ReceiptEmailTemplate,
+  from: ReceiptEmailTemplate,
+  to: ReceiptEmailTemplate,
+): ReceiptEmailTemplate {
+  const pick = (field: keyof ReceiptEmailTemplate) =>
+    template[field] === from[field] ? to[field] : template[field];
+  return { subject: pick('subject'), header: pick('header'), footer: pick('footer') };
 }
 
 /**

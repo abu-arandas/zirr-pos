@@ -18,8 +18,9 @@ export function dateLocale(language: string = i18n.language): string {
   );
 }
 
-// Latin digits in Arabic too, like every price in the app.
-const DIGITS = { numberingSystem: 'latn' } as const;
+// Latin digits in Arabic too, like every price in the app, and always the
+// Gregorian calendar: older browsers read ar-SA as Hijri.
+const FIXED = { numberingSystem: 'latn', calendar: 'gregory' } as const;
 // A named month cannot be read the wrong way round, in either direction.
 const DATE = { day: 'numeric', month: 'short', year: 'numeric' } as const;
 const TIME = { hour: 'numeric', minute: '2-digit' } as const;
@@ -33,15 +34,15 @@ export function showDate(
   options: Intl.DateTimeFormatOptions = DATE,
   language?: string,
 ): string {
-  return new Date(value).toLocaleDateString(dateLocale(language), { ...DIGITS, ...options });
+  return new Date(value).toLocaleDateString(dateLocale(language), { ...FIXED, ...options });
 }
 
 /** A time of day, such as "3:45 PM". */
 export function showTime(value: DateInput, language?: string): string {
-  return new Date(value).toLocaleTimeString(dateLocale(language), { ...DIGITS, ...TIME });
+  return new Date(value).toLocaleTimeString(dateLocale(language), { ...FIXED, ...TIME });
 }
 
 /** A day and time together, such as "24 Dec 2026, 3:45 PM". */
 export function showDateTime(value: DateInput, language?: string): string {
-  return new Date(value).toLocaleString(dateLocale(language), { ...DIGITS, ...DATE, ...TIME });
+  return new Date(value).toLocaleString(dateLocale(language), { ...FIXED, ...DATE, ...TIME });
 }

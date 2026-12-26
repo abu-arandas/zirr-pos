@@ -9,6 +9,7 @@ import {
   RECEIPT_FONTS,
   formatDateTime,
   receiptFooter,
+  storedReceiptFooter,
 } from '../lib/printing/receiptFormat';
 import { receiptPreviewDoc } from '../lib/printing/receipt';
 import { resolveReceiptLanguage, withReceiptLanguage } from '../lib/printing/receiptLanguage';
@@ -110,7 +111,12 @@ export default function ReceiptSettingsPanel({
           <Labeled label={t('receiptCfg.footer')}>
             <input
               value={withReceiptLanguage(printerConfig, () => receiptFooter(layout.footer))}
-              onChange={(e) => setField('footer', e.target.value)}
+              onChange={(e) =>
+                setField(
+                  'footer',
+                  withReceiptLanguage(printerConfig, () => storedReceiptFooter(e.target.value)),
+                )
+              }
               placeholder={t('receiptCfg.footerPlaceholder')}
               className={INPUT}
             />
