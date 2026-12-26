@@ -307,7 +307,7 @@ const CartPanel = ({
                     <button
                       onClick={() => removeFromCart(key)}
                       aria-label={`${t('register.removeFromCart')} — ${displayName}`}
-                      className="ms-1 size-5 flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      className="ms-1 size-5 flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
                     >
                       <Trash2 size={11} />
                     </button>

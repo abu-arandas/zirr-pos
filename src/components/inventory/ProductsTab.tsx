@@ -312,7 +312,7 @@ export function InventoryProductsTab({
                         </div>
                       </td>
                       <td className="p-3">
-                        <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => onEditProduct(prod)}
                             aria-label={t('inventory.editCatalogProduct')}
