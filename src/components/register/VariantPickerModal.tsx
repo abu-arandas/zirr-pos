@@ -89,7 +89,6 @@ export function VariantPickerModal({
       modalRef={modalRef}
       titleId="variant-picker-title"
       className="max-w-md w-full flex flex-col"
-      compactAnimation
     >
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="min-w-0">

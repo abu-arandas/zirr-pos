@@ -1,5 +1,6 @@
 import type { ComponentType, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { X, Check, Split } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DirectPaymentMethod, Payment } from '../../types';
@@ -86,15 +87,12 @@ export function PaymentModal({
           className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4"
         >
           <motion.div
+            {...WINDOW}
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-modal-title"
             tabIndex={-1}
-            initial={{ scale: 0.9, opacity: 0, y: 28 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 28 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 22 }}
             className="modal-card max-w-3xl w-full max-h-full overflow-hidden flex flex-col"
           >
             <div className="modal-divider-bottom shrink-0 py-2 pe-2 ps-4 flex justify-between items-center gap-3">

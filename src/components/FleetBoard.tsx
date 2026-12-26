@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { Building2, RefreshCw, Store as StoreIcon, TrendingUp, Radio } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -8,8 +7,11 @@ import { summarizeFleet, StorePresence } from '../lib/fleet';
 
 import { useMoney } from '../lib/useMoney';
 import { showDateTime } from '../lib/formatDate';
+import { EmptyState } from './shared/EmptyState';
 interface FleetBoardProps {
   orgId: string;
+  /** Opens the list of stores, where one is added. */
+  onAddStore: () => void;
 }
 
 const PRESENCE_BADGE: Record<StorePresence, string> = {
@@ -23,7 +25,7 @@ const PRESENCE_BADGE: Record<StorePresence, string> = {
  * state and today's totals. Read-only. Data comes from the fleet_summary RPC;
  * on any backend hiccup it renders an empty state rather than breaking.
  */
-export default function FleetBoard({ orgId }: FleetBoardProps) {
+export default function FleetBoard({ orgId, onAddStore }: FleetBoardProps) {
   const { amount: fmtAmount, digits } = useMoney();
 
   const { t } = useTranslation();
@@ -73,10 +75,10 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
   return (
     <div id="fleet-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex items-center justify-between">
-        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
+        <div>
           <h2 className="page-title">{t('fleet.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('fleet.subtitle')}</p>
-        </motion.div>
+        </div>
         <button onClick={load} disabled={loading} className="btn-secondary">
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           {t('fleet.refresh')}
@@ -124,12 +126,13 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
             <h3 className="section-title">{t('fleet.stores')}</h3>
           </div>
           {summary.stores.length === 0 ? (
-            <div className="py-16 flex flex-col items-center justify-center text-muted-foreground gap-3">
-              <Building2 size={36} className="opacity-20" />
-              <p className="text-xs max-w-sm text-center px-6">
-                {loadedOnce ? t('fleet.noStores') : t('fleet.loading')}
-              </p>
-            </div>
+            <EmptyState
+              icon={Building2}
+              text={t(loadedOnce ? 'fleet.noStores' : 'fleet.loading')}
+              action={
+                loadedOnce ? { label: t('storeAdmin.addStore'), onClick: onAddStore } : undefined
+              }
+            />
           ) : (
             <ul className="divide-y divide-border/60">
               {summary.stores.map((s) => (

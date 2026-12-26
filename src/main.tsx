@@ -5,6 +5,7 @@ import App from './App.tsx';
 import './index.css';
 import { CustomerDisplay } from './components/CustomerDisplay';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MotionRules } from './components/shared/MotionRules';
 import { startErrorReports } from './lib/errorReports';
 
 // Off unless the build was given a Sentry project (lib/errorReports).
@@ -28,6 +29,8 @@ const isCustomerDisplay = new URLSearchParams(window.location.search).get('displ
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary>{isCustomerDisplay ? <CustomerDisplay /> : <App />}</ErrorBoundary>
+    <ErrorBoundary>
+      <MotionRules>{isCustomerDisplay ? <CustomerDisplay /> : <App />}</MotionRules>
+    </ErrorBoundary>
   </StrictMode>,
 );

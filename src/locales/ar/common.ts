@@ -11,4 +11,7 @@ export const common = {
   id: 'المعرّف: {{id}}',
   barcodeLabel: 'باركود {{data}}',
   menuServerFailed: 'تعذّر تشغيل خادم قائمة QR، فلن تفتح القائمة على هواتف الزبائن.',
+  startSale: 'ابدأ عملية بيع',
+  clearSearch: 'امسح البحث',
+  clearFilters: 'امسح الفلاتر',
 };

@@ -122,7 +122,7 @@ export function PrinterPanel({
                     type: pt.id as PrinterConfig['type'],
                   })
                 }
-                className={`flex flex-col items-center justify-center p-3 rounded-control border transition-all ${
+                className={`flex flex-col items-center justify-center p-3 rounded-control border transition-colors ${
                   isSelected
                     ? 'chosen'
                     : 'border-border bg-secondary/30 hover:bg-secondary/60 text-muted-foreground hover:text-foreground'

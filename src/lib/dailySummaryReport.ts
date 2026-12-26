@@ -89,10 +89,10 @@ export function generateDailySummaryText(data: DailySummaryData): string {
   const money = (n: number) => `${currency}${amount(n)}`;
 
   const lines = [
-    `📊 *${storeName.toUpperCase()} - ${r('title')}*`,
-    `📅 ${date}`,
+    `*${storeName.toUpperCase()} - ${r('title')}*`,
+    date,
     ``,
-    `💰 *${r('financial')}*`,
+    `*${r('financial')}*`,
     `• ${r('gross', { amount: money(totalSales), count: transactions.length })}`,
     `• ${r('cash', { amount: money(cashSales) })}`,
     `• ${r('card', { amount: money(cardSales) })}`,
@@ -100,7 +100,7 @@ export function generateDailySummaryText(data: DailySummaryData): string {
     `• ${r('tax', { amount: money(totalTax) })}`,
     totalDiscount > 0 ? `• ${r('discounts', { amount: money(totalDiscount) })}` : null,
     ``,
-    `💵 *${r('drawer')}*`,
+    `*${r('drawer')}*`,
     `• ${r('openingFloat', { amount: money(openingFloat) })}`,
     totalPayIns > 0 ? `• ${r('payIns', { amount: `${ltr}+${money(totalPayIns)}` })}` : null,
     totalPayOuts > 0 ? `• ${r('payOuts', { amount: `${ltr}-${money(totalPayOuts)}` })}` : null,
@@ -115,7 +115,7 @@ export function generateDailySummaryText(data: DailySummaryData): string {
       ? `• ${r('counted', { amount: money(countedCash), diff: signedMoney(countedCash - expectedDrawerCash) })}`
       : null,
     ``,
-    topProducts.length > 0 ? `🍔 *${r('topItems')}*` : null,
+    topProducts.length > 0 ? `*${r('topItems')}*` : null,
     ...topProducts.map(([name, qty], idx) => `${idx + 1}. ${r('topItem', { name, count: qty })}`),
     ``,
     r('generated', { store: storeName, time: showTime(new Date()) }),

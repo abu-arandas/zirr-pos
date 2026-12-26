@@ -127,7 +127,7 @@ export function ReceiveStockModal({
               <button
                 key={r}
                 onClick={() => onReasonChange(r)}
-                className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all border ${
+                className={`px-3 py-1.5 rounded-control text-xs font-medium transition-colors border ${
                   recvReason === r
                     ? 'chosen'
                     : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60'

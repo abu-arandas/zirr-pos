@@ -7,6 +7,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { playKitchenBell } from '../lib/audioFeedback';
 import { notify } from '../lib/utils/ui';
 import { KitchenTicketCard } from './kitchen/KitchenTicketCard';
+import { EmptyState } from './shared/EmptyState';
 
 /**
  * The kitchen display board: live tickets grouped by station, oldest first.
@@ -73,7 +74,7 @@ export function KitchenDisplay() {
   const handleRecall = () => {
     const restored = recallTicket();
     if (restored) {
-      notify(t('kds.ticketRecalled'));
+      notify(t('kds.ticketRecalled', { orderNumber: restored.orderNumber }));
     }
   };
 
@@ -95,7 +96,7 @@ export function KitchenDisplay() {
         <div className="flex items-center gap-1.5 bg-secondary/70 p-1 rounded-card border border-border">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-colors ${
               statusFilter === 'all' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -103,7 +104,7 @@ export function KitchenDisplay() {
           </button>
           <button
             onClick={() => setStatusFilter('pending')}
-            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-colors flex items-center gap-1.5 ${
               statusFilter === 'pending' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -112,7 +113,7 @@ export function KitchenDisplay() {
           </button>
           <button
             onClick={() => setStatusFilter('preparing')}
-            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-colors flex items-center gap-1.5 ${
               statusFilter === 'preparing'
                 ? 'chosen'
                 : 'text-muted-foreground hover:text-foreground'
@@ -123,7 +124,7 @@ export function KitchenDisplay() {
           </button>
           <button
             onClick={() => setStatusFilter('ready')}
-            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-control text-xs font-medium transition-colors flex items-center gap-1.5 ${
               statusFilter === 'ready' ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -149,7 +150,7 @@ export function KitchenDisplay() {
           <button
             onClick={handleRecall}
             disabled={recentlyBumped.length === 0}
-            className={`px-3 h-touch rounded-control border flex items-center gap-2 text-xs font-medium transition-all ${
+            className={`px-3 h-touch rounded-control border flex items-center gap-2 text-xs font-medium transition-colors ${
               recentlyBumped.length > 0
                 ? 'bg-card border-border text-foreground hover:border-foreground/30 shadow-xs cursor-pointer'
                 : 'opacity-40 border-border/60 text-muted-foreground cursor-not-allowed'
@@ -197,13 +198,22 @@ export function KitchenDisplay() {
       {/* Main tickets grid */}
       <div className="flex-1 overflow-y-auto p-4 bg-muted/10">
         {filteredTickets.length === 0 ? (
-          <div className="size-full min-h-[400px] flex flex-col items-center justify-center text-center p-8">
-            <div className="size-16 rounded-card bg-secondary flex items-center justify-center text-muted-foreground mb-4 border border-border">
-              <Utensils size={28} />
-            </div>
-            <h2 className="section-title mb-1">{t('kds.noTicketsTitle')}</h2>
-            <p className="text-sm text-muted-foreground max-w-sm">{t('kds.noTicketsDesc')}</p>
-          </div>
+          <EmptyState
+            icon={Utensils}
+            text={t(tickets.length === 0 ? 'kds.noTickets' : 'kds.noTicketMatches')}
+            action={
+              tickets.length === 0
+                ? undefined
+                : {
+                    label: t('kds.showAll'),
+                    onClick: () => {
+                      setStatusFilter('all');
+                      setActiveStationFilter('all');
+                    },
+                  }
+            }
+            className="h-full"
+          />
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4 auto-rows-max">
             <AnimatePresence>

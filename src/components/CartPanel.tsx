@@ -29,6 +29,7 @@ import { calculateModifierPriceDelta, formatModifierSummary } from '../lib/modif
 import { cartLineKey, type RegisterCartLine, type RemovedLines } from './register/useRegisterCart';
 
 import { useMoney } from '../lib/useMoney';
+import { EmptyState } from './shared/EmptyState';
 interface CartPanelProps {
   cart: RegisterCartLine[];
   updateCartQty: (key: string, delta: number) => void;
@@ -181,11 +182,7 @@ const CartPanel = ({
       {/* ── Customer Header ── */}
       <div id="cart-customer-header" className="shrink-0 p-3 border-b border-border">
         {activeCustomer ? (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between ps-2.5 rounded-card bg-muted/40 border border-border"
-          >
+          <div className="flex items-center justify-between ps-2.5 rounded-card bg-muted/40 border border-border">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
                 <User size={13} />
@@ -212,7 +209,7 @@ const CartPanel = ({
             >
               <X size={16} />
             </button>
-          </motion.div>
+          </div>
         ) : (
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1">
@@ -249,18 +246,12 @@ const CartPanel = ({
       <div id="cart-items-container" className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
         <AnimatePresence initial={false}>
           {cart.length === 0 ? (
-            <motion.div
+            <EmptyState
               key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="h-full flex flex-col items-center justify-center text-center py-10"
-            >
-              <div className="size-12 rounded-card flex items-center justify-center mb-3 bg-muted/40 border border-border">
-                <ShoppingCart size={20} className="text-muted-foreground" />
-              </div>
-              <p className="text-muted-foreground text-xs font-medium">{t('register.cartEmpty')}</p>
-              <p className="text-muted-foreground text-xs mt-0.5">{t('register.tapToAdd')}</p>
-            </motion.div>
+              icon={ShoppingCart}
+              text={t('register.tapToAdd')}
+              className="h-full"
+            />
           ) : (
             cart.map((item) => {
               const key = cartLineKey(item);
@@ -274,11 +265,9 @@ const CartPanel = ({
               return (
                 <motion.div
                   key={key}
-                  layoutId={`cart-item-${key}`}
                   initial={{ opacity: 0, x: 12, height: 0 }}
                   animate={{ opacity: 1, x: 0, height: 'auto' }}
                   exit={{ opacity: 0, x: -12, height: 0 }}
-                  transition={{ duration: 0.18 }}
                   className="p-2 ps-3 rounded-control bg-card border border-border"
                 >
                   <div className="flex items-start gap-2">
@@ -387,11 +376,7 @@ const CartPanel = ({
           activeCustomer &&
           activeCustomer.points > 0 &&
           discountType !== 'loyalty' && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-between p-2 rounded-control bg-muted/40 border border-border"
-            >
+            <div className="flex items-center justify-between p-2 rounded-control bg-muted/40 border border-border">
               <div className="flex items-center gap-2 min-w-0">
                 <Star
                   size={12}
@@ -410,7 +395,7 @@ const CartPanel = ({
               <button onClick={applyLoyaltyPoints} className="shrink-0 btn-primary">
                 {t('register.apply')}
               </button>
-            </motion.div>
+            </div>
           )}
 
         {/* Active discount badge */}
@@ -472,11 +457,7 @@ const CartPanel = ({
                 </button>
               </>
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="w-full flex items-center gap-1.5 p-1 rounded-control border border-border bg-card"
-              >
+              <div className="w-full flex items-center gap-1.5 p-1 rounded-control border border-border bg-card">
                 <input
                   type="number"
                   min="0"
@@ -500,7 +481,7 @@ const CartPanel = ({
                 >
                   <X size={16} />
                 </button>
-              </motion.div>
+              </div>
             )}
           </div>
         )}
@@ -621,10 +602,8 @@ const CartPanel = ({
             it is also how a tab is STARTED — and a control that only appears
             once one exists is a feature nobody discovers. */}
         <div className="flex gap-1.5">
-          <motion.button
+          <button
             id="open-tabs-btn"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
             onClick={onOpenTabs}
             className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-control transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
           >
@@ -632,20 +611,18 @@ const CartPanel = ({
             {openTabCount > 0
               ? t('register.openTabsCount', { count: openTabCount })
               : t('register.openTabs')}
-          </motion.button>
+          </button>
 
           {/* Held orders */}
           {heldCount > 0 && (
-            <motion.button
+            <button
               id="open-held-orders-btn"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
               onClick={onOpenHeldOrders}
               className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-control transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <Clock size={12} />
               {t('register.resumeHeld', { count: heldCount })}
-            </motion.button>
+            </button>
           )}
         </div>
       </div>

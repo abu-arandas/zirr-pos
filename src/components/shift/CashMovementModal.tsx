@@ -7,6 +7,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { playSuccessChime } from '../../lib/audioFeedback';
 import { notify } from '../../lib/utils/ui';
 import { ModalShell } from '../shared/ModalShell';
+import { cleanAmount } from '../../lib/cashPad';
 import { useMoney } from '../../lib/useMoney';
 
 interface CashMovementModalProps {
@@ -35,7 +36,7 @@ export function CashMovementModal({
   settings,
   onClose,
 }: CashMovementModalProps) {
-  const { amount: fmtAmount, step: moneyStep } = useMoney();
+  const { amount: fmtAmount, money, digits } = useMoney();
 
   const { t } = useTranslation();
   const [type, setType] = useState<CashMovementType>(initialType);
@@ -59,13 +60,13 @@ export function CashMovementModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      notify(t('shift.invalidAmount'));
+    const parsedAmount = Number(amount);
+    if (!(parsedAmount > 0)) {
+      notify(t('shift.invalidAmount'), 'error');
       return;
     }
     if (!reason.trim()) {
-      notify(t('shift.reasonRequired'));
+      notify(t('shift.reasonRequired'), 'error');
       return;
     }
 
@@ -77,7 +78,12 @@ export function CashMovementModal({
     });
 
     playSuccessChime();
-    notify(type === 'pay_in' ? t('shift.payInRecorded') : t('shift.payOutRecorded'));
+    notify(
+      t(type === 'pay_in' ? 'shift.payInRecorded' : 'shift.payOutRecorded', {
+        amount: money(parsedAmount),
+      }),
+      'success',
+    );
     onClose();
   };
 
@@ -89,7 +95,6 @@ export function CashMovementModal({
       modalRef={modalRef}
       titleId="cash-movement-title"
       className="w-full max-w-md p-6"
-      compactAnimation
     >
       <>
         {/* Header */}
@@ -119,7 +124,7 @@ export function CashMovementModal({
           <button
             type="button"
             onClick={() => setType('pay_in')}
-            className={`py-2 rounded-control text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-control text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
               isPayIn ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -129,7 +134,7 @@ export function CashMovementModal({
           <button
             type="button"
             onClick={() => setType('pay_out')}
-            className={`py-2 rounded-control text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-control text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
               !isPayIn ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -148,14 +153,12 @@ export function CashMovementModal({
               <span className="text-muted-foreground text-sm">{settings.currency.trim()}</span>
               <input
                 id="cash-movement-amount"
-                type="number"
-                step={moneyStep}
-                min={moneyStep}
+                inputMode="decimal"
                 required
                 autoFocus
                 placeholder={fmtAmount(0)}
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(cleanAmount(e.target.value, digits))}
                 className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-semibold text-foreground focus:outline-none"
               />
             </div>

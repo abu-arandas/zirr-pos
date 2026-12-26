@@ -1,9 +1,10 @@
-// Guards the two ways a translation silently breaks, and fails when either happens:
+// Guards the ways a translation silently breaks, and fails when one happens:
 //
 //   * a key that one language has and the other does not. i18next does not throw on a missing key: it renders
 //     the key itself, so the till shows `settings.storeName` where a label should be, and only someone reading
 //     that screen in that language ever finds out;
-//   * a `t('…')` call in src/ whose key is not in the English catalogue.
+//   * a `t('…')` call in src/ whose key is not in the English catalogue;
+//   * a call that leaves out something its message names: "Deposit of {{amount}}" was once shown with no amount.
 //
 // Run from the project root:   node scripts/check_locales.mjs
 //
@@ -60,6 +61,26 @@ const ar = await catalogue('ar');
 const enStems = stems(en.keys);
 const arStems = stems(ar.keys);
 
+/** What each message names between {{ }}, by key and by the stem of a plural. */
+async function namesInMessages() {
+  const names = new Map();
+  const collect = (value, prefix) => {
+    if (typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) collect(child, `${prefix}.${key}`);
+      return;
+    }
+    const found = [...value.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]);
+    for (const key of new Set([prefix, stem(prefix)]))
+      names.set(key, new Set([...(names.get(key) ?? []), ...found]));
+  };
+  for (const file of en.files) {
+    const module = await import(pathToFileURL(path.join(LOCALES, 'en', file)).href);
+    for (const [name, value] of Object.entries(module)) collect(value, name);
+  }
+  return names;
+}
+const namesOf = await namesInMessages();
+
 const problems = [];
 const report = (title, items) => {
   if (items.length)
@@ -112,7 +133,8 @@ const LITERAL_OK = new Set([
 ]);
 const LITERAL_ATTRS = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label']);
 const hardCoded = [];
-for (const file of sourceFiles(SRC).filter((f) => f.endsWith('.tsx'))) {
+const leftOut = [];
+for (const file of sourceFiles(SRC)) {
   const source = ts.createSourceFile(
     file,
     readFileSync(file, 'utf8'),
@@ -121,7 +143,28 @@ for (const file of sourceFiles(SRC).filter((f) => f.endsWith('.tsx'))) {
   );
   const at = (node) =>
     `${path.relative(SRC, file)}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+  /** The keys a call can end up with: `t('a')`, and both of `t(x ? 'a' : 'b')`. */
+  const keysIn = (node) => {
+    if (ts.isConditionalExpression(node)) return [node.whenTrue, node.whenFalse].flatMap(keysIn);
+    return ts.isStringLiteral(node) ? [node.text] : [];
+  };
   const visit = (node) => {
+    if (
+      ts.isCallExpression(node) &&
+      /^(?:i18n\.)?t$/.test(node.expression.getText()) &&
+      node.arguments.length > 0
+    ) {
+      const [message, options] = node.arguments;
+      // Options that are built elsewhere cannot be read here.
+      const isReadable =
+        !options ||
+        (ts.isObjectLiteralExpression(options) && !options.properties.some(ts.isSpreadAssignment));
+      const given = new Set(options?.properties?.map((property) => property.name?.getText()));
+      for (const key of isReadable ? keysIn(message) : []) {
+        const missing = [...(namesOf.get(key) ?? [])].filter((name) => !given.has(name));
+        if (missing.length) leftOut.push(`${at(node)}  ${key} without ${missing.join(', ')}`);
+      }
+    }
     if (node.kind === ts.SyntaxKind.JsxText) {
       const text = node.getText().replace(/\s+/g, ' ').trim();
       if (/[A-Za-z]{2,}/.test(text) && !LITERAL_OK.has(text))
@@ -141,6 +184,7 @@ for (const file of sourceFiles(SRC).filter((f) => f.endsWith('.tsx'))) {
   visit(source);
 }
 report('Hard-coded text in JSX (use t())', hardCoded);
+report('Messages shown without what they name', leftOut);
 
 if (problems.length) {
   console.log(problems.join('\n\n'));

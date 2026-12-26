@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { X, Lock, ChevronRight, Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SaleTransaction, StoreSettings, UserAccount } from '../../types';
@@ -168,14 +169,12 @@ export function RefundModal({
   return (
     <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
       <motion.div
+        {...WINDOW}
         ref={cardRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="refund-modal-title"
         tabIndex={-1}
-        initial={{ scale: 0.95, opacity: 0, y: 10 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0, y: 10 }}
         className="bg-card border border-border max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] rounded-window shadow-xl"
       >
         <div className="px-6 py-4 border-b border-border bg-card flex justify-between items-center">

@@ -9,7 +9,7 @@ export const settings = {
   dangerZone: 'Danger zone',
   loyaltyPointsRate: 'Points earned per currency unit',
   loyaltyPointValue: 'Discount value per point',
-  dangerWarning: 'Be careful! These actions cannot be undone.',
+  dangerWarning: 'These actions cannot be undone.',
   deleteAllTransactions: 'Delete all transactions',
   deleteNow: 'Delete',
   resetToDefaults: 'Reset to defaults',

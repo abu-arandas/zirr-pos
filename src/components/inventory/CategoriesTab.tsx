@@ -1,9 +1,9 @@
-import { Edit2, Plus, Trash2 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Edit2, Plus, Trash2, Tags } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { categoryTone } from '../../lib/categoryColor';
 import type { Category, Product } from '../../types';
 import { askConfirmation } from '../../lib/utils/ui';
+import { EmptyState } from '../shared/EmptyState';
 
 export interface InventoryCategoriesTabProps {
   t: TFunction;
@@ -27,10 +27,19 @@ export function InventoryCategoriesTab({
   onEditCategory,
   onDeleteCategory,
 }: InventoryCategoriesTabProps) {
+  if (categories.length === 0) {
+    return (
+      <EmptyState
+        icon={Tags}
+        text={t('inventory.noCategories')}
+        action={{ label: t('inventory.addCategory'), onClick: onAddCategory }}
+        className="flex-1"
+      />
+    );
+  }
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+    <div
       id="categories-tab-content"
       className="flex-1 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start gap-3 overflow-y-auto pb-6"
     >
@@ -90,6 +99,6 @@ export function InventoryCategoriesTab({
         <Plus size={20} />
         {t('inventory.addCategory')}
       </button>
-    </motion.div>
+    </div>
   );
 }

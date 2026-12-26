@@ -9,7 +9,7 @@ export const settings = {
   dangerZone: 'منطقة الخطر',
   loyaltyPointsRate: 'النقاط المكتسبة لكل وحدة عملة',
   loyaltyPointValue: 'قيمة الخصم لكل نقطة',
-  dangerWarning: 'انتبه! لا يمكن التراجع عن هذه الإجراءات.',
+  dangerWarning: 'لا يمكن التراجع عن هذه الإجراءات.',
   deleteAllTransactions: 'حذف جميع المعاملات',
   deleteNow: 'حذف',
   resetToDefaults: 'إعادة التعيين إلى الافتراضي',

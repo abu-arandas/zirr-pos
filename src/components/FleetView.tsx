@@ -49,11 +49,11 @@ export default function FleetView({ orgId }: FleetViewProps) {
       </div>
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         {tab === 'live' ? (
-          <FleetBoard orgId={orgId} />
+          <FleetBoard orgId={orgId} onAddStore={() => setTab('stores')} />
         ) : (
           <Suspense fallback={<div className="flex-1" />}>
             {tab === 'reports' ? (
-              <FleetDashboard orgId={orgId} />
+              <FleetDashboard orgId={orgId} onAddStore={() => setTab('stores')} />
             ) : tab === 'stores' ? (
               <StoreAdmin orgId={orgId} />
             ) : (

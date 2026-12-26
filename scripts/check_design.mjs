@@ -6,7 +6,9 @@
 //   * a heading is a `page-title` or a `section-title`; text is Rubik, up to semibold, in the case it was
 //     written in and without spread letters, which pull Arabic words apart;
 //   * no text under 12 pixels;
-//   * class names put together from parts keep the space between them.
+//   * class names put together from parts keep the space between them;
+//   * what moves takes its speed from src/lib/motion.ts, nothing is slower than 240 milliseconds or keeps
+//     moving once it is done, and a chart is drawn at once.
 //
 // Run from the project root:   node scripts/check_design.mjs
 //
@@ -16,6 +18,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const SMALLEST_TEXT = 12;
 const SMALLEST_TARGET = 44;
 const SPACING_UNIT = 4;
+const LONGEST_MOVE = 240;
 
 // A receipt on the screen looks like the one on paper: its typeface, its capitals.
 const RECEIPT = ['src/components/register/ReceiptPreview.tsx'];
@@ -73,6 +76,13 @@ for (const file of files) {
         report(corner.index, `a corner of ${radius}: use var(--radius-control), -card or -window`);
       }
     }
+    // The dot that says "syncing" goes on for as long as the work does.
+    for (const move of source.matchAll(
+      /(?<![\w-])(?:transition|animation|--transition-\w+):([^;]+);/g,
+    )) {
+      if (longest(move[1]) > LONGEST_MOVE && !move[1].includes('pulse-dot'))
+        report(move.index, `${longest(move[1])} ms: nothing moves for longer than ${LONGEST_MOVE}`);
+    }
     continue;
   }
 
@@ -85,6 +95,33 @@ for (const file of files) {
   }
 
   if (!file.endsWith('.tsx')) continue;
+
+  if (
+    / transition=\{| delay:|stagger/.test(source) &&
+    file !== 'src/components/shared/MotionRules.tsx'
+  ) {
+    report(
+      source.search(/ transition=\{| delay:|stagger/),
+      'its own speed: take it from src/lib/motion.ts',
+    );
+  }
+  for (const match of source.matchAll(/(?<![\w-])(?:duration|delay)-(\d+)/g)) {
+    if (match[0].startsWith('delay') || Number(match[1]) > LONGEST_MOVE)
+      report(
+        match.index,
+        `${match[0]}: nothing moves for longer than ${LONGEST_MOVE} ms or starts late`,
+      );
+  }
+  // On top of src/lib/motion.ts it makes every press last twice as long.
+  refuse('transition-all', 'use transition-colors, movement comes from src/lib/motion.ts');
+  // Turning and pulsing say that work is going on; anything else that never stops only distracts.
+  for (const match of source.matchAll(/(?<![\w-])animate-(?!spin|pulse)[\w-]+/g)) {
+    report(match.index, `${match[0]}: it never stops moving`);
+  }
+  for (const mark of source.matchAll(/<(?:Area|Bar|Line|Pie|Tooltip)\s/g)) {
+    if (!openingTag(source, mark.index).includes('isAnimationActive={false}'))
+      report(mark.index, `${mark[0].trim()}: a chart is drawn at once, isAnimationActive={false}`);
+  }
 
   // `w-full${extra}` makes one long name that means nothing, and both classes are lost without a word.
   for (const match of source.matchAll(/className=\{`([^`]*)/g)) {
@@ -134,6 +171,16 @@ for (const file of files) {
       }
     }
   }
+}
+
+/** The longest time named in a CSS value, in milliseconds. */
+function longest(value) {
+  return Math.max(
+    0,
+    ...[...value.matchAll(/([\d.]+)(ms|s)\b/g)].map(
+      (m) => Number(m[1]) * (m[2] === 's' ? 1000 : 1),
+    ),
+  );
 }
 
 /** The source with its comments blanked out, line for line, so that they can name what is not allowed. */

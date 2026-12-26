@@ -199,6 +199,22 @@ async function seed(language, theme) {
   }));
 }
 
+/** Takes everything out again, as on a shop's first day. */
+async function emptyTheShop() {
+  const put = async (name, state) => {
+    const module = await import(/* @vite-ignore */ `/src/stores/${name}.ts`);
+    Object.values(module)
+      .find((value) => value?.persist)
+      .setState(state);
+  };
+  await put('productStore', { products: [], categories: [] });
+  await put('customerStore', { customers: [] });
+  await put('transactionStore', { transactions: [] });
+  await put('tableStore', { tables: [] });
+  await put('tabStore', { tabs: [] });
+  await put('kdsStore', { tickets: [] });
+}
+
 /** Runs in the page: what breaks the rules on the open window, or on the screen when there is none. */
 function measure() {
   const luminance = (rgb) => {
@@ -330,6 +346,7 @@ async function inspect(url, language, theme) {
   };
 
   const textOf = (selector) => run((s) => document.querySelector(s)?.textContent ?? null, selector);
+  const isShown = (selector) => run((s) => document.querySelector(s) !== null, selector);
   const isPressed = (selector) =>
     run((s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', selector);
 
@@ -449,6 +466,19 @@ async function inspect(url, language, theme) {
   expect(await isPressed('#pay-method-cash'), 'the payment window forgot that cash was used last');
   await click('.quick-cash-btn');
   await click('#complete-order-btn', '#sale-done-panel');
+
+  await run(emptyTheShop);
+  for (const screen of ['register', 'tables', 'kitchen', 'dashboard', 'inventory', 'history']) {
+    await open(screen);
+    expect(await textOf('main [data-empty-state] p'), `${screen} says nothing while it is empty`);
+    await look(`${screen}, still empty`);
+  }
+  await click('main [data-empty-state] button');
+  expect(
+    await isShown('#nav-btn-register[aria-current=page]'),
+    'an empty log does not lead to the register',
+  );
+
   await click('#sidebar-user-card button:last-child');
   await look('the lock screen');
 

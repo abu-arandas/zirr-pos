@@ -1,5 +1,4 @@
 import { Download } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { DashboardRange } from './useDashboardMetrics';
 
@@ -25,16 +24,12 @@ export function DashboardHeader({
 
   return (
     <div id="dashboard-header" className="mb-6 shrink-0 flex items-center justify-between gap-4">
-      <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="flex items-center gap-3"
-      >
+      <div className="flex items-center gap-3">
         <div>
           <h2 className="page-title">{t('dashboard.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('dashboard.subtitle')}</p>
         </div>
-      </motion.div>
+      </div>
 
       <div className="flex items-center gap-3 shrink-0">
         <div className="flex bg-secondary p-1 rounded-card border border-border">
@@ -50,7 +45,7 @@ export function DashboardHeader({
               key={r.id}
               onClick={() => onRangeChange(r.id)}
               aria-pressed={range === r.id}
-              className={`px-3 py-1.5 rounded-control text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded-control text-xs font-medium whitespace-nowrap transition-colors ${
                 range === r.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -71,14 +66,10 @@ export function DashboardHeader({
         </button>
 
         {/* Sync state */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className={`sync-badge ${cloudLive ? 'sync-online' : 'sync-offline'}`}
-        >
+        <div className={`sync-badge ${cloudLive ? 'sync-online' : 'sync-offline'}`}>
           <span className="dot" />
           <span>{cloudLive ? t('dashboard.sync') : t('dashboard.syncOff')}</span>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

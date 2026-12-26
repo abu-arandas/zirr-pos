@@ -1,5 +1,4 @@
-import React from 'react';
-import { History as HistoryIcon } from 'lucide-react';
+import React, { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SaleTransaction } from '../../types';
 import { PaymentIcon } from './PaymentIcon';
@@ -19,6 +18,8 @@ export interface TransactionTableProps {
   onSelectTx: (id: string) => void;
   onToggleTx: (id: string) => void;
   onToggleSelectAll: (checked: boolean) => void;
+  /** What to say when there is no sale to show. */
+  empty: ReactNode;
 }
 
 /** Scrollable transaction table with date headings, checkboxes and a total row. */
@@ -31,6 +32,7 @@ export function TransactionTable({
   onSelectTx,
   onToggleTx,
   onToggleSelectAll,
+  empty,
 }: TransactionTableProps) {
   const { amount: fmtAmount } = useMoney();
 
@@ -70,12 +72,7 @@ export function TransactionTable({
           <tbody className="text-sm text-foreground">
             {filteredTransactions.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-16 text-center text-muted-foreground">
-                  <div className="flex flex-col items-center">
-                    <HistoryIcon size={32} className="text-muted-foreground mb-2 opacity-40" />
-                    <span className="text-xs">{t('history.noHistoricalTransactions')}</span>
-                  </div>
-                </td>
+                <td colSpan={7}>{empty}</td>
               </tr>
             ) : (
               Object.entries(groupedTransactions).map(([dateLabel, txs]) => (

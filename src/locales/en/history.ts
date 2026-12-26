@@ -24,7 +24,6 @@ export const history = {
   total: 'Total',
   payment: 'Payment',
   status: 'Status',
-  noHistoricalTransactions: 'No historical transactions recorded',
   walkIn: 'Walk-in',
   refunded: 'Refunded',
   partial: 'Partial',
@@ -51,7 +50,7 @@ export const history = {
   cashChange: 'Cash change:',
   refundAuthBy: 'Refund auth:',
   cancel: 'Cancel',
-  invalidPasscode: 'Invalid passcode or insufficient privileges',
+  invalidPasscode: 'That PIN is wrong, or it cannot approve refunds.',
   overrideLockedOut: 'Too many attempts. Try again in {{time}}.',
   selected: 'Selected',
   print: 'Print',
@@ -87,4 +86,6 @@ export const history = {
   points_one: '{{count}} pt',
   points_other: '{{count}} pts',
   code: 'Code:',
+  emptyLog: 'Every sale is kept here, to print again or refund.',
+  noMatch: 'No sale matches these filters.',
 };

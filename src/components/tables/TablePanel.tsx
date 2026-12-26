@@ -71,7 +71,6 @@ export function TablePanel({
       aria-label={table.name}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.15 }}
       className="app-panel w-72 xl:w-[22.5rem] shrink-0 flex flex-col border-s border-border bg-card max-md:fixed max-md:inset-0 max-md:z-40 max-md:w-auto"
     >
       <div className="shrink-0 flex items-start justify-between gap-2 p-4 pe-2 border-b border-border">

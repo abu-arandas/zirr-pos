@@ -1,10 +1,12 @@
 import type { Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { X, PauseCircle, Play, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { HeldOrder } from '../../types';
 
 import { useMoney } from '../../lib/useMoney';
+import { EmptyState } from '../shared/EmptyState';
 interface HeldOrdersModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
@@ -40,15 +42,12 @@ export function HeldOrdersModal({
           className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4"
         >
           <motion.div
+            {...WINDOW}
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="held-orders-title"
             tabIndex={-1}
-            initial={{ scale: 0.92, opacity: 0, y: 24 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.92, opacity: 0, y: 24 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             className="modal-card max-w-md w-full overflow-hidden flex flex-col max-h-[80vh]"
           >
             <div className="p-4 flex justify-between items-center border-b border-border">
@@ -66,10 +65,11 @@ export function HeldOrdersModal({
             </div>
             <div className="p-3.5 overflow-y-auto space-y-2">
               {heldOrders.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
-                  <PauseCircle size={32} className="opacity-25 mb-2" />
-                  <p className="text-xs">{t('register.noHeldOrders')}</p>
-                </div>
+                <EmptyState
+                  icon={PauseCircle}
+                  text={t('register.noHeldOrders')}
+                  action={{ label: t('register.backToCart'), onClick: onClose }}
+                />
               ) : (
                 heldOrders.map((order) => {
                   const itemCount = order.items.reduce((s, i) => s + i.quantity, 0);

@@ -39,4 +39,5 @@ export const tables = {
   cancelReservation: 'Cancel reservation',
   nothingOrdered: 'Nothing ordered yet. Add items to begin the bill.',
   nobodySeated: 'Nobody is seated here.',
+  emptyFloor: 'Add your tables to see who is seated and what each one owes.',
 };

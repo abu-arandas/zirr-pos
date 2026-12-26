@@ -1,5 +1,4 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 import { businessText } from './settings/businessText';
@@ -103,12 +102,10 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground flex items-start sm:items-center justify-center p-4 overflow-y-auto">
-      <motion.form
+      <form
         onSubmit={handleSubmit}
         noValidate
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
+
         className="w-full max-w-xl lg:max-w-5xl rounded-window bg-card border border-border shadow-xl p-5 space-y-4"
       >
         <div className="flex items-start justify-between gap-4">
@@ -314,7 +311,7 @@ export default function Onboarding() {
           </button>
           <p className="text-center text-xs text-muted-foreground">{t('onboarding.nextStep')}</p>
         </div>
-      </motion.form>
+      </form>
     </div>
   );
 }

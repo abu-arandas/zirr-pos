@@ -12,4 +12,7 @@ export const common = {
   barcodeLabel: 'Barcode {{data}}',
   menuServerFailed:
     "The QR menu server couldn't start, so the menu won't open on customers' phones.",
+  startSale: 'Start a sale',
+  clearSearch: 'Clear the search',
+  clearFilters: 'Clear the filters',
 };

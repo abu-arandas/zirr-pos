@@ -31,10 +31,9 @@ export const dashboard = {
   profit: 'Profit',
   bestSellers: 'Best sellers',
   topMenu: 'Top menu items ranked by checkout volume',
-  noSales: 'No sales to plot',
+  noSales: 'No sales in this period.',
   salesByCategory: 'Sales by category',
   revenueShare: 'Revenue share across departments',
-  noCategoryStats: 'No category stats',
   otherCategories: 'Other',
   paymentMethods: 'Payment methods',
   preferredModes: 'Preferred checkout modes by volume',
@@ -57,4 +56,5 @@ export const dashboard = {
   noShift: 'No shift is open',
   runningLow: '{{count}} running low',
   outOfStock: '{{count}} out of stock',
+  emptyShop: 'Your sales, best sellers and busiest days show here after the first sale.',
 };

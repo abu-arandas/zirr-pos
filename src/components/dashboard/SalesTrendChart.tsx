@@ -1,5 +1,4 @@
 import { Activity } from 'lucide-react';
-import { motion } from 'motion/react';
 import {
   AreaChart,
   Area,
@@ -29,12 +28,7 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
   const { t } = useTranslation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.25 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="section-title flex items-center gap-2">
@@ -80,8 +74,9 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
               dx={-10}
               tickFormatter={(val) => `${val}`}
             />
-            <Tooltip content={<ChartTooltip currency={currency} />} />
+            <Tooltip isAnimationActive={false} content={<ChartTooltip currency={currency} />} />
             <Area
+              isAnimationActive={false}
               type="monotone"
               dataKey="revenue"
               stroke="var(--good)"
@@ -90,6 +85,7 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
               activeDot={{ r: 5, fill: 'var(--good)', stroke: 'var(--card)', strokeWidth: 2 }}
             />
             <Area
+              isAnimationActive={false}
               type="monotone"
               dataKey="profit"
               stroke="var(--primary)"
@@ -100,6 +96,6 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </motion.div>
+    </div>
   );
 }

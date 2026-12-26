@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
-import { Search, X, LayoutGrid, GripHorizontal } from 'lucide-react';
+import { Search, X, LayoutGrid, GripHorizontal, Package } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Category, Product, ProductVariant, SelectedModifier, StoreSettings } from '../types';
 import { useProductStore } from '../stores/productStore';
@@ -30,6 +30,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from 'react-i18next';
 
 import { useMoney } from '../lib/useMoney';
+import { EmptyState } from './shared/EmptyState';
 interface ProductGridProps {
   selectedCategory: string;
   setSelectedCategory: (c: string) => void;
@@ -40,6 +41,8 @@ interface ProductGridProps {
     quantity: number;
   }>;
   addToCart: (product: Product, variant?: ProductVariant, modifiers?: SelectedModifier[]) => void;
+  /** Opens the screen where products are added, for whoever may. */
+  onAddProducts?: () => void;
 }
 
 interface SortableProductCardProps {
@@ -50,7 +53,6 @@ interface SortableProductCardProps {
   cartQty: number;
   category: Category | undefined;
   settings: StoreSettings;
-  index: number;
   /**
    * This is what Enter in the search box will add. Marked so the operator can
    * see the target before committing to it — a blind Enter that adds "whatever
@@ -71,7 +73,6 @@ const SortableProductCard = memo(function SortableProductCard({
   cartQty,
   category,
   settings,
-  index,
   isTopMatch = false,
 }: SortableProductCardProps) {
   const { amount: fmtAmount } = useMoney();
@@ -127,8 +128,9 @@ const SortableProductCard = memo(function SortableProductCard({
   );
   const inCart = cartQty > 0 && !isEditMode && (
     <motion.span
-      initial={{ scale: 0, rotate: -10 }}
-      animate={{ scale: 1, rotate: 0 }}
+      key={cartQty}
+      initial={{ scale: 1.25 }}
+      animate={{ scale: 1 }}
       className="num min-w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground text-xs font-semibold px-1.5 rounded-full"
     >
       {cartQty}
@@ -138,18 +140,11 @@ const SortableProductCard = memo(function SortableProductCard({
   return (
     <motion.div
       ref={setNodeRef}
-      layoutId={isEditMode ? undefined : `prod-card-${prod.id}`}
-      initial={!isEditMode ? { opacity: 0, y: 18, scale: 0.96 } : false}
-      animate={!isEditMode ? { opacity: 1, y: 0, scale: 1 } : false}
-      // Capped: with a hundred products the last tile used to wait four
-      // seconds to appear.
-      transition={!isEditMode ? { duration: 0.2, delay: Math.min(index, 12) * 0.02 } : {}}
       onClick={() => {
         if (!isEditMode && !isUnavailable) addToCart(prod);
       }}
-      whileHover={!isEditMode && !isUnavailable ? { y: -4, scale: 1.02 } : {}}
       whileTap={!isEditMode && !isUnavailable ? { scale: 0.96 } : {}}
-      className={`product-card tinted ${categoryTone(category?.color)} relative rounded-card overflow-hidden flex flex-col transition-all duration-150 select-none group hover:shadow-xs ${
+      className={`product-card tinted ${categoryTone(category?.color)} relative rounded-card overflow-hidden flex flex-col transition-colors select-none group hover:shadow-xs ${
         isTopMatch ? 'border-primary ring-2 ring-primary/25' : ''
       } ${isDragging ? 'is-dragging' : ''} ${
         isEditMode
@@ -217,7 +212,7 @@ const SortableProductCard = memo(function SortableProductCard({
             <img
               src={imageUrl}
               alt={prod.name}
-              className={`size-full object-cover transition-transform duration-300 ${isUnavailable ? '' : 'group-hover:scale-105'}`}
+              className="size-full object-cover"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
             />
@@ -277,6 +272,7 @@ const ProductGrid = ({
   setSelectedCategory,
   cart,
   addToCart,
+  onAddProducts,
 }: ProductGridProps) => {
   const products = useProductStore((s) => s.products);
   const categories = useProductStore((s) => s.categories);
@@ -507,53 +503,57 @@ const ProductGrid = ({
 
       {/* Products Grid */}
       <div id="products-grid-container" className="flex-1 overflow-y-auto px-4 pt-1.5 pb-4">
-        <AnimatePresence mode="wait">
-          {filteredProducts.length === 0 ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="h-64 flex flex-col items-center justify-center text-center"
-            >
-              <span className="text-5xl mb-4 animate-float-slow">🔍</span>
-              <p className="text-muted-foreground text-sm font-semibold">
-                {t('register.noProducts')}
-              </p>
-              <p className="text-muted-foreground text-xs mt-1">
-                {t('register.tryDifferentSearch')}
-              </p>
-            </motion.div>
-          ) : (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-                <div
-                  id="products-grid"
-                  className="grid grid-cols-[repeat(auto-fill,minmax(min(9rem,100%),1fr))] gap-3"
-                >
-                  {filteredProducts.map((prod, index) => {
-                    return (
-                      <SortableProductCard
-                        key={prod.id}
-                        prod={prod}
-                        isEditMode={isEditMode}
-                        addToCart={handleCardActivate}
-                        cartQty={cartQuantityMap.get(prod.id) ?? 0}
-                        category={categoryMap.get(prod.category)}
-                        settings={settings}
-                        index={index}
-                        isTopMatch={prod.id === searchTopResult?.id}
-                      />
-                    );
-                  })}
-                </div>
-              </SortableContext>
-            </DndContext>
-          )}
-        </AnimatePresence>
+        {filteredProducts.length === 0 ? (
+          <EmptyState
+            icon={search ? Search : Package}
+            text={
+              products.length === 0
+                ? t('register.emptyShop')
+                : search
+                  ? t('register.noMatch', { search })
+                  : t('register.emptyCategory')
+            }
+            action={
+              products.length === 0
+                ? onAddProducts && { label: t('register.addProducts'), onClick: onAddProducts }
+                : search
+                  ? { label: t('common.clearSearch'), onClick: () => setSearch('') }
+                  : {
+                      label: t('register.showAllProducts'),
+                      onClick: () => setSelectedCategory('all'),
+                    }
+            }
+            className="h-full"
+          />
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
+              <div
+                id="products-grid"
+                className="grid grid-cols-[repeat(auto-fill,minmax(min(9rem,100%),1fr))] gap-3"
+              >
+                {filteredProducts.map((prod) => {
+                  return (
+                    <SortableProductCard
+                      key={prod.id}
+                      prod={prod}
+                      isEditMode={isEditMode}
+                      addToCart={handleCardActivate}
+                      cartQty={cartQuantityMap.get(prod.id) ?? 0}
+                      category={categoryMap.get(prod.category)}
+                      settings={settings}
+                      isTopMatch={prod.id === searchTopResult?.id}
+                    />
+                  );
+                })}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
       </div>
 
       <AnimatePresence>
