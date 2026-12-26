@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type RefObject } from 'react';
+import { useState, type ComponentType, type Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X, CreditCard, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -90,7 +90,7 @@ export interface PaymentMethodOption {
 interface PaymentModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
-  dialogRef: RefObject<HTMLDivElement | null>;
+  dialogRef: Ref<HTMLDivElement>;
   currency: string;
   totalAmount: number;
   paymentMethods: readonly PaymentMethodOption[];

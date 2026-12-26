@@ -1,9 +1,9 @@
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { motion } from 'motion/react';
 
 export interface ModalShellProps {
   id?: string;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   titleId: string;
   className: string;
   children: ReactNode;

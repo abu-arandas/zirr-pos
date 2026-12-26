@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   CreditCard,
   DollarSign,
@@ -15,6 +15,8 @@ import { SaleTransaction, HeldOrder, Payment, Tab } from '../types';
 import ProductGrid from './ProductGrid';
 import CartPanel from './CartPanel';
 import { useRegisterCart, type RegisterCartLine } from './register/useRegisterCart';
+import { rebuildCart, restoreDiscount, snapshotCart } from './register/restoreSale';
+import { readOpenSale } from './register/openSale';
 const TabsModal = lazy(() =>
   import('./register/TabsModal').then(({ TabsModal }) => ({ default: TabsModal })),
 );
@@ -35,7 +37,7 @@ const PaymentModal = lazy(() =>
   import('./register/PaymentModal').then(({ PaymentModal }) => ({ default: PaymentModal })),
 );
 import { useProductStore } from '../stores/productStore';
-import { availableStock, variantLabel, variantCost, variantPrice } from '../lib/variants';
+import { availableStock, variantLabel, variantPrice } from '../lib/variants';
 import { useCustomerStore } from '../stores/customerStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
@@ -43,6 +45,8 @@ import { useTabStore } from '../stores/tabStore';
 import { calculateModifierPriceDelta } from '../lib/modifiers';
 import { isTabEmpty, tabTotal } from '../lib/tabs';
 import { useHeldOrderStore } from '../stores/heldOrderStore';
+import { useSaleStore } from '../stores/saleStore';
+import { useDialogStore } from '../stores/dialogStore';
 import { useShiftStore } from '../stores/shiftStore';
 import type { CheckoutRequest } from '../lib/checkout';
 import { commitSale, settleTab } from '../services';
@@ -55,6 +59,7 @@ import {
 import { shareReceipt, emailReceipt } from '../lib/digitalReceipt';
 import { useBarcodeScanner } from '../lib/useBarcodeScanner';
 import { useModalA11y } from '../lib/useModalA11y';
+import { useStoresReady } from '../lib/useStoresReady';
 import { useTranslation } from 'react-i18next';
 import { askConfirmation, askText, notify } from '../lib/utils/ui';
 import { broadcastCfdUpdate } from '../lib/cfdChannel';
@@ -72,11 +77,20 @@ import { showTime } from '../lib/formatDate';
 const lineUnitPrice = (line: Pick<RegisterCartLine, 'product' | 'variant' | 'modifiers'>): number =>
   variantPrice(line.product, line.variant) + calculateModifierPriceDelta(line.modifiers);
 
+/** What the open sale is rebuilt from. Without the catalogue every one of its lines would look discontinued. */
+const SALE_STORES = [useSaleStore, useProductStore, useCustomerStore];
+
+/** The register, once this terminal's saved data is here to rebuild an open sale from. */
+export default function Register() {
+  const ready = useStoresReady(SALE_STORES);
+  return ready ? <RegisterScreen /> : null;
+}
+
 /**
  * The register screen: product grid, cart, discounts, held orders, and the
  * checkout flow through payment to receipt. The app's primary screen.
  */
-export default function Register() {
+function RegisterScreen() {
   const { round: roundAmt, amount: fmtAmount, digits: moneyDigits } = useMoney();
 
   const { t } = useTranslation();
@@ -107,6 +121,8 @@ export default function Register() {
   // What the payment modal has to cover when it is settling a tab: that tab's own
   // bill, not the cart (which may already hold the next table's order).
   const settlingTotal = settlingTab ? tabTotal(settlingTab, settings) : undefined;
+  // The sale this terminal still had under way when another screen opened, the till locked or the app closed.
+  const [openedSale] = useState(readOpenSale);
   const {
     cart,
     setCart,
@@ -132,7 +148,7 @@ export default function Register() {
     updateCartQty,
     removeFromCart,
     clearCart,
-  } = useRegisterCart(settings, settlingTotal);
+  } = useRegisterCart(settings, settlingTotal, openedSale);
   // The one amount a payment must cover: the settled tab's bill, else the cart.
   const payableTotal = settlingTotal ?? totalAmount;
   const [checkoutModalOpen, setCheckoutModalOpen] = useState<boolean>(false);
@@ -177,6 +193,43 @@ export default function Register() {
   );
 
   const cashChangeDue = calculateCashChangeDue(cashPaidText);
+
+  // Says what changed about a sale that was brought back, and asks an operator who did not start it what to do
+  // with it. Once only: the answer settles it, and a second question would be about their own sale.
+  const saleAnnounced = useRef(false);
+  useEffect(() => {
+    if (saleAnnounced.current) return;
+    saleAnnounced.current = true;
+    const { leftBy, changed, pointsReduced, loyaltyPointsToUse: pointsLeft } = openedSale;
+    if (changed.length > 0) {
+      notify(t('register.saleChanged', { items: changed.join(', ') }), 'error');
+    }
+    if (pointsReduced) {
+      notify(
+        t('register.heldPointsAdjusted', {
+          points: t('register.pointsCount', { count: pointsLeft }),
+        }),
+      );
+    }
+    if (!leftBy || !currentUser) return;
+    void (async () => {
+      const keepsGoing = await askConfirmation(
+        t('register.saleLeftOpen', { name: leftBy.name || t('register.anotherOperator') }),
+        { confirm: t('register.continueSale'), cancel: t('register.putOnHold') },
+      );
+      const { sale, claimSale } = useSaleStore.getState();
+      if (keepsGoing) {
+        claimSale({ id: currentUser.id, name: currentUser.name });
+        return;
+      }
+      if (!sale || sale.items.length === 0) return;
+      const { operator, ...order } = sale;
+      const label = [operator?.name, showTime(new Date())].filter(Boolean).join(' · ');
+      holdOrder({ ...order, label, operatorName: operator?.name ?? null });
+      clearCart();
+      notify(t('register.saleHeld', { label }));
+    })();
+  }, [openedSale, currentUser, holdOrder, clearCart, t]);
 
   // Mirror the sale onto the customer-facing display (see src/lib/cfdChannel and
   // the ?display=customer entry point in main.tsx). Nothing published this
@@ -268,10 +321,14 @@ export default function Register() {
     [addToCart, t],
   );
 
+  // A code scanned while the till is asking something would be added behind the question.
+  const isAsking = useDialogStore((s) => s.queue.length > 0);
+
   useBarcodeScanner({
     onScan: handleScan,
     enabled:
       scannerConfig.enabled &&
+      !isAsking &&
       !checkoutModalOpen &&
       !addCustomerOpen &&
       !receiptModalOpen &&
@@ -293,16 +350,7 @@ export default function Register() {
     if (label === undefined || label === null) return; // cancelled
     holdOrder({
       label: label || showTime(new Date()),
-      items: cart.map((i) => ({
-        productId: i.product.id,
-        productName: i.product.name,
-        variantId: i.variant?.id,
-        variantName: i.variant ? variantLabel(i.product, i.variant) || undefined : undefined,
-        modifiers: i.modifiers,
-        price: variantPrice(i.product, i.variant),
-        cost: variantCost(i.product, i.variant),
-        quantity: i.quantity,
-      })),
+      items: snapshotCart(cart),
       customerId: selectedCustomerId,
       discountType,
       discountInput,
@@ -327,33 +375,10 @@ export default function Register() {
       if (cart.length > 0 && !(await askConfirmation(t('register.resumeReplaceWarning')))) return;
       // Rebuild the cart from the current catalog so prices/stock are live; drop
       // any line whose product no longer exists.
-      const liveProducts = useProductStore.getState().products;
-      const liveMap = new Map(liveProducts.map((p) => [p.id, p]));
-      const adjustedItems: string[] = [];
-      const rebuilt = order.items
-        .map((i): RegisterCartLine | null => {
-          const product = liveMap.get(i.productId);
-          if (!product) {
-            adjustedItems.push(i.productName);
-            return null;
-          }
-          // A held line naming a variant the catalogue has since dropped is
-          // dropped with it, rather than resumed as its parent product: the
-          // parent is a different thing at a different price with its own
-          // stock, and silently substituting it is how a customer gets handed
-          // the wrong item.
-          const variant = i.variantId
-            ? product.variants?.find((v) => v.id === i.variantId)
-            : undefined;
-          if (i.variantId && !variant) {
-            adjustedItems.push(i.variantName ? `${product.name} — ${i.variantName}` : product.name);
-            return null;
-          }
-          const quantity = Math.min(i.quantity, availableStock(product, variant?.id));
-          if (quantity !== i.quantity) adjustedItems.push(product.name);
-          return { product, variant, modifiers: i.modifiers, quantity };
-        })
-        .filter((line): line is RegisterCartLine => line !== null && line.quantity > 0);
+      const { cart: rebuilt, restocked: adjustedItems } = rebuildCart(
+        order.items,
+        useProductStore.getState().products,
+      );
       if (adjustedItems.length > 0) {
         setScanFeedback({
           ok: false,
@@ -361,23 +386,18 @@ export default function Register() {
         });
       }
       setCart(rebuilt);
-      setSelectedCustomerId(order.customerId);
-      // Points are not reserved while an order is on hold, so the customer may
-      // have spent them since. Resume with what is left, like the stock above.
-      const pointsLeft =
-        useCustomerStore.getState().customers.find((c) => c.id === order.customerId)?.points ?? 0;
-      const pointsToUse = Math.min(order.loyaltyPointsToUse, pointsLeft);
-      const pointsGone = order.discountType === 'loyalty' && pointsToUse <= 0;
-      if (order.discountType === 'loyalty' && pointsToUse < order.loyaltyPointsToUse) {
+      const discount = restoreDiscount(order, useCustomerStore.getState().customers);
+      if (discount.pointsReduced) {
         notify(
           t('register.heldPointsAdjusted', {
-            points: t('register.pointsCount', { count: pointsToUse }),
+            points: t('register.pointsCount', { count: discount.loyaltyPointsToUse }),
           }),
         );
       }
-      setDiscountType(pointsGone ? 'none' : order.discountType);
-      setDiscountInput(order.discountInput);
-      setLoyaltyPointsToUse(pointsToUse);
+      setSelectedCustomerId(discount.customerId);
+      setDiscountType(discount.discountType);
+      setDiscountInput(discount.discountInput);
+      setLoyaltyPointsToUse(discount.loyaltyPointsToUse);
       setShowPromoInput(false);
       removeHeldOrder(order.id);
       setHeldModalOpen(false);
@@ -412,15 +432,10 @@ export default function Register() {
   /** The cart as tab-round lines: the same snapshot shape a held order stores. */
   const cartAsRoundItems = useCallback(
     () =>
-      cart.map((i) => ({
-        productId: i.product.id,
-        productName: i.product.name,
-        variantId: i.variant?.id,
-        variantName: i.variant ? variantLabel(i.product, i.variant) || undefined : undefined,
-        modifiers: i.modifiers,
-        price: variantPrice(i.product, i.variant) + calculateModifierPriceDelta(i.modifiers),
-        cost: variantCost(i.product, i.variant),
-        quantity: i.quantity,
+      // A round is billed from what it stores, so its price includes the add-ons; a held cart adds them again.
+      snapshotCart(cart).map((item) => ({
+        ...item,
+        price: item.price + calculateModifierPriceDelta(item.modifiers),
       })),
     [cart],
   );

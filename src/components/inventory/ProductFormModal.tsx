@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import type { TFunction } from 'i18next';
 import { Check, Edit2, Image as ImageIcon, Layers, PackagePlus, Plus, X } from 'lucide-react';
@@ -16,7 +16,7 @@ import { useMoney } from '../../lib/useMoney';
 
 export interface ProductFormModalProps {
   t: TFunction;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   editingProduct: Product | null;
   categories: Category[];
   settings: StoreSettings;

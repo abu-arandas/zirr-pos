@@ -1,12 +1,12 @@
 import type { TFunction } from 'i18next';
 import { Check, UserPlus, X } from 'lucide-react';
 import { ModalShell } from '../shared/ModalShell';
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, Ref } from 'react';
 import type { UserAccount } from '../../types';
 
 export interface UserModalProps {
   t: TFunction;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   editingUser: UserAccount | null;
   userName: string;
   userRole: UserAccount['role'];

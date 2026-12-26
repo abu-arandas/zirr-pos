@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useModalA11y } from '../lib/useModalA11y';
 import { DialogRequest, useDialogStore } from '../stores/dialogStore';
 
 type ResolveDialog = (value: boolean | string | null) => void;
 
 type VisibleDialog =
-  | Pick<Extract<DialogRequest, { kind: 'confirm' }>, 'id' | 'kind' | 'message'>
+  | Pick<Extract<DialogRequest, { kind: 'confirm' }>, 'id' | 'kind' | 'message' | 'labels'>
   | Pick<Extract<DialogRequest, { kind: 'prompt' }>, 'id' | 'kind' | 'message' | 'defaultValue'>;
 
 /**
@@ -22,34 +23,33 @@ function DialogContent({
 }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(dialog.kind === 'prompt' ? dialog.defaultValue : '');
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') resolveCurrent(dialog.kind === 'confirm' ? false : null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dialog.kind, resolveCurrent]);
-
-  useEffect(() => {
-    if (dialog.kind === 'prompt') inputRef.current?.focus();
-  }, [dialog.kind]);
+  const labels = dialog.kind === 'confirm' ? dialog.labels : undefined;
+  const cardRef = useModalA11y(true, () =>
+    resolveCurrent(dialog.kind === 'confirm' ? false : null),
+  );
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center modal-backdrop p-4">
       <div
+        ref={cardRef}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-label={dialog.kind === 'confirm' ? t('common.confirm') : t('common.prompt')}
         className="w-full max-w-sm rounded-xl border border-border bg-card p-5 text-foreground shadow-xl"
       >
-        <p className="whitespace-pre-wrap text-xs sm:text-sm text-foreground leading-relaxed">
+        {/* A question takes the focus itself, not one of its answers: a barcode scanner ends every code with
+            Enter, and Enter on a focused button would answer for the operator. */}
+        <p
+          tabIndex={-1}
+          data-autofocus={dialog.kind === 'confirm' ? '' : undefined}
+          className="whitespace-pre-wrap text-xs sm:text-sm text-foreground leading-relaxed outline-none!"
+        >
           {dialog.message}
         </p>
         {dialog.kind === 'prompt' && (
           <input
-            ref={inputRef}
+            data-autofocus=""
             value={value}
             onChange={(event) => setValue(event.target.value)}
             className="mt-3.5 w-full rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs sm:text-sm text-foreground outline-none focus:border-foreground/50 transition-colors"
@@ -62,14 +62,14 @@ function DialogContent({
             onClick={() => resolveCurrent(dialog.kind === 'confirm' ? false : null)}
             className="btn-secondary h-8 px-3 text-xs"
           >
-            {t('common.cancel')}
+            {labels?.cancel ?? t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={() => resolveCurrent(dialog.kind === 'confirm' ? true : value)}
             className="btn-primary h-8 px-3 text-xs font-medium"
           >
-            {t('common.confirm')}
+            {labels?.confirm ?? t('common.confirm')}
           </button>
         </div>
       </div>

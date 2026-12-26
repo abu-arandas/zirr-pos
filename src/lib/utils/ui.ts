@@ -1,5 +1,5 @@
 import { NotificationTone, useNotificationStore } from '../../stores/notificationStore';
-import { useDialogStore } from '../../stores/dialogStore';
+import { useDialogStore, type ConfirmLabels } from '../../stores/dialogStore';
 
 /**
  * Raises an app-wide toast from non-React code.
@@ -9,10 +9,10 @@ export function notify(message: string, tone: NotificationTone = 'info'): void {
 }
 
 /**
- * Asks for confirmation through the in-app dialog host.
+ * Asks for confirmation through the in-app dialog host. Escape counts as the cancel answer.
  */
-export function askConfirmation(message: string): Promise<boolean> {
-  return useDialogStore.getState().requestConfirm(message);
+export function askConfirmation(message: string, labels?: ConfirmLabels): Promise<boolean> {
+  return useDialogStore.getState().requestConfirm(message, labels);
 }
 
 /**

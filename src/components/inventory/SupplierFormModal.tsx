@@ -1,11 +1,11 @@
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import type { TFunction } from 'i18next';
 import { Truck, X } from 'lucide-react';
 
 export interface SupplierFormModalProps {
   t: TFunction;
-  modalRef: RefObject<HTMLDivElement | null>;
+  modalRef: Ref<HTMLDivElement>;
   supName: string;
   supContact: string;
   supPhone: string;
