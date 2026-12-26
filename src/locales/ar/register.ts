@@ -11,6 +11,7 @@ export const register = {
   removeCustomer: 'إزالة العميل',
   clearCart: 'إفراغ السلة بالكامل',
   insufficientCash: 'المبلغ النقدي المدفوع غير كافٍ!',
+  insufficientPoints: 'لم يعد لدى العميل نقاط كافية لهذا الخصم. أزل الخصم ثم أعد المحاولة.',
   invalidQuantity: 'يجب أن تكون كميات السلة أعدادًا صحيحة موجبة.',
   insufficientStock:
     'المخزون غير كافٍ لـ {{items}} — ربما باعتها نقطة بيع أخرى. عدّل السلة ثم أعد المحاولة.',
@@ -26,6 +27,7 @@ export const register = {
   resumeHeld: 'استئناف طلب معلّق ({{count}})',
   resumeReplaceWarning: 'سيؤدي هذا إلى استبدال السلة الحالية. هل تريد المتابعة؟',
   heldOrderAdjusted: 'تغيّر المخزون للمنتجات: {{items}}. تم تعديل السلة.',
+  heldPointsAdjusted: 'استخدم العميل بعض نقاطه منذ التعليق. سيستخدم هذا الطلب الآن {{points}}.',
   itemsLower: 'عناصر',
   scanNotFound: 'لا يوجد منتج بالرمز {{code}}',
   cartEmpty: 'السلة فارغة',

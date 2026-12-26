@@ -24,7 +24,7 @@ import { useShiftStore } from '../stores/shiftStore';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { summarizeShift } from '../lib/shiftReport';
+import { shiftActivity, summarizeShift } from '../lib/shiftReport';
 import { pendingCloudWrites } from '../lib/sync';
 import { escapeHtml } from '../lib/utils/formatting';
 import { openDetachedPrintWindow } from '../lib/utils/dom';
@@ -52,7 +52,7 @@ export default function ShiftScreen() {
   const tolerance = moneyTolerance(digits);
 
   const { t, i18n } = useTranslation();
-  const { shifts, currentShiftId, cashMovements, openShift, closeShift } = useShiftStore();
+  const { shifts, currentShiftId, cashMovements, refunds, openShift, closeShift } = useShiftStore();
   const { transactions } = useTransactionStore();
   const { currentUser } = useAuthStore();
   const { settings } = useSettingsStore();
@@ -93,11 +93,14 @@ export default function ShiftScreen() {
     [currentShiftMovements],
   );
 
-  const shiftTxns = useMemo(
-    () => (currentShift ? transactions.filter((tx) => tx.shiftId === currentShift.id) : []),
-    [transactions, currentShift],
+  const activity = useMemo(
+    () =>
+      currentShift
+        ? shiftActivity(currentShift.id, transactions, refunds)
+        : { sales: [], refunds: [] },
+    [transactions, refunds, currentShift],
   );
-  const summary = useMemo(() => summarizeShift(shiftTxns, digits), [shiftTxns, digits]);
+  const summary = useMemo(() => summarizeShift(activity, digits), [activity, digits]);
   const expectedCash = currentShift
     ? summary.expectedCash(currentShift.openingFloat, currentShiftMovements)
     : 0;
@@ -138,9 +141,8 @@ export default function ShiftScreen() {
    * against the cash actually counted at close.
    */
   const printReport = (shift: Shift) => {
-    const txns = transactions.filter((tx) => tx.shiftId === shift.id);
     const movements = cashMovements.filter((m) => m.shiftId === shift.id);
-    const s = summarizeShift(txns, digits);
+    const s = summarizeShift(shiftActivity(shift.id, transactions, refunds), digits);
     const expected = s.expectedCash(shift.openingFloat, movements);
     // Printed as their own rows, not just folded into EXPECTED CASH. Without
     // them the document does not reconcile on its face: float plus cash sales
@@ -598,7 +600,7 @@ export default function ShiftScreen() {
                 <tbody className="divide-y divide-border">
                   {closedShifts.map((shift) => {
                     const s = summarizeShift(
-                      transactions.filter((tx) => tx.shiftId === shift.id),
+                      shiftActivity(shift.id, transactions, refunds),
                       digits,
                     );
                     const expected = s.expectedCash(
@@ -717,7 +719,7 @@ export default function ShiftScreen() {
                       month: 'short',
                       day: 'numeric',
                     }),
-                    transactions: shiftTxns,
+                    activity,
                     shift: currentShift,
                     cashMovements: currentShiftMovements,
                   })}
@@ -731,7 +733,7 @@ export default function ShiftScreen() {
                         currency: cur,
                         digits,
                         date: new Date().toLocaleDateString(),
-                        transactions: shiftTxns,
+                        activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
                       });
@@ -751,7 +753,7 @@ export default function ShiftScreen() {
                         currency: cur,
                         digits,
                         date: new Date().toLocaleDateString(),
-                        transactions: shiftTxns,
+                        activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
                       });
@@ -773,7 +775,7 @@ export default function ShiftScreen() {
                         currency: cur,
                         digits,
                         date: new Date().toLocaleDateString(),
-                        transactions: shiftTxns,
+                        activity,
                         shift: currentShift,
                         cashMovements: currentShiftMovements,
                       });

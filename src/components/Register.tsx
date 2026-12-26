@@ -363,9 +363,22 @@ export default function Register() {
       }
       setCart(rebuilt);
       setSelectedCustomerId(order.customerId);
-      setDiscountType(order.discountType);
+      // Points are not reserved while an order is on hold, so the customer may
+      // have spent them since. Resume with what is left, like the stock above.
+      const pointsLeft =
+        useCustomerStore.getState().customers.find((c) => c.id === order.customerId)?.points ?? 0;
+      const pointsToUse = Math.min(order.loyaltyPointsToUse, pointsLeft);
+      const pointsGone = order.discountType === 'loyalty' && pointsToUse <= 0;
+      if (order.discountType === 'loyalty' && pointsToUse < order.loyaltyPointsToUse) {
+        notify(
+          t('register.heldPointsAdjusted', {
+            points: t('register.pointsCount', { count: pointsToUse }),
+          }),
+        );
+      }
+      setDiscountType(pointsGone ? 'none' : order.discountType);
       setDiscountInput(order.discountInput);
-      setLoyaltyPointsToUse(order.loyaltyPointsToUse);
+      setLoyaltyPointsToUse(pointsToUse);
       setShowPromoInput(false);
       removeHeldOrder(order.id);
       setHeldModalOpen(false);
@@ -535,8 +548,6 @@ export default function Register() {
     const result = settlingTab
       ? settleTab({
           tabId: settlingTab.id,
-          discountType,
-          discountValue,
           paymentMethod,
           splitMode,
           splitPayments,
@@ -581,7 +592,9 @@ export default function Register() {
       else if (result.error === 'split-incomplete') notify(t('register.splitIncomplete'));
       else if (result.error === 'split-non-cash-overpay') notify(t('register.splitNonCashOverpay'));
       else if (result.error === 'insufficient-cash') notify(t('register.insufficientCash'));
-      else if (result.error === 'insufficient-stock' || result.error === 'product-unavailable') {
+      else if (result.error === 'insufficient-points') {
+        notify(t('register.insufficientPoints'), 'error');
+      } else if (result.error === 'insufficient-stock' || result.error === 'product-unavailable') {
         // Name the lines, because the fix is per-line: the cart was capped
         // against stock read when each item went in, and something has sold or
         // removed those units since — usually another till.

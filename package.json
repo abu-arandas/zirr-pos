@@ -24,7 +24,8 @@
     "check:locales": "node scripts/check_locales.mjs",
     "build:cloud-schema": "node scripts/build_cloud_schema.mjs",
     "check:cloud-schema": "node scripts/build_cloud_schema.mjs --check",
-    "check:cloud-sql": "bash scripts/check_cloud_sql.sh"
+    "check:cloud-sql": "bash scripts/check_cloud_sql.sh",
+    "check:money": "node --test scripts/check_money.mjs"
   },
   "engines": {
     "node": ">=22.22.2"

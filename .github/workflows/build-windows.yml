@@ -74,6 +74,10 @@ jobs:
       - name: Check translations
         run: npm run check:locales
 
+      # Runs the app's own sale, refund, table-bill and shift code.
+      - name: Check the money rules
+        run: npm run check:money
+
       # perf:check reads dist/, so the build has to come first. It is also the
       # renderer build the installer job repeats — cheap enough to do twice,
       # and it keeps the two jobs independent.

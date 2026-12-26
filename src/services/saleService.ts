@@ -47,7 +47,8 @@ export interface StockShortfall {
 export type CommitSaleError =
   | Extract<CheckoutOutcome, { success: false }>['error']
   | 'insufficient-stock'
-  | 'product-unavailable';
+  | 'product-unavailable'
+  | 'insufficient-points';
 
 /**
  * Either the committed sale or the reason it was refused. Nothing is written on
@@ -205,6 +206,19 @@ export function commitSale(request: CheckoutRequest): CommitSaleResult {
       error: anyMissing ? 'product-unavailable' : 'insufficient-stock',
       shortfalls,
     };
+  }
+
+  // The points are checked against the live balance for the same reason the
+  // stock is: the register caps a redemption when the operator applies it, and
+  // the balance can be spent before this sale completes — by another order that
+  // was on hold with the same points on it, or by another till.
+  if (transaction.discountType === 'loyalty') {
+    const customer = useCustomerStore
+      .getState()
+      .customers.find((candidate) => candidate.id === request.selectedCustomerId);
+    if ((customer?.points ?? 0) < transaction.discountValue) {
+      return { success: false, error: 'insufficient-points' };
+    }
   }
 
   // Accumulated per product before anything is written. A sale can hold several

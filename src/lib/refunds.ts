@@ -97,7 +97,7 @@ function mergeReturnedQuantities(
 function computePointsReversal(
   tx: SaleTransaction,
   priorRefundedSubtotal: number,
-  refundLineSubtotal: number,
+  cumulativeSubtotal: number,
   fullyRefunded: boolean,
   loyaltyPointsRate: number,
   loyaltyPointValue?: number,
@@ -114,9 +114,7 @@ function computePointsReversal(
   const share = (subtotal: number) =>
     tx.subtotal > 0 ? Math.round(earned * (subtotal / tx.subtotal)) : 0;
   const priorPoints = share(priorRefundedSubtotal);
-  const cumulativePoints = fullyRefunded
-    ? earned
-    : share(priorRefundedSubtotal + refundLineSubtotal);
+  const cumulativePoints = fullyRefunded ? earned : share(cumulativeSubtotal);
   let pointsReversal = -(cumulativePoints - priorPoints);
 
   if (fullyRefunded && tx.discountType === 'loyalty') {
@@ -180,21 +178,28 @@ export function computeRefund(
     if (tx.subtotal <= 0) return 0;
     return roundMoney(tx.total * (lineSubtotal / tx.subtotal), digits);
   };
-  const priorRefundedSubtotal = tx.items.reduce(
-    (sum, item) =>
-      sum + item.price * (item.quantity - (remaining[orderItemKey(item)] ?? item.quantity)),
-    0,
+  // Both subtotals are rounded to the currency before they are prorated. They
+  // are the same money added up in a different order, and floating point makes
+  // those two sums differ in the last bit — enough, when the prorated figure
+  // sits on a half unit, to round this return's "before" the other way from the
+  // previous return's "after" and lose a unit between the two.
+  const priorRefundedSubtotal = roundMoney(
+    tx.items.reduce(
+      (sum, item) =>
+        sum + item.price * (item.quantity - (remaining[orderItemKey(item)] ?? item.quantity)),
+      0,
+    ),
+    digits,
   );
+  const cumulativeSubtotal = roundMoney(priorRefundedSubtotal + refundLineSubtotal, digits);
   const cumulativeBefore = prorate(priorRefundedSubtotal);
-  const cumulativeAfter = fullyRefunded
-    ? tx.total
-    : prorate(priorRefundedSubtotal + refundLineSubtotal);
+  const cumulativeAfter = fullyRefunded ? tx.total : prorate(cumulativeSubtotal);
   const refundAmount = roundMoney(cumulativeAfter - cumulativeBefore, digits);
 
   const pointsReversal = computePointsReversal(
     tx,
     priorRefundedSubtotal,
-    refundLineSubtotal,
+    cumulativeSubtotal,
     fullyRefunded,
     loyaltyPointsRate,
     loyaltyPointValue,

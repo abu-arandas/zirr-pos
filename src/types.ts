@@ -541,6 +541,19 @@ export interface Tab {
 
 export type CashMovementType = 'pay_in' | 'pay_out';
 
+/**
+ * One refund, on the shift whose drawer paid it back. The sale itself only
+ * keeps the cumulative figure, which cannot say WHEN each part was returned.
+ */
+export interface RefundRecord {
+  id: string;
+  transactionId: string;
+  /** The shift open when the money went back, or 'general' when none was. */
+  shiftId: string;
+  amount: number;
+  createdAt: string;
+}
+
 export interface CashMovement {
   id: string;
   shiftId: string;
