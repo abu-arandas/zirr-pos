@@ -333,7 +333,7 @@ export default function Customers() {
                         </div>
                       </div>
                       {/* Always shown: a touch till has no hover to reveal them with. */}
-                      <div className="flex shrink-0 items-center gap-1">
+                      <div className="flex shrink-0 items-center">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

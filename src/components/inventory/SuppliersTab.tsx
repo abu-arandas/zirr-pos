@@ -22,7 +22,7 @@ export function InventorySuppliersTab({
     <InventoryTable
       header={
         <>
-          <th className="py-4 px-6">{t('inventory.supplierName')}</th>
+          <th className="py-4 px-6">{t('inventory.supplierName').replace(' *', '')}</th>
           <th className="p-4">{t('inventory.supplierContact')}</th>
           <th className="p-4">{t('inventory.phoneNumber')}</th>
           <th className="p-4">{t('inventory.emailAddress')}</th>

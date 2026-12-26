@@ -95,6 +95,6 @@ export const shift = {
     counted: 'النقد المعدود: {{amount}} (الفرق: {{diff}})',
     topItems: 'الأصناف الأكثر مبيعًا',
     topItem: '{{name}} (المباع: {{count}})',
-    generated: 'أُنشئ بواسطة {{store}} • {{time}}',
+    generated: 'أُنشئ بواسطة {{store}} \u200F• {{time}}',
   },
 };
