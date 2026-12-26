@@ -1,6 +1,8 @@
 import { REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import {
+  confirmAccess,
+  deviceLoginMissing,
   getSupabaseClient,
   signInDevice,
   pullProducts,
@@ -8,6 +10,7 @@ import {
   pullCustomers,
   pullTransactions,
   pullUserAccounts,
+  type SyncTable,
 } from './supabase';
 import { isSyncBlocked } from './supabase/storeScope';
 import { schemaFor } from './supabase/zirrCloud';
@@ -17,6 +20,7 @@ import { useProductStore } from '../stores/productStore';
 import { useCustomerStore } from '../stores/customerStore';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useAuthStore } from '../stores/authStore';
+import { useCloudHealthStore } from '../stores/cloudHealthStore';
 
 /**
  * How long a burst of change events gathers before one batched pull, and the
@@ -163,6 +167,20 @@ export function mergePendingLocal<T extends { id: string }>(
   return newRowsAt === 'start' ? [...unseen, ...merged] : [...merged, ...unseen];
 }
 
+/** A pulled table that has not been written yet. */
+interface PulledTable {
+  /** Whether writing it would take rows off this terminal. */
+  removesLocalRows: boolean;
+  apply: () => void;
+}
+
+/** Whether a snapshot lacks rows this terminal holds and does not still owe. */
+function lacksLocalRows(table: SyncTable, pulled: { id: string }[], local: { id: string }[]) {
+  const pending = pendingPushIds(table);
+  const onServer = new Set(pulled.map((row) => row.id));
+  return local.some((row) => !onServer.has(row.id) && !pending.has(row.id));
+}
+
 /**
  * Pull for each synced table, resolved into the write it *would* perform rather
  * than performing it. That leaves the caller a place to stand between the await
@@ -173,99 +191,118 @@ export function mergePendingLocal<T extends { id: string }>(
  * Returns null when the pull failed, meaning: leave the local rows alone.
  */
 const PULL_INTO_STORE = {
-  products: async (client: SupabaseClient, storeId?: string) => {
+  products: async (client: SupabaseClient, storeId?: string): Promise<PulledTable | null> => {
     const rows = await pullProducts(client, storeId);
     if (!rows) return null;
-    return () => {
-      const store = useProductStore.getState();
-      // Read at APPLY time, not before the await above: a sale committed while
-      // the pull was in flight is in the store but would not have been in a
-      // set captured earlier, and the merge would drop it.
-      store.setProducts(
-        mergePendingLocal(
-          rows,
-          store.products,
-          pendingPushIds('products'),
-          'end',
-          queuedDeleteIds('products'),
-        ),
-      );
+    return {
+      removesLocalRows: lacksLocalRows('products', rows, useProductStore.getState().products),
+      apply: () => {
+        const store = useProductStore.getState();
+        // Read at APPLY time, not before the await above: a sale committed while
+        // the pull was in flight is in the store but would not have been in a
+        // set captured earlier, and the merge would drop it.
+        store.setProducts(
+          mergePendingLocal(
+            rows,
+            store.products,
+            pendingPushIds('products'),
+            'end',
+            queuedDeleteIds('products'),
+          ),
+        );
+      },
     };
   },
-  categories: async (client: SupabaseClient, storeId?: string) => {
+  categories: async (client: SupabaseClient, storeId?: string): Promise<PulledTable | null> => {
     const rows = await pullCategories(client, storeId);
     if (!rows) return null;
-    return () => {
-      const store = useProductStore.getState();
-      // Read at APPLY time, not before the await above: a sale committed while
-      // the pull was in flight is in the store but would not have been in a
-      // set captured earlier, and the merge would drop it.
-      store.setCategories(
-        mergePendingLocal(
-          rows,
-          store.categories,
-          pendingPushIds('categories'),
-          'end',
-          queuedDeleteIds('categories'),
-        ),
-      );
+    return {
+      removesLocalRows: lacksLocalRows('categories', rows, useProductStore.getState().categories),
+      apply: () => {
+        const store = useProductStore.getState();
+        // Read at APPLY time, not before the await above: a sale committed while
+        // the pull was in flight is in the store but would not have been in a
+        // set captured earlier, and the merge would drop it.
+        store.setCategories(
+          mergePendingLocal(
+            rows,
+            store.categories,
+            pendingPushIds('categories'),
+            'end',
+            queuedDeleteIds('categories'),
+          ),
+        );
+      },
     };
   },
-  customers: async (client: SupabaseClient, storeId?: string) => {
+  customers: async (client: SupabaseClient, storeId?: string): Promise<PulledTable | null> => {
     const rows = await pullCustomers(client, storeId);
     if (!rows) return null;
-    return () => {
-      const store = useCustomerStore.getState();
-      // Read at APPLY time, not before the await above: a sale committed while
-      // the pull was in flight is in the store but would not have been in a
-      // set captured earlier, and the merge would drop it.
-      store.setCustomers(
-        mergePendingLocal(
-          rows,
-          store.customers,
-          pendingPushIds('customers'),
-          'end',
-          queuedDeleteIds('customers'),
-        ),
-      );
+    return {
+      removesLocalRows: lacksLocalRows('customers', rows, useCustomerStore.getState().customers),
+      apply: () => {
+        const store = useCustomerStore.getState();
+        // Read at APPLY time, not before the await above: a sale committed while
+        // the pull was in flight is in the store but would not have been in a
+        // set captured earlier, and the merge would drop it.
+        store.setCustomers(
+          mergePendingLocal(
+            rows,
+            store.customers,
+            pendingPushIds('customers'),
+            'end',
+            queuedDeleteIds('customers'),
+          ),
+        );
+      },
     };
   },
-  transactions: async (client: SupabaseClient, storeId?: string) => {
+  transactions: async (client: SupabaseClient, storeId?: string): Promise<PulledTable | null> => {
     const rows = await pullTransactions(client, storeId);
     if (!rows) return null;
-    return () => {
-      const store = useTransactionStore.getState();
-      // Read at APPLY time, not before the await above: a sale committed while
-      // the pull was in flight is in the store but would not have been in a
-      // set captured earlier, and the merge would drop it.
-      store.setTransactions(
-        mergePendingLocal(
-          rows,
-          store.transactions,
-          pendingPushIds('transactions'),
-          'start',
-          queuedDeleteIds('transactions'),
-        ),
-      );
+    return {
+      removesLocalRows: lacksLocalRows(
+        'transactions',
+        rows,
+        useTransactionStore.getState().transactions,
+      ),
+      apply: () => {
+        const store = useTransactionStore.getState();
+        // Read at APPLY time, not before the await above: a sale committed while
+        // the pull was in flight is in the store but would not have been in a
+        // set captured earlier, and the merge would drop it.
+        store.setTransactions(
+          mergePendingLocal(
+            rows,
+            store.transactions,
+            pendingPushIds('transactions'),
+            'start',
+            queuedDeleteIds('transactions'),
+          ),
+        );
+      },
     };
   },
-  user_accounts: async (client: SupabaseClient, storeId?: string) => {
+  user_accounts: async (client: SupabaseClient, storeId?: string): Promise<PulledTable | null> => {
     const rows = await pullUserAccounts(client, storeId);
     // A refused read is not a set of rows. Writing 'denied' into the store
     // would replace every staff account with a string, and the lockscreen reads
     // that store — so an anonymous terminal would lose its own way back in.
     if (rows === 'denied' || !rows) return null;
-    return () => {
-      const store = useAuthStore.getState();
-      store.setUsers(
-        mergePendingLocal(
+    return {
+      removesLocalRows: lacksLocalRows('user_accounts', rows, useAuthStore.getState().users),
+      apply: () => {
+        const store = useAuthStore.getState();
+        const users = mergePendingLocal(
           rows,
           store.users,
           pendingPushIds('user_accounts'),
           'end',
           queuedDeleteIds('user_accounts'),
-        ),
-      );
+        );
+        // Never the last way in: a terminal with no staff cannot be unlocked by anyone.
+        if (users.length > 0) store.setUsers(users);
+      },
     };
   },
 } as const;
@@ -314,6 +351,9 @@ export async function startRealtimeSync(): Promise<boolean> {
 
   const { supabaseConfig } = useSettingsStore.getState();
   if (!supabaseConfig.enabled || !supabaseConfig.url || !supabaseConfig.anonKey) return false;
+
+  // Joining without the login would only read as a stranger.
+  if (deviceLoginMissing(supabaseConfig)) return false;
 
   const client = getSupabaseClient(supabaseConfig.url, supabaseConfig.anonKey);
   if (!client) return false;
@@ -403,16 +443,30 @@ export async function startRealtimeSync(): Promise<boolean> {
       return owe(tables, 'store scope could not be established');
     }
 
-    let applies: Array<(() => void) | null>;
+    let pulls: Array<PulledTable | null>;
     try {
-      applies = await Promise.all(tables.map((table) => PULL_INTO_STORE[table](client, storeId)));
+      pulls = await Promise.all(tables.map((table) => PULL_INTO_STORE[table](client, storeId)));
     } catch (err) {
       // The pulls swallow their own errors and answer null, so this is the
       // unexpected kind. Treated as "every table failed" rather than thrown:
       // an unhandled rejection out of a timer takes nothing with it but the
       // logs, and the retry below is the useful response either way.
       console.warn('Realtime pull failed:', err);
-      applies = tables.map(() => null);
+      pulls = tables.map(() => null);
+    }
+
+    // A read the database does not allow comes back empty, not refused. So before a snapshot takes anything off
+    // this terminal, the cloud has to show that it still knows it: a subscription that ran out used to delete the
+    // shop from its own till. Asked after the reads, because access can end while they run, and only when there
+    // is something to lose, so ordinary traffic pays nothing for it.
+    if (pulls.some((pull) => pull?.removesLocalRows)) {
+      const access = await confirmAccess(client, storeId);
+      if (access === 'unknown') return owe(tables, 'access could not be confirmed');
+      if (access === 'no') {
+        // Nothing to retry here. App stops this subscription, and cloudLink.ts keeps asking.
+        if (myGeneration === generation) useCloudHealthStore.getState().setProblem('access');
+        return null;
+      }
     }
 
     // Neither of these owes a retry: the subscription or the scope has moved
@@ -426,9 +480,9 @@ export async function startRealtimeSync(): Promise<boolean> {
     // In one synchronous span, with nothing awaited between them. This is the
     // entire reason the pulls were batched: an await here would let a render
     // fall between two tables of the same change and put the tear back.
-    for (const apply of applies) apply?.();
+    for (const pull of pulls) pull?.apply();
 
-    const failed = tables.filter((_, index) => applies[index] === null);
+    const failed = tables.filter((_, index) => pulls[index] === null);
     if (failed.length === 0) {
       pullRetryMs = RETRY_BASE_MS;
       pullRetryRounds = 0;

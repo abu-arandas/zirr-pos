@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
@@ -9,6 +9,7 @@ const net = require('net');
 const { fileURLToPath } = require('url');
 const { hasPublisherName, resolveUpdatePolicy } = require('./updatePolicy.cjs');
 const { selectLocalIp, pickListenHost, shouldRebindMenuServer } = require('./menuServer.cjs');
+const { saveDeviceLogin, loadDeviceLogin, forgetDeviceLogin } = require('./deviceLogin.cjs');
 const {
   MAX_MENU_DATA_BYTES,
   isValidRawBytes,
@@ -166,6 +167,26 @@ ipcMain.on('update-menu-data', (event, data) => {
   } catch (err) {
     console.error('Failed to serialize menu data:', err);
   }
+});
+
+// The till's cloud login (see deviceLogin.cjs). Only the till's own window may
+// ask: the customer's display and any frame inside a page get nothing.
+const deviceLoginStore = () => ({
+  file: path.join(app.getPath('userData'), 'device-login.bin'),
+  safeStorage,
+});
+const isTillWindow = (event) =>
+  Boolean(mainWindow) && event.senderFrame === mainWindow.webContents.mainFrame;
+
+ipcMain.handle(
+  'device-login-save',
+  (event, login) => isTillWindow(event) && saveDeviceLogin(deviceLoginStore(), login),
+);
+ipcMain.handle('device-login-load', (event) =>
+  isTillWindow(event) ? loadDeviceLogin(deviceLoginStore()) : null,
+);
+ipcMain.handle('device-login-forget', (event) => {
+  if (isTillWindow(event)) forgetDeviceLogin(deviceLoginStore());
 });
 
 // Lists the OS printers visible to this window (name, status, default flag)

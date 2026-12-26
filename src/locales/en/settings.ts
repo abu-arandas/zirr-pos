@@ -53,6 +53,11 @@ export const settings = {
   pulling: 'Pulling…',
   connectionSuccess: 'Connection successful.',
   connectionFailed: 'Connection failed. Check the URL and key.',
+  cloudSignInRefused: 'The cloud refused this email or password. Check them and try again.',
+  cloudNeedsSignIn:
+    'This terminal is not signed in to the cloud. Enter the device email and password, then press Test connection. Sales made meanwhile are kept here and go up afterwards.',
+  cloudNoAccess:
+    'This terminal is signed in, but the cloud does not show it its store. Nothing here was changed. Check the Store ID, the account\u2019s access to the store and the Zirr POS subscription.',
   pushSuccess: 'All local data pushed to the cloud.',
   pushFailed: 'Some tables failed to push. Check the console for details.',
   pullSuccess: 'Local data replaced with the cloud copy.',
@@ -98,6 +103,9 @@ export const settings = {
     'This terminal syncs through Zirr Cloud. It needs its device account and its Store ID; without them it will not sync.',
   deviceAuthHint:
     'Optional device sign-in. Required once Row Level Security is enabled: the terminal signs in with this Supabase Auth account so sync works.',
+  deviceLoginKept:
+    'It is kept encrypted on this computer, so a restart does not sign the terminal out.',
+  deviceLoginNotKept: 'A browser cannot keep it safely, so it is asked for again after a reload.',
   deviceEmail: 'Device email',
   devicePassword: 'Device password',
   storeIdLabel: 'Store ID',

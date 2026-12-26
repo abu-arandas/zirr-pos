@@ -5,8 +5,9 @@
  * consumers can continue importing from ./supabase while the implementation is
  * organized by responsibility.
  */
-export { getSupabaseClient, signInDevice, testSupabaseConnection } from './client';
-export { resolveDeviceAuthConfigured } from './deviceAuth';
+export { getSupabaseClient, signInDevice, trySignInDevice, testSupabaseConnection } from './client';
+export { deviceLoginMissing, resolveDeviceAuthConfigured } from './deviceAuth';
+export { confirmAccess } from './access';
 export { verifyLoginCloud, pushUserAccounts, pullUserAccounts } from './accounts';
 export { pushProducts, pullProducts, pushCategories, pullCategories } from './products';
 export { pushCustomers, pullCustomers } from './customers';

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { pendingCloudWrites } from './sync';
 import { subscribeToOutbox } from './outbox';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useCloudHealthStore, type CloudProblem } from '../stores/cloudHealthStore';
 
 /**
  * What this terminal owes the cloud, and whether it can currently deliver it.
@@ -23,7 +24,9 @@ export type SyncState =
   /** Writes are queued and the browser reports no connectivity. */
   | 'offline'
   /** The server is reachable but refused the last attempt. */
-  | 'error';
+  | 'error'
+  /** Nothing goes up until somebody solves this: see `CloudProblem`. */
+  | CloudProblem;
 
 export interface SyncStatus {
   state: SyncState;
@@ -50,6 +53,7 @@ export function useSyncStatus(): SyncStatus {
   // the whole shell — SyncBadge sits in the sidebar — the moment anyone signed in.
   const enabled = useSettingsStore((s) => s.supabaseConfig.enabled);
   const status = useSettingsStore((s) => s.supabaseConfig.status);
+  const problem = useCloudHealthStore((s) => s.problem);
   const [pending, setPending] = useState(0);
   const [online, setOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
@@ -82,7 +86,11 @@ export function useSyncStatus(): SyncStatus {
     };
   }, []);
 
-  return { state: resolveSyncState({ enabled, status, pending, online }), pending, online };
+  return {
+    state: resolveSyncState({ enabled, status, problem, pending, online }),
+    pending,
+    online,
+  };
 }
 
 /**
@@ -91,6 +99,8 @@ export function useSyncStatus(): SyncStatus {
  * Pure and exported so the precedence is testable without a DOM. The order
  * matters and is not arbitrary:
  *
+ *   * A problem that waiting will not solve outranks everything. "Syncing" over a till that nobody has signed in
+ *     told the cashier to wait for a connection that was there all along.
  *   * A queue that is not empty outranks a "connected" status, because the
  *     status records the last handshake while the queue records what is
  *     actually owed — and reporting "Online" over a backlog is the exact lie
@@ -106,15 +116,18 @@ export function useSyncStatus(): SyncStatus {
 export function resolveSyncState({
   enabled,
   status,
+  problem,
   pending,
   online,
 }: {
   enabled: boolean;
   status: string;
+  problem: CloudProblem | null;
   pending: number;
   online: boolean;
 }): SyncState {
   if (!enabled) return 'off';
+  if (problem) return problem;
   if (pending > 0) return online ? 'syncing' : 'offline';
   if (status === 'error') return 'error';
   if (status === 'connected') return 'synced';

@@ -165,11 +165,39 @@ export function isEmptyOperation(operation: OutboxOperation): boolean {
   );
 }
 
+/** Newer rows over older ones with the same id, in the order they first came. */
+function mergeRows<Row extends { id: string }>(older: Row[] = [], newer: Row[] = []): Row[] {
+  const rows = new Map(older.map((row) => [row.id, row]));
+  for (const row of newer) rows.set(row.id, row);
+  return [...rows.values()];
+}
+
+type PushOperation = Extract<OutboxOperation, { type: 'push' }>;
+
+const rowCount = (push: PushOperation): number =>
+  [push.products, push.categories, push.customers, push.transactions, push.users].reduce(
+    (sum, rows) => sum + (rows?.length ?? 0),
+    0,
+  );
+
+/** How many rows one entry may gather while sync is off, so that sending it stays one ordinary request a table. */
+const MAX_GATHERED_ROWS = 200;
+
+/** The entry a drain is sending now. Nothing may join it: it leaves the queue as it was when it was read. */
+let sendingId: string | null = null;
+
 /**
  * Records an operation as owed. Returns the queued entry, or null when there
  * was nothing to queue.
+ *
+ * `gather` lets a push join the one queued just before it. A till whose sync is
+ * switched off can trade for weeks, and one entry a sale would be thousands of
+ * requests on the day it is switched on again.
  */
-export async function enqueueOperation(operation: OutboxOperation): Promise<OutboxEntry | null> {
+export async function enqueueOperation(
+  operation: OutboxOperation,
+  { gather = false }: { gather?: boolean } = {},
+): Promise<OutboxEntry | null> {
   if (isEmptyOperation(operation)) return null;
   // Before the first await, deliberately. commitSale writes the sale to the
   // store synchronously and enqueues its push asynchronously, so marking after
@@ -186,6 +214,30 @@ export async function enqueueOperation(operation: OutboxOperation): Promise<Outb
   };
   return exclusive(async () => {
     const entries = await readEntries();
+    const last = entries.at(-1);
+    if (
+      gather &&
+      operation.type === 'push' &&
+      last?.operation.type === 'push' &&
+      last.id !== sendingId &&
+      rowCount(last.operation) + rowCount(operation) <= MAX_GATHERED_ROWS
+    ) {
+      const older = last.operation;
+      const joined: OutboxEntry = {
+        ...last,
+        operation: {
+          type: 'push',
+          products: mergeRows(older.products, operation.products),
+          categories: mergeRows(older.categories, operation.categories),
+          customers: mergeRows(older.customers, operation.customers),
+          transactions: mergeRows(older.transactions, operation.transactions),
+          users: mergeRows(older.users, operation.users),
+        },
+      };
+      entries[entries.length - 1] = joined;
+      await writeEntries(entries);
+      return joined;
+    }
     entries.push(entry);
     await writeEntries(entries);
     return entry;
@@ -236,7 +288,12 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
   let blocked = false;
 
   for (;;) {
-    const head = await exclusive(async () => (await readEntries())[0] ?? null);
+    const retriesBefore = retryRequests;
+    const head = await exclusive(async () => {
+      const first = (await readEntries())[0] ?? null;
+      if (first && first.nextAttemptAt <= now) sendingId = first.id;
+      return first;
+    });
     if (!head) break;
     if (head.nextAttemptAt > now) {
       blocked = true;
@@ -252,6 +309,7 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
     }
 
     const advanced = await exclusive(async () => {
+      sendingId = null;
       const entries = await readEntries();
       // Anything but our own entry at the head means the queue was cleared
       // under us; leave it alone and let the next drain start over.
@@ -262,7 +320,8 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
         entries[0] = {
           ...head,
           attempts: head.attempts + 1,
-          nextAttemptAt: now + backoffFor(head.attempts + 1),
+          // Asked to try again while this attempt was under way, which began before the reason to do so.
+          nextAttemptAt: retryRequests === retriesBefore ? now + backoffFor(head.attempts + 1) : 0,
           lastError: failure ?? 'rejected by the server',
         };
 
@@ -278,6 +337,22 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
   }
 
   return { sent, pending: await pendingOperationCount(), blocked };
+}
+
+/** How often `retryOutboxNow` was called, so that an attempt under way can tell it happened meanwhile. */
+let retryRequests = 0;
+
+/**
+ * Lets the queue be tried again at once. The backoff is for a server that keeps failing; once the till has a
+ * connection or a login again, waiting out the half hour it had reached would only keep sales off the cloud.
+ */
+export async function retryOutboxNow(): Promise<void> {
+  retryRequests += 1;
+  return exclusive(async () => {
+    const entries = await readEntries();
+    if (!entries.some((entry) => entry.nextAttemptAt > 0)) return;
+    await writeEntries(entries.map((entry) => ({ ...entry, nextAttemptAt: 0 })));
+  });
 }
 
 /** How many operations are still owed to the cloud. */
