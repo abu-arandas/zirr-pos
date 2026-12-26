@@ -35,7 +35,7 @@ export function CashMovementModal({
   settings,
   onClose,
 }: CashMovementModalProps) {
-  const { step: moneyStep } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   const { t } = useTranslation();
   const [type, setType] = useState<CashMovementType>(initialType);
@@ -154,11 +154,11 @@ export function CashMovementModal({
               htmlFor="cash-movement-amount"
               className="text-xs font-medium text-muted-foreground block mb-1"
             >
-              {t('shift.amountLabel', { currency: settings.currency })}
+              {t('shift.amountLabel', { currency: settings.currency.trim() })}
             </label>
-            <div className="relative">
-              <span className="absolute inset-y-0 start-3 flex items-center text-muted-foreground font-mono text-base">
-                {settings.currency}
+            <div className="flex items-center gap-2 bg-background border border-border rounded-xl px-3.5 focus-within:border-foreground">
+              <span className="text-muted-foreground font-mono text-sm">
+                {settings.currency.trim()}
               </span>
               <input
                 id="cash-movement-amount"
@@ -167,10 +167,10 @@ export function CashMovementModal({
                 min={moneyStep}
                 required
                 autoFocus
-                placeholder="0.00"
+                placeholder={fmtAmount(0)}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full bg-background border border-border rounded-xl ps-9 pe-4 py-2.5 text-base font-mono font-bold text-foreground focus:outline-none focus:border-foreground"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-mono font-bold text-foreground focus:outline-none"
               />
             </div>
 
@@ -183,8 +183,10 @@ export function CashMovementModal({
                   onClick={() => setAmount(String(amt))}
                   className="flex-1 py-1 rounded-lg border border-border bg-secondary hover:bg-muted text-xs font-mono font-medium transition-colors"
                 >
-                  +{settings.currency}
-                  {amt}
+                  <span className="num">
+                    +{settings.currency}
+                    {amt}
+                  </span>
                 </button>
               ))}
             </div>

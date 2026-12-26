@@ -69,7 +69,7 @@ export default function QRMenu() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-background text-foreground overflow-y-auto p-6">
+    <div className="flex-1 min-w-0 h-full flex flex-col bg-background text-foreground overflow-y-auto p-6">
       <div className="shrink-0 flex items-center justify-between mb-8">
         <div>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">

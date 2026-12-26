@@ -22,8 +22,7 @@ export const customers = {
   completed: 'Completed',
   refunded: 'Refunded',
   crmProfileOffline: 'No customer selected',
-  selectClientCard:
-    'Select any client card from the CRM directory list to audit loyalty logs and transaction logs.',
+  selectClientCard: 'Pick a customer from the list to see their points and purchases.',
   editCustomerRecord: 'Edit Customer Record',
   registerNewCustomer: 'Register New Customer',
   customerFullName: 'Customer Full Name *',

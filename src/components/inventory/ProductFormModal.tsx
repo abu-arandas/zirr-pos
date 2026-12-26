@@ -81,7 +81,7 @@ export function ProductFormModal({
   onClose,
   onSubmit,
 }: ProductFormModalProps) {
-  const { step: moneyStep } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   // On a varianted product the stock box is the read-only sum of the matrix
   // below it. Leaving it editable would offer the operator a number that the
@@ -92,7 +92,7 @@ export function ProductFormModal({
       id="product-form-modal"
       modalRef={modalRef}
       titleId="product-form-title"
-      className="max-w-2xl w-full flex flex-col max-h-[90vh] rounded-2xl border border-border bg-card shadow-lg"
+      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
     >
       <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-card">
         <h3
@@ -128,7 +128,7 @@ export function ProductFormModal({
                   htmlFor="form-prod-name"
                   className="text-xs font-medium text-muted-foreground block mb-1.5"
                 >
-                  {t('inventory.productName')} *
+                  {t('inventory.productName')}
                 </label>
                 <input
                   id="form-prod-name"
@@ -146,7 +146,7 @@ export function ProductFormModal({
                   htmlFor="form-prod-sku"
                   className="text-xs font-medium text-muted-foreground block mb-1.5"
                 >
-                  {t('inventory.skuCode')} *
+                  {t('inventory.skuCode')}
                 </label>
                 <input
                   id="form-prod-sku"
@@ -194,7 +194,7 @@ export function ProductFormModal({
                   htmlFor="form-prod-price"
                   className="text-xs font-medium text-muted-foreground block mb-1.5"
                 >
-                  {t('inventory.sellPrice')} ({settings.currency}) *
+                  {t('inventory.sellPrice')} ({settings.currency.trim()}) *
                 </label>
                 <input
                   id="form-prod-price"
@@ -202,7 +202,7 @@ export function ProductFormModal({
                   step={moneyStep}
                   min="0"
                   required
-                  placeholder="0.00"
+                  placeholder={fmtAmount(0)}
                   value={prodPrice}
                   onChange={(e) => onPriceChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
@@ -214,7 +214,7 @@ export function ProductFormModal({
                   htmlFor="form-prod-cost"
                   className="text-xs font-medium text-muted-foreground block mb-1.5"
                 >
-                  {t('inventory.costPrice')} ({settings.currency}) *
+                  {t('inventory.costPrice')} ({settings.currency.trim()}) *
                 </label>
                 <input
                   id="form-prod-cost"
@@ -222,7 +222,7 @@ export function ProductFormModal({
                   step={moneyStep}
                   min="0"
                   required
-                  placeholder="0.00"
+                  placeholder={fmtAmount(0)}
                   value={prodCost}
                   onChange={(e) => onCostChange(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
@@ -234,7 +234,7 @@ export function ProductFormModal({
                   htmlFor="form-prod-stock"
                   className="text-xs font-medium text-muted-foreground block mb-1.5"
                 >
-                  {t('inventory.inStockCount')} *
+                  {t('inventory.inStockCount')}
                 </label>
                 <input
                   id="form-prod-stock"

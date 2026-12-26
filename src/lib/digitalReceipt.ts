@@ -1,38 +1,69 @@
-import { SaleTransaction, StoreSettings, ReceiptEmailTemplate } from '../types';
+import { PrinterConfig, ReceiptEmailTemplate, SaleTransaction, StoreSettings } from '../types';
+import { DEFAULT_EMAIL_TEMPLATE } from './emailTemplate';
+import { showDateTime } from './formatDate';
 import { currencyDigits, formatMoney } from './money';
+import { paymentLabelKey } from './paymentLabel';
+import {
+  receiptIsRtl,
+  receiptLanguage,
+  receiptT,
+  withReceiptLanguage,
+} from './printing/receiptLanguage';
+
+/** Only the part of the printer settings that says which language receipts use. */
+type ReceiptLanguageConfig = Pick<PrinterConfig, 'receiptLanguage'>;
 
 /**
- * Plain-text receipt for digital delivery (email body / share / clipboard).
- * Pure and testable — no DOM.
+ * Plain-text receipt for digital delivery (email body / share / clipboard), in
+ * the language the store prints its receipts in. No DOM.
  */
-export function receiptPlainText(tx: SaleTransaction, settings: StoreSettings): string {
-  const money = (n: number) => formatMoney(n, settings.currency, currencyDigits(settings));
-  const lines: string[] = [];
-  lines.push(settings.storeName);
-  if (settings.storeAddress) lines.push(settings.storeAddress);
-  if (settings.storePhone) lines.push(settings.storePhone);
-  lines.push('');
-  lines.push(`Receipt: ${tx.id}`);
-  lines.push(`Date: ${new Date(tx.date).toLocaleString()}`);
-  if (tx.operatorName) lines.push(`Served by: ${tx.operatorName}`);
-  if (tx.customerName) lines.push(`Member: ${tx.customerName}`);
-  lines.push('--------------------------------');
-  for (const item of tx.items) {
-    lines.push(`${item.quantity}x ${item.productName}  ${money(item.total)}`);
-  }
-  lines.push('--------------------------------');
-  lines.push(`Subtotal: ${money(tx.subtotal)}`);
-  if (tx.discount > 0) lines.push(`Discount: -${money(tx.discount)}`);
-  lines.push(`Tax: ${money(tx.tax)}`);
-  lines.push(`Total: ${money(tx.total)}`);
-  lines.push(`Paid via: ${tx.paymentMethod.toUpperCase()}`);
-  if (tx.payments && tx.payments.length > 1) {
-    for (const p of tx.payments) lines.push(`  ${p.method.toUpperCase()}: ${money(p.amount)}`);
-  }
-  if (tx.refundedAmount) lines.push(`Refunded: ${money(tx.refundedAmount)}`);
-  lines.push('');
-  lines.push('Thank you for your visit!');
-  return lines.join('\n');
+export function receiptPlainText(
+  tx: SaleTransaction,
+  settings: StoreSettings,
+  config?: ReceiptLanguageConfig,
+): string {
+  return withReceiptLanguage(config, () => {
+    const rtl = receiptIsRtl();
+    // Plain text has no dir attribute, so the direction travels in the text: a
+    // mark that keeps each Arabic line right to left, whatever it starts with,
+    // and one that keeps the minus sign in front of its amount.
+    const line = (text: string) => (rtl && text ? `\u200F${text}` : text);
+    const money = (n: number) =>
+      `${rtl ? '\u200E' : ''}${n < 0 ? '-' : ''}${formatMoney(Math.abs(n), settings.currency, currencyDigits(settings))}`;
+    const pair = (key: string, value: string) => `${receiptT(`receipt.${key}`)}: ${value}`;
+    const rule = '--------------------------------';
+
+    const lines: string[] = [settings.storeName];
+    if (settings.storeAddress) lines.push(settings.storeAddress);
+    if (settings.storePhone) lines.push(rtl ? `\u200E${settings.storePhone}` : settings.storePhone);
+    lines.push('');
+    lines.push(pair('number', tx.id));
+    lines.push(pair('date', showDateTime(tx.date, receiptLanguage())));
+    if (tx.operatorName) lines.push(pair('servedBy', tx.operatorName));
+    if (tx.customerName) lines.push(pair('customer', tx.customerName));
+    lines.push(rule);
+    for (const item of tx.items) {
+      const name = item.variantName
+        ? `${item.productName} — ${item.variantName}`
+        : item.productName;
+      lines.push(`${item.quantity} × ${name}: ${money(item.total)}`);
+    }
+    lines.push(rule);
+    lines.push(pair('subtotal', money(tx.subtotal)));
+    if (tx.discount > 0) lines.push(pair('discount', money(-tx.discount)));
+    lines.push(pair('tax', money(tx.tax)));
+    lines.push(pair('total', money(tx.total)));
+    lines.push(pair('paidBy', receiptT(paymentLabelKey(tx.paymentMethod))));
+    if (tx.payments && tx.payments.length > 1) {
+      for (const p of tx.payments) {
+        lines.push(`  ${receiptT(paymentLabelKey(p.method))}: ${money(p.amount)}`);
+      }
+    }
+    if (tx.refundedAmount) lines.push(pair('refunded', money(tx.refundedAmount)));
+    lines.push('');
+    lines.push(receiptT('receipt.defaultFooter'));
+    return lines.map(line).join('\n');
+  });
 }
 
 /**
@@ -48,8 +79,9 @@ export type ShareOutcome = 'shared' | 'copied' | 'error';
 export async function shareReceipt(
   tx: SaleTransaction,
   settings: StoreSettings,
+  config?: ReceiptLanguageConfig,
 ): Promise<ShareOutcome> {
-  const text = receiptPlainText(tx, settings);
+  const text = receiptPlainText(tx, settings, config);
   const title = `${settings.storeName} — ${tx.id}`;
   try {
     const nav = navigator as Navigator & {
@@ -85,9 +117,9 @@ export function renderEmailTemplate(
   const values: Record<string, string> = {
     storeName: settings.storeName,
     receiptId: tx.id,
-    date: new Date(tx.date).toLocaleString(),
+    date: showDateTime(tx.date, receiptLanguage()),
     total: formatMoney(tx.total, settings.currency, currencyDigits(settings)),
-    customerName: tx.customerName || 'there',
+    customerName: tx.customerName || receiptT('receipt.emailNoName'),
   };
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
@@ -101,28 +133,69 @@ export interface ReceiptEmail {
 }
 
 /**
+ * The e-mail wording to send. A field the store never rewrote is still the
+ * built-in English, so it is swapped for the same sentence in the receipt's
+ * language; the store's own words are left as typed.
+ */
+export function localizedEmailTemplate(template: ReceiptEmailTemplate): ReceiptEmailTemplate {
+  return swapWording(template, DEFAULT_EMAIL_TEMPLATE, builtInEmailWords());
+}
+
+/**
+ * The e-mail wording to save: the reverse, so built-in text that was edited and
+ * put back goes on following the receipt language.
+ */
+export function storedEmailTemplate(typed: ReceiptEmailTemplate): ReceiptEmailTemplate {
+  return swapWording(typed, builtInEmailWords(), DEFAULT_EMAIL_TEMPLATE);
+}
+
+function builtInEmailWords(): ReceiptEmailTemplate {
+  return {
+    subject: receiptT('receipt.emailSubject'),
+    header: receiptT('receipt.emailHeader'),
+    footer: receiptT('receipt.emailFooter'),
+  };
+}
+
+/** Each field that still reads as in `from`, replaced by the same one in `to`. */
+function swapWording(
+  template: ReceiptEmailTemplate,
+  from: ReceiptEmailTemplate,
+  to: ReceiptEmailTemplate,
+): ReceiptEmailTemplate {
+  const pick = (field: keyof ReceiptEmailTemplate) =>
+    template[field] === from[field] ? to[field] : template[field];
+  return { subject: pick('subject'), header: pick('header'), footer: pick('footer') };
+}
+
+/**
  * Assembles the full email: rendered header, the plain-text receipt, rendered
- * footer. Pure and testable — no DOM. Without a template it falls back to the
- * bare receipt with a generic subject.
+ * footer. No DOM. Without a template it falls back to the bare receipt with the
+ * built-in subject.
  */
 export function buildReceiptEmail(
   tx: SaleTransaction,
   settings: StoreSettings,
   template?: ReceiptEmailTemplate,
+  config?: ReceiptLanguageConfig,
 ): ReceiptEmail {
-  if (!template) {
+  return withReceiptLanguage(config, () => {
+    const body = receiptPlainText(tx, settings);
+    if (!template) {
+      const subject = renderEmailTemplate(receiptT('receipt.emailSubject'), tx, settings);
+      return { subject, body };
+    }
+    const words = localizedEmailTemplate(template);
+    const parts = [
+      renderEmailTemplate(words.header, tx, settings).trim(),
+      body,
+      renderEmailTemplate(words.footer, tx, settings).trim(),
+    ].filter(Boolean);
     return {
-      subject: `Receipt ${tx.id} — ${settings.storeName}`,
-      body: receiptPlainText(tx, settings),
+      subject: renderEmailTemplate(words.subject, tx, settings),
+      body: parts.join('\n\n'),
     };
-  }
-  const subject = renderEmailTemplate(template.subject, tx, settings);
-  const parts = [
-    renderEmailTemplate(template.header, tx, settings).trim(),
-    receiptPlainText(tx, settings),
-    renderEmailTemplate(template.footer, tx, settings).trim(),
-  ].filter(Boolean);
-  return { subject, body: parts.join('\n\n') };
+  });
 }
 
 /**
@@ -133,8 +206,9 @@ export function emailReceipt(
   settings: StoreSettings,
   toEmail?: string,
   template?: ReceiptEmailTemplate,
+  config?: ReceiptLanguageConfig,
 ): void {
-  const { subject, body } = buildReceiptEmail(tx, settings, template);
+  const { subject, body } = buildReceiptEmail(tx, settings, template, config);
   const to = toEmail ? encodeURIComponent(toEmail) : '';
   const url = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   window.location.href = url;

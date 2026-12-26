@@ -25,6 +25,7 @@ import {
   topProducts,
   withinLastDays,
 } from '../../lib/dashboardMetrics';
+import { showDate } from '../../lib/formatDate';
 
 export type DashboardRange = 'today' | '7d' | '30d' | 'all';
 
@@ -117,11 +118,11 @@ export function useDashboardMetrics(t: TFunction, language: string) {
     // The figures come from the metrics module; the label is the screen's,
     // because it is the only part that depends on the active locale.
     return buildTrendBuckets(rangeTxns, todayStart, buckets, digits).map((bucket) => ({
-      label: new Date(bucket.key).toLocaleDateString(language === 'ar' ? 'ar' : 'en', {
-        weekday: buckets <= 7 ? 'short' : undefined,
-        month: 'numeric',
-        day: 'numeric',
-      }),
+      label: showDate(
+        bucket.key,
+        { weekday: buckets <= 7 ? 'short' : undefined, month: 'numeric', day: 'numeric' },
+        language,
+      ),
       revenue: bucket.revenue,
       profit: bucket.profit,
     }));

@@ -7,6 +7,7 @@ import { fetchFleetSummary } from '../lib/fleetClient';
 import { summarizeFleet, StorePresence } from '../lib/fleet';
 
 import { useMoney } from '../lib/useMoney';
+import { showDateTime } from '../lib/formatDate';
 interface FleetBoardProps {
   orgId: string;
 }
@@ -164,7 +165,7 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
                       </span>
                       <span className="text-[11px] font-mono text-muted-foreground">
                         {s.lastSeenAt
-                          ? `${t('fleet.lastSeen')} ${new Date(s.lastSeenAt).toLocaleString()}`
+                          ? `${t('fleet.lastSeen')} ${showDateTime(s.lastSeenAt)}`
                           : t('fleet.neverSeen')}
                       </span>
                     </div>

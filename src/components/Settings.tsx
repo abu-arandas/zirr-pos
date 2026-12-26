@@ -41,7 +41,6 @@ import type { PrinterDiscovery } from './settings/ConnectedPrinters';
 import { useTranslation } from 'react-i18next';
 import {
   useSettingsStore,
-  DEFAULT_EMAIL_TEMPLATE,
   DEFAULT_SCANNER,
   DEFAULT_SETTINGS,
   DEFAULT_PRINTER,
@@ -66,6 +65,8 @@ import {
 import { adoptCloudDatabase, resetCloudAdoption } from '../lib/cloudAdoption';
 import { getSupabaseClient, resolveDeviceAuthConfigured } from '../lib/supabase';
 import { storeScopeWarning } from '../lib/supabase/storeScope';
+import { showTime } from '../lib/formatDate';
+import { DEFAULT_EMAIL_TEMPLATE } from '../lib/emailTemplate';
 
 type SettingsTab =
   'profile' | 'printer' | 'kitchen_printer' | 'scanner' | 'supabase' | 'users' | 'danger';
@@ -229,7 +230,7 @@ export default function Settings() {
   const [scannerForm, setScannerForm] = useState<ScannerConfig>(scannerConfig);
   const [lastTestScan, setLastTestScan] = useState<{ code: string; at: string } | null>(null);
   useBarcodeScanner({
-    onScan: (code) => setLastTestScan({ code, at: new Date().toLocaleTimeString() }),
+    onScan: (code) => setLastTestScan({ code, at: showTime(new Date()) }),
     // Live test uses the unsaved form values so thresholds can be tuned first.
     enabled: activeTab === 'scanner' && scannerForm.enabled,
     minLength: scannerForm.minLength,

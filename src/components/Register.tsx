@@ -63,6 +63,7 @@ import { cartLineKey } from './register/useRegisterCart';
 
 import { useMoney } from '../lib/useMoney';
 import { isModuleEnabled } from '../lib/businessProfile';
+import { showTime } from '../lib/formatDate';
 /**
  * What one unit of a cart line costs the customer: the product's (or variant's)
  * price plus whatever the chosen modifiers add. This is the price the cart bills
@@ -288,12 +289,10 @@ export default function Register() {
 
   const handleHoldOrder = useCallback(async () => {
     if (cart.length === 0) return;
-    const label = (
-      await askText(t('register.holdLabelPrompt'), new Date().toLocaleTimeString())
-    )?.trim();
+    const label = (await askText(t('register.holdLabelPrompt'), showTime(new Date())))?.trim();
     if (label === undefined || label === null) return; // cancelled
     holdOrder({
-      label: label || new Date().toLocaleTimeString(),
+      label: label || showTime(new Date()),
       items: cart.map((i) => ({
         productId: i.product.id,
         productName: i.product.name,
@@ -429,13 +428,11 @@ export default function Register() {
   /** Opens a new tab carrying whatever is in the cart as its first round. */
   const handleOpenTab = useCallback(async () => {
     if (cart.length === 0) return;
-    const label = (
-      await askText(t('register.tabLabelPrompt'), new Date().toLocaleTimeString())
-    )?.trim();
+    const label = (await askText(t('register.tabLabelPrompt'), showTime(new Date())))?.trim();
     if (label === undefined || label === null) return; // cancelled
     const store = useTabStore.getState();
     const tab = store.openTab({
-      label: label || new Date().toLocaleTimeString(),
+      label: label || showTime(new Date()),
       customerId: selectedCustomerId,
       customerName: activeCustomer?.name ?? null,
       openedBy: currentUser?.name ?? null,
@@ -782,7 +779,7 @@ export default function Register() {
         label: t('register.share'),
         onClick: async () => {
           if (!activeReceipt) return;
-          const r = await shareReceipt(activeReceipt, settings);
+          const r = await shareReceipt(activeReceipt, settings, printerConfig);
           if (r === 'copied') setScanFeedback({ ok: true, text: t('register.copied') });
         },
       },
@@ -794,7 +791,7 @@ export default function Register() {
           const email = activeReceipt.customerId
             ? customers.find((c) => c.id === activeReceipt.customerId)?.email
             : undefined;
-          emailReceipt(activeReceipt, settings, email || undefined, emailTemplate);
+          emailReceipt(activeReceipt, settings, email || undefined, emailTemplate, printerConfig);
         },
       },
     ],
@@ -807,6 +804,7 @@ export default function Register() {
       settings,
       customers,
       emailTemplate,
+      printerConfig,
     ],
   );
 

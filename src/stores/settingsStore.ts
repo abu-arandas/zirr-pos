@@ -10,7 +10,12 @@ import {
   ReceiptLayout,
 } from '../types';
 import { idbStorage } from '../lib/idbStorage';
-import { defaultReceiptLayout, defaultKitchenLayout } from '../lib/printing/receiptFormat';
+import { DEFAULT_EMAIL_TEMPLATE } from '../lib/emailTemplate';
+import {
+  DEFAULT_RECEIPT_FOOTER,
+  defaultReceiptLayout,
+  defaultKitchenLayout,
+} from '../lib/printing/receiptFormat';
 import {
   BusinessProfile,
   BusinessSetup,
@@ -119,7 +124,7 @@ export const DEFAULT_PRINTER: PrinterConfig = {
   type: 'system',
   paperSize: '80mm',
   showBarcode: true,
-  footerMessage: 'Thank you for shopping with us!',
+  footerMessage: DEFAULT_RECEIPT_FOOTER,
   autoPrintOnCheckout: true,
 };
 
@@ -149,16 +154,6 @@ export const DEFAULT_SCANNER: ScannerConfig = {
   enabled: true,
   minLength: 3,
   maxInterKeyMs: 50,
-};
-
-/**
- * Starting receipt-email copy. The {placeholders} are filled in per receipt.
- */
-export const DEFAULT_EMAIL_TEMPLATE: ReceiptEmailTemplate = {
-  subject: 'Receipt {receiptId} — {storeName}',
-  header:
-    'Hi {customerName},\n\nThank you for your purchase at {storeName}! Your receipt is below.',
-  footer: 'We hope to see you again soon.\n— The {storeName} team',
 };
 
 /**

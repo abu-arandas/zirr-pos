@@ -47,6 +47,10 @@ export function BarcodeSvg({ data, options = {} }: BarcodeSvgProps) {
       width={w.toFixed(1)}
       height={height}
       viewBox={`0 0 ${w.toFixed(1)} ${height}`}
+      // A long receipt number makes a barcode wider than the receipt on screen;
+      // narrow the bars together rather than push the receipt sideways.
+      className="max-w-full"
+      preserveAspectRatio="none"
       fill="#000"
       shapeRendering="crispEdges"
       role="img"

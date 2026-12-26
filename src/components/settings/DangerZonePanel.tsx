@@ -17,7 +17,7 @@ export function DangerZonePanel({
   onResetDefaults,
 }: DangerZonePanelProps) {
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <div className="max-w-4xl mx-auto space-y-4">
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 relative overflow-hidden">
         <div className="relative z-10 space-y-4">
           <div>

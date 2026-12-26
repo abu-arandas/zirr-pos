@@ -508,7 +508,7 @@ export default function Lockscreen() {
                       role="alert"
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-destructive text-xs font-medium font-mono num text-center"
+                      className="text-destructive text-xs font-medium font-mono tabular-nums text-center"
                     >
                       {t('lockscreen.lockedOut', {
                         time: formatRemaining(lockout.remainingMs),

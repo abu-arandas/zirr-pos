@@ -126,13 +126,45 @@ const SortableProductCard = memo(function SortableProductCard({
   const showProductImages = useSettingsStore((s) => s.showProductImages);
   const { t } = useTranslation();
 
+  const badges = (
+    <>
+      {isOutOfStock && (
+        <span className="bg-destructive text-destructive-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">
+          {t('register.outOfStock')}
+        </span>
+      )}
+      {!isOutOfStock && isLowStock && (
+        <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase">
+          {t('register.onlyLeft', { count: prod.stock })}
+        </span>
+      )}
+      {variantCount > 0 && (
+        <span className="bg-background/80 backdrop-blur-xs text-foreground border border-border text-[9px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wider">
+          {t('register.variantOptionsCount', { count: variantCount })}
+        </span>
+      )}
+      {cartQty > 0 && !isEditMode && (
+        <motion.span
+          initial={{ scale: 0, rotate: -10 }}
+          animate={{ scale: 1, rotate: 0 }}
+          className="flex items-center gap-1 bg-foreground text-background text-[9px] font-semibold px-1.5 py-0.5 rounded-full shadow-xs"
+        >
+          <Check size={9} className="stroke-3" />
+          {cartQty}
+        </motion.span>
+      )}
+    </>
+  );
+
   return (
     <motion.div
       ref={setNodeRef}
       layoutId={isEditMode ? undefined : `prod-card-${prod.id}`}
       initial={!isEditMode ? { opacity: 0, y: 18, scale: 0.96 } : false}
       animate={!isEditMode ? { opacity: 1, y: 0, scale: 1 } : false}
-      transition={!isEditMode ? { duration: 0.28, delay: index * 0.04 } : {}}
+      // Capped: with a hundred products the last tile used to wait four
+      // seconds to appear.
+      transition={!isEditMode ? { duration: 0.2, delay: Math.min(index, 12) * 0.02 } : {}}
       onClick={() => {
         if (!isEditMode && !isUnavailable) addToCart(prod);
       }}
@@ -183,34 +215,13 @@ const SortableProductCard = memo(function SortableProductCard({
           }
         : {})}
     >
-      {/* Status overlays */}
-      <div className="absolute top-2 inset-s-2 z-20 flex flex-col gap-1">
-        {isOutOfStock && (
-          <span className="bg-destructive text-destructive-foreground text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">
-            {t('register.outOfStock')}
-          </span>
-        )}
-        {!isOutOfStock && isLowStock && (
-          <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase">
-            {t('register.onlyLeft', { count: prod.stock })}
-          </span>
-        )}
-        {variantCount > 0 && (
-          <span className="bg-background/80 backdrop-blur-xs text-foreground border border-border text-[9px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wider">
-            {t('register.variantOptionsCount', { count: variantCount })}
-          </span>
-        )}
-        {cartQty > 0 && !isEditMode && (
-          <motion.span
-            initial={{ scale: 0, rotate: -10 }}
-            animate={{ scale: 1, rotate: 0 }}
-            className="flex items-center gap-1 bg-foreground text-background text-[9px] font-semibold px-1.5 py-0.5 rounded-full shadow-xs"
-          >
-            <Check size={9} className="stroke-3" />
-            {cartQty}
-          </motion.span>
-        )}
-      </div>
+      {/* On a photo the badges sit over it. Without one they share a line with the
+          category, which they used to cover. */}
+      {showProductImages && (
+        <div className="absolute top-2 inset-s-2 z-20 flex flex-col items-start gap-1">
+          {badges}
+        </div>
+      )}
 
       {/* Edit mode drag handle */}
       {isEditMode && (
@@ -245,9 +256,16 @@ const SortableProductCard = memo(function SortableProductCard({
       {/* Info */}
       <div className="p-3 flex-1 flex flex-col justify-between pointer-events-none">
         <div>
-          <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground block mb-1">
-            {t(`categories.${categoryName.toLowerCase()}`, { defaultValue: categoryName })}
-          </span>
+          <div
+            className={`flex items-start justify-between gap-1.5 mb-1 min-h-4.5 ${isEditMode ? 'pe-6' : ''}`}
+          >
+            <span className="min-w-0 truncate text-[9px] leading-4.5 font-mono uppercase tracking-wider text-muted-foreground">
+              {t(`categories.${categoryName.toLowerCase()}`, { defaultValue: categoryName })}
+            </span>
+            {!showProductImages && (
+              <div className="shrink-0 flex flex-wrap items-center justify-end gap-1">{badges}</div>
+            )}
+          </div>
           <h3 className="font-medium text-foreground text-[13px] tracking-tight line-clamp-2 leading-snug min-h-[2.4em]">
             {prod.name}
           </h3>
@@ -434,11 +452,11 @@ const ProductGrid = ({
                 }
               }}
               aria-label={t('register.searchProducts')}
-              // The box is 36-48 units wide, so the placeholder has room for
-              // one shortcut and the tooltip carries the rest.
+              // The placeholder has room for one shortcut and the tooltip carries
+              // the rest. The shortcut is isolated so it stays "Ctrl+K" in Arabic.
               title={t('register.searchHint')}
-              placeholder={`${t('register.searchProducts')} (Ctrl+K)`}
-              className="input-shell w-36 sm:w-48 ps-8 pe-7 py-1.5 rounded-lg text-xs"
+              placeholder={`${t('register.searchProducts')} \u2066(Ctrl+K)\u2069`}
+              className="input-shell w-44 lg:w-60 ps-8 pe-7 py-1.5 rounded-lg text-xs"
             />
             <AnimatePresence>
               {search && (
@@ -509,7 +527,7 @@ const ProductGrid = ({
       </div>
 
       {/* Products Grid */}
-      <div id="products-grid-container" className="flex-1 overflow-y-auto px-4 pb-4">
+      <div id="products-grid-container" className="flex-1 overflow-y-auto px-4 pt-1.5 pb-4">
         <AnimatePresence mode="wait">
           {filteredProducts.length === 0 ? (
             <motion.div

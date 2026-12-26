@@ -26,7 +26,7 @@ export function ScannerPanel({
   onSaveScanner,
 }: ScannerPanelProps) {
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-3xl mx-auto space-y-6">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
       <div>
         <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-1.5 flex items-center gap-2">
           <ScanLine size={14} className="text-muted-foreground" />

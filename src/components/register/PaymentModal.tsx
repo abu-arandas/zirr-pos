@@ -31,7 +31,7 @@ function SplitAmountInput({
   label: string;
   onChange: (amount: number) => void;
 }) {
-  const { step: moneyStep } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   const [text, setText] = useState(() => (amount === 0 ? '' : String(amount)));
   const [seenAmount, setSeenAmount] = useState(amount);
@@ -66,7 +66,7 @@ function SplitAmountInput({
         }}
         aria-label={label}
         className="flex-1 bg-transparent text-slate-900 dark:text-white text-base font-mono font-bold px-2 py-2.5 focus:outline-none w-full"
-        placeholder="0.00"
+        placeholder={fmtAmount(0)}
       />
     </div>
   );
@@ -328,7 +328,7 @@ export function PaymentModal({
                             type="number"
                             step={moneyStep}
                             min={totalAmount}
-                            placeholder="0.00"
+                            placeholder={fmtAmount(0)}
                             value={cashPaidText}
                             onChange={(e) => onCashPaidChange(e.target.value)}
                             aria-label={t('register.cashTendered')}

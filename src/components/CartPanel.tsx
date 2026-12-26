@@ -186,10 +186,10 @@ const CartPanel = ({
               <select
                 value={selectedCustomerId || ''}
                 onChange={(e) => setSelectedCustomerId(e.target.value || null)}
-                aria-label={t('register.link')}
+                aria-label={t('register.chooseCustomer')}
                 className="input-shell w-full ps-2.5 pe-7 py-1.5 rounded-lg text-xs font-medium focus:outline-none appearance-none"
               >
-                <option value="">{t('register.link')}</option>
+                <option value="">{t('register.walkIn')}</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -271,12 +271,11 @@ const CartPanel = ({
                       </p>
                     )}
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="font-mono text-[10px] text-muted-foreground">
-                        {settings.currency}
+                      <span className="font-mono num text-[10px] text-muted-foreground">
+                        {item.quantity} × {settings.currency}
                         {fmtAmount(unitPrice)}
                       </span>
-                      <span className="text-muted-foreground/60 text-[10px]">×</span>
-                      <span className="font-mono text-[10px] font-semibold text-foreground">
+                      <span className="font-mono num text-[10px] font-semibold text-foreground">
                         {settings.currency}
                         {fmtAmount(unitPrice * item.quantity)}
                       </span>
@@ -308,7 +307,7 @@ const CartPanel = ({
                     <button
                       onClick={() => removeFromCart(key)}
                       aria-label={`${t('register.removeFromCart')} — ${displayName}`}
-                      className="ms-1 size-5 flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      className="ms-1 size-5 flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
                     >
                       <Trash2 size={11} />
                     </button>
@@ -423,7 +422,7 @@ const CartPanel = ({
                 <input
                   type="number"
                   min="0"
-                  placeholder={discountType === 'percentage' ? '0%' : '0.00'}
+                  placeholder={discountType === 'percentage' ? '0%' : fmtAmount(0)}
                   value={discountInput}
                   onChange={(e) => setDiscountInput(e.target.value)}
                   aria-label={t('register.discount').replace(':', '')}

@@ -31,5 +31,6 @@ export const receiptCfg = {
   tg_changeDue: 'Cash / change',
   tg_loyalty: 'Loyalty points',
   tg_barcode: 'Barcode',
+  headerPlaceholder: 'Welcome',
   footerPlaceholder: 'Thank you!',
 };

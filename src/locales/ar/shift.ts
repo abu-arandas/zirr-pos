@@ -1,4 +1,5 @@
 export const shift = {
+  duration: '{{hours}} س {{minutes}} د',
   title: 'الوردية ودرج النقد',
   subtitle: 'افتح وأغلق ورديات الصندوق، وعُدّ الدرج، واطبع تقارير Z.',
   noOpenShift: 'لا توجد وردية مفتوحة',
@@ -94,6 +95,6 @@ export const shift = {
     counted: 'النقد المعدود: {{amount}} (الفرق: {{diff}})',
     topItems: 'الأصناف الأكثر مبيعًا',
     topItem: '{{name}} (المباع: {{count}})',
-    generated: 'أُنشئ بواسطة {{store}} • {{time}}',
+    generated: 'أُنشئ بواسطة {{store}} \u200F• {{time}}',
   },
 };

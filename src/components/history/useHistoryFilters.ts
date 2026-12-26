@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import type { SaleTransaction } from '../../types';
+import { showDate } from '../../lib/formatDate';
 
 export type HistoryDateFilter = 'all' | 'today' | 'yesterday' | '7days';
 export type HistoryStatusFilter = 'all' | 'completed' | 'refunded';
@@ -90,11 +91,7 @@ export function useHistoryFilters(
     for (const transaction of filteredTransactions) {
       const date = new Date(transaction.date);
       date.setHours(0, 0, 0, 0);
-      let label = date.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
+      let label = showDate(date);
       if (date.getTime() === today.getTime()) label = t('history.today');
       else if (date.getTime() === yesterday.getTime()) label = t('history.yesterday');
       (groups[label] ??= []).push(transaction);

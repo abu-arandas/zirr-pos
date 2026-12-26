@@ -140,6 +140,27 @@ export function allTogglesOn(): ReceiptToggles {
   };
 }
 
+/** The footer a new store starts with. Saved as this sentence, in English. */
+export const DEFAULT_RECEIPT_FOOTER = 'Thank you for shopping with us!';
+
+/**
+ * The footer to print, for the renderers to call. A store that never wrote its
+ * own gets the built-in sentence in the receipt's language; its own words are
+ * left as typed.
+ */
+export function receiptFooter(footer: string): string {
+  return footer === DEFAULT_RECEIPT_FOOTER ? receiptT('receipt.defaultFooter') : footer;
+}
+
+/**
+ * The footer to save. Settings shows the built-in sentence translated, so one
+ * that was edited and put back has to be saved as the built-in again, or it
+ * would stop following the receipt language.
+ */
+export function storedReceiptFooter(typed: string): string {
+  return typed === receiptT('receipt.defaultFooter') ? DEFAULT_RECEIPT_FOOTER : typed;
+}
+
 /**
  * A sensible starting customer receipt: everything on except the two newly
  * added blocks (branch name, tax number), which stay off until an operator
@@ -148,7 +169,7 @@ export function allTogglesOn(): ReceiptToggles {
 export function defaultReceiptLayout(): ReceiptLayout {
   return {
     header: '',
-    footer: 'Thank you for shopping with us!',
+    footer: DEFAULT_RECEIPT_FOOTER,
     fontFamily: 'monospace',
     fontSizePx: 12,
     dateFormat: 'yyyy-MM-dd',

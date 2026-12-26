@@ -5,7 +5,6 @@ import {
   Clock,
   DollarSign,
   Plus,
-  ChevronRight,
   Trash2,
   Receipt,
   X,
@@ -130,7 +129,7 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
+    <div className="flex-1 min-w-0 flex flex-col h-full bg-background text-foreground overflow-hidden">
       {/* Top Header */}
       <header className="px-6 py-3.5 border-b border-border bg-card/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -283,10 +282,9 @@ export function TableManagement({ onSelectTableForRegister }: TableManagementPro
                         occupyTable(table.id);
                         if (onSelectTableForRegister) onSelectTableForRegister(table);
                       }}
-                      className="flex-1 btn-primary h-8 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
+                      className="flex-1 btn-primary h-8 px-2 rounded-lg text-xs font-medium"
                     >
                       <span>{t('tables.seatAndOrder')}</span>
-                      <ChevronRight size={12} />
                     </button>
                   )}
 

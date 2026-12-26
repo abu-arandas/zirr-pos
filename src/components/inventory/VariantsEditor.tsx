@@ -252,10 +252,10 @@ export function VariantsEditor({
                   </th>
                   <th className="text-start font-medium px-3 py-2">{t('inventory.sku')}</th>
                   <th className="text-start font-medium px-3 py-2">
-                    {t('inventory.price')} ({settings.currency})
+                    {t('inventory.price')} ({settings.currency.trim()})
                   </th>
                   <th className="text-start font-medium px-3 py-2">
-                    {t('inventory.cost')} ({settings.currency})
+                    {t('inventory.cost')} ({settings.currency.trim()})
                   </th>
                   <th className="text-start font-medium px-3 py-2">{t('inventory.stock')}</th>
                 </tr>

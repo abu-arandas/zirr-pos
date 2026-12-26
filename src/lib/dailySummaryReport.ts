@@ -9,6 +9,7 @@ import { Shift, CashMovement } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, formatAmount, roundMoney } from './money';
 import { ShiftActivity, summarizeShift } from './shiftReport';
 import i18n from './i18n';
+import { showTime } from './formatDate';
 
 /** Everything the summary needs; `shift` and `cashMovements` are absent when
  * the day ran without an opened shift. */
@@ -72,8 +73,11 @@ export function generateDailySummaryText(data: DailySummaryData): string {
   // a negative number puts the sign on the wrong side of it, which on a report
   // that gets forwarded to an owner reads as a typo — or worse, gets skimmed as
   // a positive.
+  // In Arabic a mark keeps that sign in front: without it, right-to-left text
+  // moves it behind the amount.
+  const ltr = i18n.language === 'ar' ? '\u200E' : '';
   const signedMoney = (value: number) =>
-    `${value < 0 ? '-' : ''}${currency}${amount(Math.abs(value))}`;
+    `${ltr}${value < 0 ? '-' : ''}${currency}${amount(Math.abs(value))}`;
 
   const openingFloat = shift?.openingFloat || 0;
   const expectedDrawerCash = summary.expectedCash(openingFloat, cashMovements);
@@ -98,13 +102,13 @@ export function generateDailySummaryText(data: DailySummaryData): string {
     ``,
     `💵 *${r('drawer')}*`,
     `• ${r('openingFloat', { amount: money(openingFloat) })}`,
-    totalPayIns > 0 ? `• ${r('payIns', { amount: `+${money(totalPayIns)}` })}` : null,
-    totalPayOuts > 0 ? `• ${r('payOuts', { amount: `-${money(totalPayOuts)}` })}` : null,
+    totalPayIns > 0 ? `• ${r('payIns', { amount: `${ltr}+${money(totalPayIns)}` })}` : null,
+    totalPayOuts > 0 ? `• ${r('payOuts', { amount: `${ltr}-${money(totalPayOuts)}` })}` : null,
     // Printed because the expected-cash line below subtracts it. Without the row
     // the figures do not reconcile on their face: float + cash collected + pay-ins
     // - pay-outs does not reach the expected figure when a cash sale was refunded.
     summary.cashRefunds > 0
-      ? `• ${r('cashRefunds', { amount: `-${money(summary.cashRefunds)}` })}`
+      ? `• ${r('cashRefunds', { amount: `${ltr}-${money(summary.cashRefunds)}` })}`
       : null,
     `• ${r('expected', { amount: money(expectedDrawerCash) })}`,
     countedCash !== null
@@ -114,7 +118,7 @@ export function generateDailySummaryText(data: DailySummaryData): string {
     topProducts.length > 0 ? `🍔 *${r('topItems')}*` : null,
     ...topProducts.map(([name, qty], idx) => `${idx + 1}. ${r('topItem', { name, count: qty })}`),
     ``,
-    r('generated', { store: storeName, time: new Date().toLocaleTimeString() }),
+    r('generated', { store: storeName, time: showTime(new Date()) }),
   ].filter((line): line is string => line !== null);
 
   return lines.join('\n');

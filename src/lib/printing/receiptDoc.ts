@@ -18,6 +18,7 @@ import { currencyDigits, formatMoney } from '../money';
 import { itemLabel, itemModifierNames } from './lineItem';
 import {
   formatDateTime,
+  receiptFooter,
   resolveCustomerLayout,
   resolveKitchenLayout,
   taxLineLabel,
@@ -314,7 +315,9 @@ function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
       text: `${receiptT('history.refundAuthBy')} ${tx.refundAuthorizedBy}`,
       style: 'muted',
     });
-  if (L.footer) rows.push({ kind: 'center', text: L.footer, style: 'muted' });
+  if (L.footer) {
+    rows.push({ kind: 'center', text: receiptFooter(L.footer), style: 'muted' });
+  }
   if (L.show.barcode) rows.push({ kind: 'barcode', value: tx.id });
 }
 

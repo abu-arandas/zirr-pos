@@ -57,7 +57,7 @@ export function SupabasePanel({
   const [shopStore, setShopStore] = useState('');
   const zirr = isZirrCloud(sbUrl);
   return (
-    <div className="bg-card border border-border rounded-xl max-w-3xl mx-auto overflow-hidden shadow-2xs">
+    <div className="bg-card border border-border rounded-xl max-w-4xl mx-auto overflow-hidden shadow-2xs">
       <div className="px-5 py-3.5 border-b border-border bg-secondary/20 flex items-center justify-between">
         <h3 className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2">
           <Cloud size={16} className="text-muted-foreground" />

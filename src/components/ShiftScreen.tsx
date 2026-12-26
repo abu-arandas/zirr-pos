@@ -42,6 +42,7 @@ import {
 
 import { moneyTolerance } from '../lib/money';
 import { useMoney } from '../lib/useMoney';
+import { showDate, showDateTime, showTime } from '../lib/formatDate';
 /**
  * Shift screen: open and close a drawer with an opening float, manage petty cash
  * pay-ins and payouts, and produce the Z-report reconciling counted cash against expected.
@@ -186,9 +187,9 @@ export default function ShiftScreen() {
       <body onload="window.print();window.close()">
       <div class="center bold">${esc(settings.storeName)}</div>
       <div class="center">${esc(t('shift.zReportTitle'))}</div><div class="divider"></div>
-      ${amountRow(t('shift.openedAt'), new Date(shift.openedAt).toLocaleString())}
+      ${row(t('shift.openedAt'), showDateTime(shift.openedAt))}
       ${row(t('shift.operator'), shift.openedBy)}
-      ${shift.closedAt ? amountRow(t('shift.closedAt'), new Date(shift.closedAt).toLocaleString()) : ''}
+      ${shift.closedAt ? row(t('shift.closedAt'), showDateTime(shift.closedAt)) : ''}
       <div class="divider"></div>
       ${amountRow(t('shift.sales'), String(s.saleCount))}
       ${amountRow(t('shift.gross'), c + fmtAmount(s.grossSales))}
@@ -205,7 +206,7 @@ export default function ShiftScreen() {
       ${shift.closedAt ? amountRow(t('shift.countedCash'), c + fmtAmount(counted)) : ''}
       ${shift.closedAt ? `<div class="flex-row bold"><span>${esc(t('shift.variance'))}</span><span class="ltr">${esc(c + fmtAmount(counted - expected))}</span></div>` : ''}
       <div class="divider"></div>
-      <div class="center ltr">${esc(new Date().toLocaleString())}</div>
+      <div class="center">${esc(showDateTime(new Date()))}</div>
       </body></html>`);
     w.document.close();
   };
@@ -217,7 +218,7 @@ export default function ShiftScreen() {
     const diff = Math.max(0, currentTime - start);
     const hrs = Math.floor(diff / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
-    return `${hrs}h ${mins}m`;
+    return t('shift.duration', { hours: hrs, minutes: mins });
   };
 
   return (
@@ -265,7 +266,7 @@ export default function ShiftScreen() {
                     min="0"
                     value={openFloat}
                     onChange={(e) => setOpenFloat(e.target.value)}
-                    placeholder="0.00"
+                    placeholder={fmtAmount(0)}
                     className="flex-1 bg-transparent border-none p-2 font-mono num text-xl font-semibold text-foreground focus:outline-none"
                   />
                 </div>
@@ -428,7 +429,7 @@ export default function ShiftScreen() {
                             <div>
                               <span className="font-medium text-foreground block">{m.reason}</span>
                               <span className="text-[10px] font-mono text-muted-foreground">
-                                {new Date(m.createdAt).toLocaleTimeString()} • {m.performedBy}
+                                {showTime(m.createdAt)} • {m.performedBy}
                               </span>
                             </div>
                           </div>
@@ -511,7 +512,7 @@ export default function ShiftScreen() {
                         {t('shift.countedCash')}
                       </label>
                       <div className="flex items-center rounded-lg bg-secondary/40 px-3 border border-border focus-within:border-foreground/50 transition-colors">
-                        <DollarSign size={14} className="text-muted-foreground" />
+                        <span className="font-mono text-xs text-muted-foreground">{cur}</span>
                         <input
                           id="counted-cash-input"
                           type="number"
@@ -519,7 +520,7 @@ export default function ShiftScreen() {
                           min="0"
                           value={countedCash}
                           onChange={(e) => setCountedCash(e.target.value)}
-                          placeholder="0.00"
+                          placeholder={fmtAmount(0)}
                           className="flex-1 bg-transparent border-none p-2 font-mono num text-sm font-semibold text-foreground focus:outline-none"
                         />
                       </div>
@@ -542,9 +543,9 @@ export default function ShiftScreen() {
                           {t('shift.variance')}
                         </span>
                         <span className="num font-semibold">
-                          {variance >= 0 ? '+' : ''}
+                          {variance >= 0 ? '+' : '-'}
                           {cur}
-                          {fmtAmount(variance)}
+                          {fmtAmount(Math.abs(variance))}
                         </span>
                       </div>
                     )}
@@ -631,10 +632,10 @@ export default function ShiftScreen() {
                           )}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-muted-foreground text-[11px]">
-                          {new Date(shift.openedAt).toLocaleString()}
+                          {showDateTime(shift.openedAt)}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-muted-foreground text-[11px]">
-                          {shift.closedAt ? new Date(shift.closedAt).toLocaleString() : '—'}
+                          {shift.closedAt ? showDateTime(shift.closedAt) : '—'}
                         </td>
                         <td className="py-2.5 px-3 text-end font-mono num font-semibold text-foreground">
                           {cur}
@@ -713,7 +714,7 @@ export default function ShiftScreen() {
                     storeName: settings.storeName,
                     currency: cur,
                     digits,
-                    date: new Date().toLocaleDateString(undefined, {
+                    date: showDate(new Date(), {
                       weekday: 'long',
                       year: 'numeric',
                       month: 'short',

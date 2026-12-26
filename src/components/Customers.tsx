@@ -24,6 +24,7 @@ import { useModalA11y } from '../lib/useModalA11y';
 import { useTranslation } from 'react-i18next';
 
 import { useMoney } from '../lib/useMoney';
+import { showDate } from '../lib/formatDate';
 /**
  * Customer book screen: search, add, edit and delete customers, and review
  * loyalty balances.
@@ -31,10 +32,7 @@ import { useMoney } from '../lib/useMoney';
 export default function Customers() {
   const { amount: fmtAmount, digits } = useMoney();
 
-  const { t, i18n } = useTranslation();
-  // Dates follow the till's language, with Western digits in Arabic like every
-  // other figure on this screen.
-  const dateLocale = i18n.language === 'ar' ? 'ar-JO-u-nu-latn' : i18n.language;
+  const { t } = useTranslation();
   const { customers, handleAddCustomer, handleUpdateCustomer, handleDeleteCustomer } =
     useCustomerStore();
   const { transactions } = useTransactionStore();
@@ -319,9 +317,9 @@ export default function Customers() {
                     </div>
 
                     <div className="flex items-center justify-between mt-auto pt-3 border-t border-border">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border ${tier.badge}`}
+                          className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${tier.badge}`}
                         >
                           {tier.name}
                         </span>
@@ -334,7 +332,8 @@ export default function Customers() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                      {/* Always shown: a touch till has no hover to reveal them with. */}
+                      <div className="flex shrink-0 items-center">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -449,7 +448,7 @@ export default function Customers() {
                               #{tx.id.substring(0, 8)}
                             </span>
                             <span className="text-[10px] text-muted-foreground mt-0.5 block font-mono">
-                              {new Date(tx.date).toLocaleDateString(dateLocale)}
+                              {showDate(tx.date)}
                             </span>
                           </div>
                           <div className="text-end">

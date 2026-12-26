@@ -177,7 +177,7 @@ export function InventoryProductsTab({
                 >
                   <button
                     onClick={() => onToggleSort('sku')}
-                    className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+                    className="flex items-center gap-1.5 uppercase hover:text-foreground transition-colors"
                   >
                     {t('inventory.sku')} <ArrowUpDown size={11} />
                   </button>
@@ -195,7 +195,7 @@ export function InventoryProductsTab({
                 >
                   <button
                     onClick={() => onToggleSort('price')}
-                    className="flex items-center gap-1.5 hover:text-foreground transition-colors justify-end w-full"
+                    className="flex items-center gap-1.5 uppercase hover:text-foreground transition-colors justify-end w-full"
                   >
                     {t('inventory.price')} <ArrowUpDown size={11} />
                   </button>
@@ -214,7 +214,7 @@ export function InventoryProductsTab({
                 >
                   <button
                     onClick={() => onToggleSort('stock')}
-                    className="flex items-center gap-1.5 hover:text-foreground transition-colors justify-center w-full"
+                    className="flex items-center gap-1.5 uppercase hover:text-foreground transition-colors justify-center w-full"
                   >
                     {t('inventory.stock')} <ArrowUpDown size={11} />
                   </button>
@@ -312,7 +312,7 @@ export function InventoryProductsTab({
                         </div>
                       </td>
                       <td className="p-3">
-                        <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => onEditProduct(prod)}
                             aria-label={t('inventory.editCatalogProduct')}
