@@ -21,7 +21,7 @@ export interface ModifiersEditorProps {
  * check keeps working.
  */
 export function ModifiersEditor({ t, settings, modifierGroups, onChange }: ModifiersEditorProps) {
-  const { amount: fmtAmount } = useMoney();
+  const { amount: fmtAmount, step: moneyStep } = useMoney();
   const addGroup = useCallback(() => {
     const newGroup: ModifierGroup = {
       id: shortId(),
@@ -120,15 +120,25 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
               key={group.id}
               className="rounded-card border border-border bg-secondary/30 p-3.5 space-y-3"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground font-semibold">#{groupIdx + 1}</span>
                 <input
                   type="text"
                   placeholder={t('inventory.modifierGroupNamePlaceholder')}
                   value={group.name}
                   onChange={(e) => updateGroup(group.id, { name: e.target.value })}
-                  className="field flex-1"
+                  className="field min-w-0 flex-1"
                 />
+                <button
+                  type="button"
+                  onClick={() => removeGroup(group.id)}
+                  aria-label={t('inventory.removeGroup')}
+                  className="icon-btn hover:text-bad hover:bg-bad/10"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <div className="flex items-center gap-1.5 bg-background border border-border rounded-control px-2 py-1">
                   <label className="label cursor-pointer flex items-center gap-1">
                     <input
@@ -153,18 +163,10 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                     <span>{t('inventory.multiSelect')}</span>
                   </label>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeGroup(group.id)}
-                  aria-label={t('inventory.removeGroup')}
-                  className="icon-btn hover:text-bad hover:bg-bad/10"
-                >
-                  <Trash2 size={13} />
-                </button>
               </div>
 
               {/* Options list */}
-              <div className="ps-5 space-y-2 border-s-2 border-border/80 ms-2">
+              <div className="ps-3 space-y-2 border-s-2 border-border/80">
                 {group.options.map((opt) => (
                   <div key={opt.id} className="flex items-center gap-2">
                     <input
@@ -172,16 +174,15 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                       placeholder={t('inventory.optionNamePlaceholder')}
                       value={opt.name}
                       onChange={(e) => updateOption(group.id, opt.id, { name: e.target.value })}
-                      className="field flex-1"
+                      className="field min-w-0 flex-1"
                     />
-                    <div className="relative w-28">
-                      <span className="absolute inset-y-0 start-2 flex items-center text-xs text-muted-foreground">
-                        +{settings.currency}
-                      </span>
+                    <div className="field w-32 shrink-0 flex items-center gap-1 py-0">
+                      <span className="text-xs text-muted-foreground">+{settings.currency}</span>
                       <input
                         type="number"
-                        step="0.25"
+                        step={moneyStep}
                         min="0"
+                        aria-label={`${t('inventory.price')} — ${opt.name}`}
                         placeholder={fmtAmount(0)}
                         value={opt.priceDelta === 0 ? '' : opt.priceDelta}
                         onChange={(e) =>
@@ -189,7 +190,7 @@ export function ModifiersEditor({ t, settings, modifierGroups, onChange }: Modif
                             priceDelta: parseFloat(e.target.value) || 0,
                           })
                         }
-                        className="field w-full ps-8 pe-2"
+                        className="min-w-0 flex-1 bg-transparent focus:outline-none"
                       />
                     </div>
                     <button

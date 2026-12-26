@@ -1,4 +1,4 @@
-import { Customer, Product, SaleTransaction } from '../types';
+import { Customer, OrderItem, Product, SaleTransaction } from '../types';
 import {
   applyStockDelta,
   availableStock,
@@ -10,11 +10,9 @@ import { buildSaleTransaction, CheckoutOutcome, CheckoutRequest } from '../lib/c
 import { useProductStore } from '../stores/productStore';
 import { useCustomerStore } from '../stores/customerStore';
 import { useTransactionStore } from '../stores/transactionStore';
-import { useKdsStore } from '../stores/kdsStore';
-import { isModuleEnabled } from '../lib/businessProfile';
-import { useSettingsStore } from '../stores/settingsStore';
-import { routeKitchenTickets } from '../lib/printing/kitchenRouting';
+import { saleLabel } from '../lib/saleLabel';
 import { syncToCloudIfEnabled } from '../lib/sync';
+import { sendToKitchen } from './kitchenService';
 
 /**
  * What committing a sale changed, so the caller can drive the receipt and the
@@ -24,6 +22,8 @@ export interface CommittedSale {
   transaction: SaleTransaction;
   /** True when any tender was cash — the condition that kicks the drawer. */
   isCashSale: boolean;
+  /** What the kitchen first heard of with this sale: all of it, but for the rounds of a tab. */
+  kitchenItems: OrderItem[];
   updatedProducts: Product[];
   updatedCustomer: Customer | null;
 }
@@ -181,7 +181,11 @@ function findShortfalls(
  * degrades to local authority offline, and a decision about what the till does
  * when the server refuses a sale the customer has already paid for.
  */
-export function commitSale(request: CheckoutRequest): CommitSaleResult {
+export function commitSale(
+  request: CheckoutRequest,
+  /** The lines the kitchen has not been given yet, when that is not all of them. */
+  notInKitchen?: OrderItem[],
+): CommitSaleResult {
   const outcome = buildSaleTransaction(request);
   if (!outcome.success) return { success: false, error: outcome.error };
 
@@ -249,56 +253,19 @@ export function commitSale(request: CheckoutRequest): CommitSaleResult {
         .customers.find((customer) => customer.id === request.selectedCustomerId) ?? null;
   }
 
+  // Here and not earlier: a sale that is refused must not use up a number.
+  transaction.saleNumber = useTransactionStore.getState().takeSaleNumber();
   useTransactionStore.getState().addTransaction(transaction);
 
-  // Dispatch a live ticket to the Kitchen Display System.
-  //
-  // Gated on the kitchen module being on AND the terminal having kitchen
-  // stations configured. Unconditionally it meant a shop with no kitchen — a
-  // retail counter selling clothing — piled up a KDS ticket for every sale it
-  // ever rang up. The module check is what keeps that true for a retail
-  // terminal that still has stations left over from an earlier configuration.
-  //
-  // Items carry the station that routeKitchenTickets assigns them, so the KDS
-  // station filter has something to match. Without it every item arrived with
-  // no stationId or stationName and selecting any station showed an empty
-  // board, while the routing rules the printed tickets already use sat unused.
-  const { kitchenStations, businessProfile } = useSettingsStore.getState();
-  if (isModuleEnabled(businessProfile, 'kitchen') && kitchenStations.length > 0) {
-    try {
-      const categoryOf = (productId: string) => liveById.get(productId)?.category;
-      const stationOfItem = new Map<string, { id: string; name: string }>();
-      for (const ticket of routeKitchenTickets(transaction, kitchenStations, categoryOf)) {
-        for (const item of ticket.items) {
-          const key = lineKey(item.productId, item.variantId);
-          if (!stationOfItem.has(key)) {
-            stationOfItem.set(key, { id: ticket.station.id, name: ticket.station.name });
-          }
-        }
-      }
-      useKdsStore.getState().addTicket({
-        orderNumber: `#${transaction.id.slice(-4)}`,
-        saleId: transaction.id,
-        orderType: 'dine_in',
-        customerName: transaction.customerName || undefined,
-        serverName: transaction.operatorName || undefined,
-        items: transaction.items.map((item) => {
-          const station = stationOfItem.get(lineKey(item.productId, item.variantId));
-          return {
-            productId: item.productId,
-            productName: item.productName,
-            variantName: item.variantName,
-            modifiers: item.modifiers,
-            quantity: item.quantity,
-            stationId: station?.id,
-            stationName: station?.name,
-          };
-        }),
-      });
-    } catch (err) {
-      console.error('Failed to create KDS ticket:', err);
-    }
-  }
+  const kitchenItems = notInKitchen ?? transaction.items;
+
+  sendToKitchen({
+    orderNumber: `#${saleLabel(transaction)}`,
+    saleId: transaction.id,
+    items: kitchenItems,
+    customerName: transaction.customerName,
+    serverName: transaction.operatorName,
+  });
 
   // Not awaited: a slow or failed network must never delay handing the customer
   // their receipt. It is not fire-and-forget either — syncToCloudIfEnabled
@@ -317,6 +284,6 @@ export function commitSale(request: CheckoutRequest): CommitSaleResult {
 
   return {
     success: true,
-    sale: { transaction, isCashSale, updatedProducts, updatedCustomer },
+    sale: { transaction, isCashSale, kitchenItems, updatedProducts, updatedCustomer },
   };
 }

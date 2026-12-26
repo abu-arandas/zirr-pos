@@ -1,8 +1,8 @@
 export const lockscreen = {
   productName: 'زِرّ كاشير',
   subtitle: 'أدخل رمزك السري',
-  selectUser: 'اختر ملف الموظف',
-  selectUserSub: 'اختر حسابك لتسجيل الدخول إلى النظام',
+  selectUser: 'من على الصندوق؟',
+  selectUserSub: 'اضغط على اسمك ثم أدخل رمزك',
   back: 'رجوع',
   incorrectPin: 'رمز سري خاطئ',
   lockedOut: 'محاولات كثيرة جدًا. أعد المحاولة خلال {{time}}.',

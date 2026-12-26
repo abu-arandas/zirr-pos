@@ -167,4 +167,10 @@ export const register = {
   tabUnits_few: '{{count}} أصناف',
   tabUnits_many: '{{count}} صنفًا',
   tabUnits_other: '{{count}} صنف',
+  servingTable: 'طلب {{name}}',
+  stopServing: 'إيقاف أخذ طلب {{name}}',
+  addToBill: 'أضف إلى الفاتورة',
+  payNow: 'ادفع الآن',
+  addedToBill: 'أضيف الطلب إلى فاتورة {{name}}',
+  billTakesNoDiscount: 'فاتورة الطاولة لا تقبل الخصم. هل تريد إضافة هذا الطلب بسعره الكامل؟',
 };

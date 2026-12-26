@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Plus, PackagePlus, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  Category,
   ModifierGroup,
   Product,
   ProductVariant,
@@ -25,6 +26,8 @@ import { useTranslation } from 'react-i18next';
 import { askConfirmation, notify } from '../lib/utils/ui';
 import { safeImageUrl } from '../lib/imageUrl';
 import { shortId } from '../lib/utils/ids';
+import { categoryColor, categoryHue, leastUsedHue, type CategoryHue } from '../lib/categoryColor';
+import { guardUnsaved } from '../lib/unsavedWork';
 import {
   CategoryFormModal,
   InventoryCategoriesTab,
@@ -32,23 +35,13 @@ import {
   InventoryPurchaseOrdersTab,
   InventoryStockLogTab,
   InventorySuppliersTab,
-  ProductFormModal,
+  ProductPanel,
   PurchaseOrderFormModal,
   type PurchaseOrderDraftLine,
   ReceiveStockModal,
   SupplierFormModal,
 } from './inventory/index';
 import { useMoney } from '../lib/useMoney';
-
-// Colors available for categories
-const categoryColors = [
-  { class: 'badge badge-blue', label: 'blue' },
-  { class: 'badge badge-amber', label: 'amber' },
-  { class: 'badge badge-emerald', label: 'emerald' },
-  { class: 'badge badge-purple', label: 'purple' },
-  { class: 'badge badge-rose', label: 'rose' },
-  { class: 'badge badge-slate', label: 'slate' },
-];
 
 /**
  * Inventory screen: manage products and categories, adjust stock, print product
@@ -63,6 +56,7 @@ export default function Inventory() {
   const handleUpdateProduct = useProductStore((s) => s.handleUpdateProduct);
   const handleDeleteProduct = useProductStore((s) => s.handleDeleteProduct);
   const handleAddCategory = useProductStore((s) => s.handleAddCategory);
+  const handleUpdateCategory = useProductStore((s) => s.handleUpdateCategory);
   const handleDeleteCategory = useProductStore((s) => s.handleDeleteCategory);
 
   const settings = useSettingsStore((s) => s.settings);
@@ -285,18 +279,17 @@ export default function Inventory() {
   const [sortBy, setSortBy] = useState<'name' | 'stock' | 'price' | 'sku'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
-  // Product Add/Edit Modal State
-  const [productModalOpen, setProductModalOpen] = useState(false);
+  // The product panel beside the list, and what its fields held when it opened
+  const [productPanelOpen, setProductPanelOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [savedFields, setSavedFields] = useState('');
 
-  // Category Add State
+  // Category form
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
-  const [newCatName, setNewCatName] = useState('');
-  // Must be one of categoryColors, or the picker shows nothing selected and a
-  // category saved without touching it stores a class the badge styles ignore.
-  const [newCatColor, setNewCatColor] = useState(categoryColors[0].class);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [catName, setCatName] = useState('');
+  const [catHue, setCatHue] = useState<CategoryHue>('blue');
 
-  const productModalRef = useModalA11y(productModalOpen, () => setProductModalOpen(false));
   const categoryModalRef = useModalA11y(categoryModalOpen, () => setCategoryModalOpen(false));
   const receiveModalRef = useModalA11y(receiveOpen, () => setReceiveOpen(false));
   const supplierModalRef = useModalA11y(supplierModalOpen, () => setSupplierModalOpen(false));
@@ -331,40 +324,71 @@ export default function Inventory() {
     [],
   );
 
-  // Open Add Product Dialog
-  const handleOpenAddProduct = useCallback(() => {
-    setEditingProduct(null);
-    setProdName('');
-    setProdSku(`SKU-${shortId().replaceAll('-', '').slice(0, 6).toUpperCase()}`);
-    setProdCategory(categories[0]?.id || '');
-    setProdPrice('');
-    setProdCost('');
-    setProdStock('');
-    setProdMinStock('5');
-    setProdImage('');
-    setProdVariantTypes([]);
-    setProdVariants([]);
-    setProdModifierGroups([]);
-    setProductModalOpen(true);
-  }, [categories]);
+  const fields = JSON.stringify([
+    prodName,
+    prodSku,
+    prodCategory,
+    prodPrice,
+    prodCost,
+    prodStock,
+    prodMinStock,
+    prodImage,
+    prodVariantTypes,
+    prodVariants,
+    prodModifierGroups,
+  ]);
+  const unsaved = productPanelOpen && fields !== savedFields;
 
-  /**
-   * Loads a product into the form and opens it for editing.
-   */
-  const handleOpenEditProduct = (prod: Product) => {
+  const mayDropChanges = useCallback(
+    () =>
+      askConfirmation(t('inventory.dropChanges'), {
+        confirm: t('inventory.dropChangesYes'),
+        cancel: t('inventory.dropChangesNo'),
+      }),
+    [t],
+  );
+  // The list and the menu stay within reach while the panel is open, so a tap there must not lose what was typed.
+  useEffect(() => {
+    guardUnsaved(unsaved ? mayDropChanges : null);
+    return () => guardUnsaved(null);
+  }, [unsaved, mayDropChanges]);
+
+  /** Fills the panel from a product, or empties it for a new one, and opens it. */
+  const openProductPanel = async (prod: Product | null) => {
+    if (productPanelOpen && prod !== null && prod.id === editingProduct?.id) return;
+    if (unsaved && !(await mayDropChanges())) return;
+    const form = {
+      name: prod?.name ?? '',
+      sku: prod?.sku ?? `SKU-${shortId().replaceAll('-', '').slice(0, 6).toUpperCase()}`,
+      category: prod?.category ?? categories[0]?.id ?? '',
+      price: prod?.price.toString() ?? '',
+      cost: prod?.cost.toString() ?? '',
+      stock: prod?.stock.toString() ?? '',
+      minStock: prod?.minStock.toString() ?? '5',
+      image: prod?.image ?? '',
+      variantTypes: prod?.variantTypes ?? [],
+      variants: prod?.variants ?? [],
+      modifierGroups: prod?.modifierGroups ?? [],
+    };
     setEditingProduct(prod);
-    setProdName(prod.name);
-    setProdSku(prod.sku);
-    setProdCategory(prod.category);
-    setProdPrice(prod.price.toString());
-    setProdCost(prod.cost.toString());
-    setProdStock(prod.stock.toString());
-    setProdMinStock(prod.minStock.toString());
-    setProdImage(prod.image);
-    setProdVariantTypes(prod.variantTypes ?? []);
-    setProdVariants(prod.variants ?? []);
-    setProdModifierGroups(prod.modifierGroups ?? []);
-    setProductModalOpen(true);
+    setProdName(form.name);
+    setProdSku(form.sku);
+    setProdCategory(form.category);
+    setProdPrice(form.price);
+    setProdCost(form.cost);
+    setProdStock(form.stock);
+    setProdMinStock(form.minStock);
+    setProdImage(form.image);
+    setProdVariantTypes(form.variantTypes);
+    setProdVariants(form.variants);
+    setProdModifierGroups(form.modifierGroups);
+    setSavedFields(JSON.stringify(Object.values(form)));
+    setProductPanelOpen(true);
+  };
+
+  const closeProductPanel = async () => {
+    if (unsaved && !(await mayDropChanges())) return;
+    setProductPanelOpen(false);
   };
 
   /**
@@ -481,18 +505,28 @@ export default function Inventory() {
       const added = handleAddProduct(productPayload);
       syncToCloudIfEnabled([added]);
     }
-    setProductModalOpen(false);
+    setProductPanelOpen(false);
   };
 
-  // Submit Category Form
+  const openCategoryForm = (category: Category | null) => {
+    setEditingCategory(category);
+    setCatName(category?.name ?? '');
+    setCatHue(category ? categoryHue(category.color) : leastUsedHue(categories));
+    setCategoryModalOpen(true);
+  };
+
   const handleSubmitCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCatName.trim()) return;
-    const added = handleAddCategory(newCatName.trim(), newCatColor);
-    syncToCloudIfEnabled(undefined, [added]);
-    setNewCatName('');
-    setNewCatColor(categoryColors[0].class);
-    setCategoryModalOpen(false); // only close if not inline, but we want inline behavior to stay same for states
+    const name = catName.trim();
+    if (!name) return;
+    if (editingCategory) {
+      const updated = { ...editingCategory, name, color: categoryColor(catHue) };
+      handleUpdateCategory(updated);
+      syncToCloudIfEnabled(undefined, [updated]);
+    } else {
+      syncToCloudIfEnabled(undefined, [handleAddCategory(name, categoryColor(catHue))]);
+    }
+    setCategoryModalOpen(false);
   };
 
   // Sort & Filter logic
@@ -540,15 +574,6 @@ export default function Inventory() {
       setSortBy(field);
       setSortOrder('asc');
     }
-  };
-
-  // Helpers
-  const categoryMap = useMemo(() => {
-    return new Map(categories.map((c) => [c.id, c]));
-  }, [categories]);
-
-  const getProductCategoryName = (catId: string) => {
-    return categoryMap.get(catId)?.name || 'General';
   };
 
   const TAB_LABELS: Record<InventoryTabId, string> = {
@@ -622,9 +647,9 @@ export default function Inventory() {
               id="add-item-trigger-btn"
               onClick={
                 currentTab === 'products'
-                  ? handleOpenAddProduct
+                  ? () => openProductPanel(null)
                   : currentTab === 'categories'
-                    ? () => setCategoryModalOpen(true)
+                    ? () => openCategoryForm(null)
                     : currentTab === 'orders'
                       ? handleOpenPoModal
                       : () => setSupplierModalOpen(true)
@@ -669,7 +694,7 @@ export default function Inventory() {
         ))}
       </div>
 
-      <div className="flex-1 overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 flex gap-4">
         {currentTab === 'products' && (
           <InventoryProductsTab
             t={t}
@@ -686,9 +711,12 @@ export default function Inventory() {
             sortOrder={sortOrder}
             sortedAndFilteredProducts={sortedAndFilteredProducts}
             onToggleSort={toggleSort}
-            getProductCategoryName={getProductCategoryName}
-            onEditProduct={handleOpenEditProduct}
-            onDeleteProduct={handleDeleteProduct}
+            editingId={productPanelOpen ? (editingProduct?.id ?? null) : null}
+            onEditProduct={openProductPanel}
+            onDeleteProduct={(id) => {
+              handleDeleteProduct(id);
+              if (editingProduct?.id === id) setProductPanelOpen(false);
+            }}
           />
         )}
 
@@ -697,7 +725,8 @@ export default function Inventory() {
             t={t}
             products={products}
             categories={categories}
-            onAddCategory={() => setCategoryModalOpen(true)}
+            onAddCategory={() => openCategoryForm(null)}
+            onEditCategory={openCategoryForm}
             onDeleteCategory={handleDeleteCategory}
           />
         )}
@@ -719,14 +748,10 @@ export default function Inventory() {
         )}
 
         {currentTab === 'log' && <InventoryStockLogTab t={t} adjustments={adjustments} />}
-      </div>
 
-      {/* MODAL: Product Add/Edit Form */}
-      <AnimatePresence>
-        {productModalOpen && (
-          <ProductFormModal
+        {currentTab === 'products' && productPanelOpen && (
+          <ProductPanel
             t={t}
-            modalRef={productModalRef}
             editingProduct={editingProduct}
             categories={categories}
             settings={settings}
@@ -752,11 +777,11 @@ export default function Inventory() {
             prodModifierGroups={prodModifierGroups}
             onVariantsChange={handleVariantsChange}
             onModifierGroupsChange={setProdModifierGroups}
-            onClose={() => setProductModalOpen(false)}
+            onClose={closeProductPanel}
             onSubmit={handleSubmitProduct}
           />
         )}
-      </AnimatePresence>
+      </div>
 
       {/* MODAL: Category Add Form */}
       <AnimatePresence>
@@ -764,11 +789,11 @@ export default function Inventory() {
           <CategoryFormModal
             t={t}
             modalRef={categoryModalRef}
-            categoryColors={categoryColors}
-            newCatName={newCatName}
-            newCatColor={newCatColor}
-            onNameChange={setNewCatName}
-            onColorChange={setNewCatColor}
+            editing={editingCategory}
+            name={catName}
+            hue={catHue}
+            onNameChange={setCatName}
+            onHueChange={setCatHue}
             onClose={() => setCategoryModalOpen(false)}
             onSubmit={handleSubmitCategory}
           />

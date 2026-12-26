@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { PrinterConfig, ReceiptLayout, SaleTransaction, StoreSettings } from '../../types';
 import { useMoney } from '../../lib/useMoney';
 import { paymentLabelKey } from '../../lib/paymentLabel';
+import { saleLabel } from '../../lib/saleLabel';
 import { PrintFailedNote } from '../PrintFailedNote';
 import { ReceiptPreview } from './ReceiptPreview';
 
@@ -62,7 +63,7 @@ export function SaleDonePanel({
       id="sale-done-panel"
       tabIndex={-1}
       aria-labelledby="sale-done-title sale-done-figure"
-      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-80 border-s border-border bg-card outline-none"
+      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-[22.5rem] border-s border-border bg-card outline-none"
     >
       <div className="shrink-0 flex items-center gap-3 p-3 border-b border-border">
         {/* The till's one celebration, on screen only (never printed): a coin drops into the tick, and "Sold!"
@@ -101,7 +102,7 @@ export function SaleDonePanel({
           <p className="truncate text-xs text-muted-foreground">
             {t('register.receipt')}{' '}
             <span dir="ltr" className="num">
-              {sale.id.slice(0, 11)}
+              {saleLabel(sale)}
             </span>
           </p>
         </div>
@@ -154,7 +155,7 @@ export function SaleDonePanel({
               key={label}
               onClick={onClick}
               // Without a kitchen there are three, and the first takes the whole row.
-              className={`btn-secondary px-1${
+              className={`btn-secondary px-1 ${
                 index === 0 && actions.length % 2 === 1 ? 'col-span-2' : ''
               }`}
             >

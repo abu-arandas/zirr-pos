@@ -55,6 +55,7 @@ export interface DashboardKpis {
   profitToday: number;
   avgDailyRevenue: number;
   lowStockItems: number;
+  outOfStockItems: number;
   /**
    * Money discounted off today's sales.
    *
@@ -112,6 +113,7 @@ export function computeKpis(
     // different condition and is surfaced separately, so it is excluded here
     // rather than folded in.
     lowStockItems: products.filter((p) => p.stock <= p.minStock && p.stock > 0).length,
+    outOfStockItems: products.filter((p) => p.stock <= 0).length,
   };
 }
 

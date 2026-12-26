@@ -7,6 +7,7 @@ import { safeImageUrl } from '../../lib/imageUrl';
 import { useMoney } from '../../lib/useMoney';
 import { showDate, showDateTime } from '../../lib/formatDate';
 import { receiptFooter } from '../../lib/printing/receiptFormat';
+import { saleLabel } from '../../lib/saleLabel';
 import { PrintFailedNote } from '../PrintFailedNote';
 export interface TransactionDetailPanelProps {
   transaction: SaleTransaction;
@@ -109,8 +110,14 @@ export function TransactionDetailPanel({
             )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('history.receipt')}</span>
-              <span dir="ltr" className="font-semibold">
-                {transaction.id.substring(0, 12)}…
+              <span dir="ltr" className="num font-semibold">
+                {saleLabel(transaction)}
+              </span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="shrink-0 text-muted-foreground">{t('history.code')}</span>
+              <span dir="ltr" className="min-w-0 break-all text-end text-muted-foreground">
+                {transaction.id}
               </span>
             </div>
             {transaction.operatorName && (

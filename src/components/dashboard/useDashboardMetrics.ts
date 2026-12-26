@@ -4,7 +4,9 @@ import { useTransactionStore } from '../../stores/transactionStore';
 import { useProductStore } from '../../stores/productStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { currencyDigits } from '../../lib/money';
+import { useShiftStore } from '../../stores/shiftStore';
 import { useSupplyStore } from '../../stores/supplyStore';
+import { drawerCash } from '../../lib/shiftReport';
 import { toCsv, downloadCsv, transactionsToCsvRows } from '../../lib/csv';
 import { buildPoReport } from '../../lib/poReport';
 import { localDateKey } from '../../lib/utils/dates';
@@ -113,6 +115,17 @@ export function useDashboardMetrics(t: TFunction, language: string) {
     [todayTransactions, completedTransactions, products, digits],
   );
 
+  const { shifts, currentShiftId, cashMovements, refunds } = useShiftStore();
+  const drawer = useMemo(() => {
+    const shift = shifts.find((s) => s.id === currentShiftId);
+    return shift
+      ? {
+          cash: drawerCash(shift, transactions, refunds, cashMovements, digits),
+          openedAt: shift.openedAt,
+        }
+      : null;
+  }, [shifts, currentShiftId, transactions, refunds, cashMovements, digits]);
+
   const salesTrendData = useMemo(() => {
     const buckets = Math.min(range === 'all' ? 30 : rangeDays, 31);
     // The figures come from the metrics module; the label is the screen's,
@@ -203,6 +216,7 @@ export function useDashboardMetrics(t: TFunction, language: string) {
     setRange,
     rangeTxns,
     kpis,
+    drawer,
     salesTrendData,
     topProductsData,
     categoryShareData,

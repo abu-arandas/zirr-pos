@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import type { SaleTransaction } from '../../types';
+import { latinDigits } from '../../lib/cashPad';
 import { showDate } from '../../lib/formatDate';
+import { paymentLabelKey } from '../../lib/paymentLabel';
 
 export type HistoryDateFilter = 'all' | 'today' | 'yesterday' | '7days';
 export type HistoryStatusFilter = 'all' | 'completed' | 'refunded';
@@ -43,17 +45,19 @@ export function useHistoryFilters(
   );
 
   const filteredTransactions = useMemo(() => {
-    const normalizedQuery = searchQuery.toLowerCase();
+    // A sale is asked for by its number, which people also write as #1042 or ١٠٤٢.
+    const normalizedQuery = latinDigits(searchQuery).trim().replace(/^#/, '').toLowerCase();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     return transactions
       .filter((transaction) => {
         const matchesSearch =
+          String(transaction.saleNumber ?? '').startsWith(normalizedQuery) ||
           transaction.id.toLowerCase().includes(normalizedQuery) ||
           (transaction.customerName &&
             transaction.customerName.toLowerCase().includes(normalizedQuery)) ||
-          transaction.paymentMethod.toLowerCase().includes(normalizedQuery);
+          t(paymentLabelKey(transaction.paymentMethod)).toLowerCase().includes(normalizedQuery);
         const matchesStatus =
           statusFilter === 'all' ||
           (statusFilter === 'refunded'
@@ -79,7 +83,7 @@ export function useHistoryFilters(
         return matchesSearch && matchesStatus && matchesDate && matchesPayment;
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [transactions, searchQuery, dateFilter, statusFilter, paymentFilter]);
+  }, [transactions, searchQuery, dateFilter, statusFilter, paymentFilter, t]);
 
   const groupedTransactions = useMemo(() => {
     const groups: Record<string, SaleTransaction[]> = {};

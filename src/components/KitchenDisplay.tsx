@@ -1,54 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Utensils,
-  Clock,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-  CheckCircle2,
-  Flame,
-  ShoppingBag,
-  Truck,
-  Check,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Utensils, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useKdsStore } from '../stores/kdsStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { playKitchenBell } from '../lib/audioFeedback';
 import { notify } from '../lib/utils/ui';
-
-function ElapsedTimer({ createdAt }: { createdAt: string }) {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 1000));
-      setElapsedSeconds(diff);
-    };
-    update();
-    const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
-  }, [createdAt]);
-
-  const mins = Math.floor(elapsedSeconds / 60);
-  const secs = elapsedSeconds % 60;
-  const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-  let tone = 'badge-good';
-  if (mins >= 10) {
-    tone = 'badge-bad';
-  } else if (mins >= 5) {
-    tone = 'badge-warn';
-  }
-
-  return (
-    <div className={`badge ${tone}`}>
-      <Clock size={14} className={mins >= 10 ? 'animate-pulse' : ''} />
-      <span>{timeStr}</span>
-    </div>
-  );
-}
+import { KitchenTicketCard } from './kitchen/KitchenTicketCard';
 
 /**
  * The kitchen display board: live tickets grouped by station, oldest first.
@@ -89,7 +47,7 @@ export function KitchenDisplay() {
   }, [newestTicketId, autoSound]);
 
   const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
+    const shown = tickets.filter((ticket) => {
       if (statusFilter !== 'all' && ticket.status !== statusFilter) return false;
       if (activeStationFilter !== 'all') {
         const hasStationItem = ticket.items.some(
@@ -101,6 +59,8 @@ export function KitchenDisplay() {
       }
       return true;
     });
+    // The store keeps the newest first; the kitchen cooks the oldest first.
+    return shown.reverse().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }, [tickets, statusFilter, activeStationFilter]);
 
   const stats = useMemo(() => {
@@ -235,7 +195,7 @@ export function KitchenDisplay() {
       )}
 
       {/* Main tickets grid */}
-      <div className="flex-1 overflow-y-auto p-6 bg-muted/10">
+      <div className="flex-1 overflow-y-auto p-4 bg-muted/10">
         {filteredTickets.length === 0 ? (
           <div className="size-full min-h-[400px] flex flex-col items-center justify-center text-center p-8">
             <div className="size-16 rounded-card bg-secondary flex items-center justify-center text-muted-foreground mb-4 border border-border">
@@ -245,184 +205,16 @@ export function KitchenDisplay() {
             <p className="text-sm text-muted-foreground max-w-sm">{t('kds.noTicketsDesc')}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-max">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-4 auto-rows-max">
             <AnimatePresence>
-              {filteredTickets.map((ticket) => {
-                const isPending = ticket.status === 'pending';
-                const isPreparing = ticket.status === 'preparing';
-                const isReady = ticket.status === 'ready';
-
-                return (
-                  <motion.div
-                    key={ticket.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                    className={`rounded-card border bg-card flex flex-col shadow-xs overflow-hidden transition-all duration-200 ${
-                      isReady
-                        ? 'border-good/40 ring-1 ring-good/20'
-                        : isPreparing
-                          ? 'border-primary/40'
-                          : 'border-border'
-                    }`}
-                  >
-                    {/* Ticket Header */}
-                    <div className="p-3.5 border-b border-border/80 bg-secondary/30 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-semibold text-foreground">
-                          {ticket.orderNumber}
-                        </span>
-                        {/* Order Type Badge */}
-                        {ticket.orderType === 'dine_in' && (
-                          <span className="badge badge-primary">
-                            <Utensils size={10} />
-                            {ticket.tableNumber
-                              ? t('kds.table', { number: ticket.tableNumber })
-                              : t('kds.dineIn')}
-                          </span>
-                        )}
-                        {ticket.orderType === 'takeaway' && (
-                          <span className="badge">
-                            <ShoppingBag size={10} />
-                            {t('kds.takeaway')}
-                          </span>
-                        )}
-                        {ticket.orderType === 'delivery' && (
-                          <span className="badge">
-                            <Truck size={10} />
-                            {t('kds.delivery')}
-                          </span>
-                        )}
-                      </div>
-
-                      <ElapsedTimer createdAt={ticket.createdAt} />
-                    </div>
-
-                    {/* Customer & Server meta if present */}
-                    {(ticket.customerName || ticket.serverName) && (
-                      <div className="px-3.5 py-1.5 border-b border-border/40 text-xs text-muted-foreground flex items-center justify-between">
-                        {ticket.customerName && (
-                          <span className="truncate">
-                            {t('kds.guest', { name: ticket.customerName })}
-                          </span>
-                        )}
-                        {ticket.serverName && (
-                          <span className="truncate">
-                            {t('kds.server', { name: ticket.serverName })}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Items List */}
-                    <div className="p-3.5 flex-1 space-y-2.5 overflow-y-auto max-h-[360px]">
-                      {ticket.items.map((item) => (
-                        <div
-                          key={item.id}
-                          role="checkbox"
-                          aria-checked={!!item.completed}
-                          aria-label={`${item.quantity} × ${item.productName}`}
-                          tabIndex={0}
-                          onClick={() => toggleItemComplete(ticket.id, item.id)}
-                          onKeyDown={(e) => {
-                            if (e.key !== 'Enter' && e.key !== ' ') return;
-                            e.preventDefault();
-                            toggleItemComplete(ticket.id, item.id);
-                          }}
-                          className={`min-h-touch p-2 rounded-control border border-transparent transition-all cursor-pointer select-none hover:bg-secondary/60 ${
-                            item.completed ? 'line-through bg-secondary/20' : 'bg-secondary/40'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="size-7 rounded-control bg-secondary text-foreground text-base font-semibold flex items-center justify-center shrink-0">
-                                {item.quantity}
-                              </span>
-                              <div>
-                                <p className="text-base font-semibold leading-snug">
-                                  {item.productName}
-                                </p>
-                                {item.variantName && (
-                                  <span className="text-xs text-muted-foreground block">
-                                    {item.variantName}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <div
-                              className={`size-7 shrink-0 rounded-control border-2 flex items-center justify-center transition-colors ${
-                                item.completed
-                                  ? 'bg-primary border-primary text-primary-foreground'
-                                  : 'border-border'
-                              }`}
-                            >
-                              {item.completed && <Check size={16} className="stroke-3" />}
-                            </div>
-                          </div>
-
-                          {/* Modifiers / Customizations */}
-                          {item.modifiers && item.modifiers.length > 0 && (
-                            <div className="mt-1.5 ps-8 flex flex-wrap gap-1">
-                              {item.modifiers.map((m) => (
-                                <span
-                                  key={m.optionId}
-                                  className="text-xs px-1.5 py-0.5 rounded-control bg-background border border-border text-foreground/90 font-medium"
-                                >
-                                  +{m.optionName}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {item.notes && (
-                            <p className="mt-1 ps-8 text-xs text-warn italic">"{item.notes}"</p>
-                          )}
-                        </div>
-                      ))}
-
-                      {ticket.notes && (
-                        <div className="p-2 rounded-control bg-warn/10 border border-warn/20 text-warn text-xs">
-                          <span className="font-semibold">{t('kds.note')}</span> {ticket.notes}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Bump / Action Footer */}
-                    <div className="p-3 border-t border-border bg-card flex items-center gap-2">
-                      <button
-                        onClick={() => bumpTicket(ticket.id)}
-                        className={`btn-main flex-1 flex items-center justify-center transition-all active:scale-[0.98] ${
-                          isReady
-                            ? 'bg-good text-good-foreground'
-                            : isPreparing
-                              ? 'btn-primary'
-                              : 'btn-secondary'
-                        }`}
-                      >
-                        {isPending && (
-                          <>
-                            <Flame size={18} />
-                            <span>{t('kds.startCooking')}</span>
-                          </>
-                        )}
-                        {isPreparing && (
-                          <>
-                            <CheckCircle2 size={18} />
-                            <span>{t('kds.markReady')}</span>
-                          </>
-                        )}
-                        {isReady && (
-                          <>
-                            <Check size={18} className="stroke-3" />
-                            <span>{t('kds.bumpComplete')}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </motion.div>
-                );
-              })}
+              {filteredTickets.map((ticket) => (
+                <KitchenTicketCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  onBump={() => bumpTicket(ticket.id)}
+                  onToggleItem={(itemId) => toggleItemComplete(ticket.id, itemId)}
+                />
+              ))}
             </AnimatePresence>
           </div>
         )}

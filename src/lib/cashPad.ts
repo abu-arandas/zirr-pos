@@ -7,14 +7,19 @@ export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' |
 /** Longer than any amount a till takes, and short enough to stay on the screen. */
 const MAX_WHOLE_DIGITS = 8;
 
+/** The same text with ٣ and ۳ written as 3, so that a number means the same on any keyboard. */
+export function latinDigits(text: string): string {
+  return text
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));
+}
+
 /**
  * What was typed as an amount the till can read: Latin digits, one decimal point, and no more decimals than the
  * store's money has. Keyboards set to Arabic may send ٣ and ٫, which a number field refuses without a word.
  */
 export function cleanAmount(typed: string, digits: number): string {
-  const latin = typed
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+  const latin = latinDigits(typed)
     .replace(/[٫,]/g, '.')
     .replace(/[^\d.]/g, '');
   const point = latin.indexOf('.');

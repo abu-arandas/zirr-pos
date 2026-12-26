@@ -87,6 +87,81 @@ export function countryFromLocale(tag: string | undefined): string | undefined {
   return COUNTRIES.some((c) => c.code === region) ? region : undefined;
 }
 
+/** The country of each time zone a computer in one of COUNTRIES is likely to be set to. */
+const ZONES: Record<string, string> = {
+  'Asia/Amman': 'JO',
+  'Asia/Dubai': 'AE',
+  'Asia/Riyadh': 'SA',
+  'Asia/Kuwait': 'KW',
+  'Asia/Bahrain': 'BH',
+  'Asia/Muscat': 'OM',
+  'Asia/Qatar': 'QA',
+  'Asia/Baghdad': 'IQ',
+  'Asia/Beirut': 'LB',
+  'Africa/Cairo': 'EG',
+  'Asia/Gaza': 'PS',
+  'Asia/Hebron': 'PS',
+  'Asia/Jerusalem': 'IL',
+  'Europe/Istanbul': 'TR',
+  'Africa/Tunis': 'TN',
+  'Africa/Tripoli': 'LY',
+  'Africa/Casablanca': 'MA',
+  'Africa/Algiers': 'DZ',
+  'America/New_York': 'US',
+  'America/Chicago': 'US',
+  'America/Denver': 'US',
+  'America/Phoenix': 'US',
+  'America/Los_Angeles': 'US',
+  'America/Toronto': 'CA',
+  'America/Vancouver': 'CA',
+  'America/Mexico_City': 'MX',
+  'America/Sao_Paulo': 'BR',
+  'Europe/London': 'GB',
+  'Europe/Dublin': 'IE',
+  'Europe/Berlin': 'DE',
+  'Europe/Paris': 'FR',
+  'Europe/Madrid': 'ES',
+  'Europe/Rome': 'IT',
+  'Europe/Amsterdam': 'NL',
+  'Europe/Zurich': 'CH',
+  'Asia/Kolkata': 'IN',
+  'Asia/Calcutta': 'IN',
+  'Asia/Karachi': 'PK',
+  'Asia/Dhaka': 'BD',
+  'Asia/Jakarta': 'ID',
+  'Asia/Kuala_Lumpur': 'MY',
+  'Asia/Singapore': 'SG',
+  'Asia/Manila': 'PH',
+  'Asia/Tokyo': 'JP',
+  'Asia/Seoul': 'KR',
+  'Asia/Shanghai': 'CN',
+  'Australia/Sydney': 'AU',
+  'Australia/Melbourne': 'AU',
+  'Australia/Brisbane': 'AU',
+  'Australia/Perth': 'AU',
+  'Australia/Adelaide': 'AU',
+  'Pacific/Auckland': 'NZ',
+  'Africa/Johannesburg': 'ZA',
+  'Africa/Lagos': 'NG',
+  'Africa/Nairobi': 'KE',
+};
+
+/** Windows gives these countries one time zone between them, so the locale may tell them apart. */
+const SAME_ZONE: Record<string, readonly string[]> = {
+  'Asia/Riyadh': ['KW', 'BH', 'QA'],
+  'Asia/Dubai': ['OM'],
+};
+
+/**
+ * The country to start setup with. The clock comes before the language: computers in Amman are mostly set to
+ * the time in Amman and to English (United States), and a till that starts in dollars there starts wrong.
+ */
+export function suggestCountry(timezone: string, locale: string | undefined): string | undefined {
+  const spoken = countryFromLocale(locale);
+  if (spoken && SAME_ZONE[timezone]?.includes(spoken)) return spoken;
+  return ZONES[timezone] ?? spoken;
+}
+
 /**
  * What to print before an amount for a currency: the symbol where there is a
  * recognisable one ("$", "€", "£"), otherwise the ISO code followed by a space,

@@ -37,6 +37,12 @@ export function showDate(
   return new Date(value).toLocaleDateString(dateLocale(language), { ...FIXED, ...options });
 }
 
+/** A day where there is little room: the year only when it is not this one. */
+export function shortDate(value: DateInput): string {
+  const thisYear = new Date(value).getFullYear() === new Date().getFullYear();
+  return showDate(value, thisYear ? { day: 'numeric', month: 'short' } : DATE);
+}
+
 /** A time of day, such as "3:45 PM". */
 export function showTime(value: DateInput, language?: string): string {
   return new Date(value).toLocaleTimeString(dateLocale(language), { ...FIXED, ...TIME });

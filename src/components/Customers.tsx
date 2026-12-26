@@ -17,14 +17,22 @@ import { Customer } from '../types';
 
 import { useCustomerStore } from '../stores/customerStore';
 import { useTransactionStore } from '../stores/transactionStore';
-import { customerStats, filterAndSortCustomers } from '../lib/customerStats';
+import {
+  customerBook,
+  customerStats,
+  filterAndSortCustomers,
+  type CustomerSort,
+} from '../lib/customerStats';
+import { saleLabel } from '../lib/saleLabel';
 import { useSettingsStore } from '../stores/settingsStore';
 import { syncToCloudIfEnabled } from '../lib/sync';
 import { useModalA11y } from '../lib/useModalA11y';
 import { useTranslation } from 'react-i18next';
 
 import { useMoney } from '../lib/useMoney';
-import { showDate } from '../lib/formatDate';
+import { shortDate, showDate } from '../lib/formatDate';
+import { CustomersGlance } from './customers/CustomersGlance';
+
 /**
  * Customer book screen: search, add, edit and delete customers, and review
  * loyalty balances.
@@ -39,7 +47,7 @@ export default function Customers() {
   const { settings } = useSettingsStore();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'name' | 'points' | 'date'>('name');
+  const [sortBy, setSortBy] = useState<CustomerSort>('name');
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
 
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
@@ -75,9 +83,14 @@ export default function Customers() {
     [activeCustomerTransactions, digits],
   );
 
+  const book = useMemo(
+    () => customerBook(customers, transactions, digits),
+    [customers, transactions, digits],
+  );
+
   const sortedAndFilteredCustomers = useMemo(
-    () => filterAndSortCustomers(customers, searchQuery, sortBy),
-    [customers, searchQuery, sortBy],
+    () => filterAndSortCustomers(customers, searchQuery, sortBy, book),
+    [customers, searchQuery, sortBy, book],
   );
 
   const handleOpenAddCustomer = () => {
@@ -207,7 +220,7 @@ export default function Customers() {
           id="customers-filters"
           className="bg-card border border-border rounded-card p-3 shadow-2xs mb-5 shrink-0"
         >
-          <div className="flex flex-col xl:flex-row gap-2.5">
+          <div className="flex flex-col 2xl:flex-row gap-2.5">
             <div className="field flex-1 flex items-center gap-2 py-0">
               <Search size={15} className="text-muted-foreground shrink-0" />
               <input
@@ -224,6 +237,8 @@ export default function Customers() {
               {(
                 [
                   { id: 'name', label: t('customers.alphabetical') },
+                  { id: 'spent', label: t('customers.totalSpent') },
+                  { id: 'visit', label: t('customers.lastVisit') },
                   { id: 'points', label: t('customers.loyaltyPoints') },
                   { id: 'date', label: t('customers.joinDate') },
                 ] as const
@@ -231,7 +246,8 @@ export default function Customers() {
                 <button
                   key={opt.id}
                   onClick={() => setSortBy(opt.id)}
-                  className={`px-3 py-1 rounded-control text-xs font-medium transition-all shrink-0 ${
+                  aria-pressed={sortBy === opt.id}
+                  className={`flex-auto px-2 xl:px-3 py-1 rounded-control text-xs font-medium whitespace-nowrap transition-all ${
                     sortBy === opt.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -266,6 +282,7 @@ export default function Customers() {
                 const tier = getCustomerTier(cust.points);
                 const isSelected = cust.id === selectedCustomerId;
                 const initials = getInitials(cust.name);
+                const lastVisit = book.byId.get(cust.id)?.lastVisit;
 
                 return (
                   <div
@@ -310,6 +327,22 @@ export default function Customers() {
                         </div>
                       </div>
                     </div>
+
+                    <dl className="grid grid-cols-2 gap-2 mb-2 text-xs">
+                      <div>
+                        <dt className="text-muted-foreground">{t('customers.totalSpent')}</dt>
+                        <dd className="customer-spent num text-sm font-semibold">
+                          {settings.currency}
+                          {fmtAmount(book.byId.get(cust.id)?.totalSpent ?? 0)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{t('customers.lastVisit')}</dt>
+                        <dd className="customer-visit num text-sm font-semibold">
+                          {lastVisit ? shortDate(lastVisit) : t('customers.never')}
+                        </dd>
+                      </div>
+                    </dl>
 
                     <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-border">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -425,8 +458,11 @@ export default function Customers() {
                           className="bg-secondary/30 hover:bg-secondary/60 border border-border rounded-control p-2.5 flex items-center justify-between transition-colors"
                         >
                           <div>
-                            <span className="num font-medium text-foreground text-xs block">
-                              #{tx.id.substring(0, 8)}
+                            <span
+                              dir="ltr"
+                              className="num font-medium text-foreground text-sm block text-start"
+                            >
+                              {saleLabel(tx)}
                             </span>
                             <span className="text-xs text-muted-foreground mt-0.5 block">
                               {showDate(tx.date)}
@@ -453,15 +489,13 @@ export default function Customers() {
             </div>
           </div>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6">
-            <div className="size-12 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground mb-3">
-              <Users size={20} />
-            </div>
-            <h4 className="section-title mb-1">{t('customers.crmProfileOffline')}</h4>
-            <p className="text-xs text-muted-foreground max-w-[180px] leading-relaxed">
-              {t('customers.selectClientCard')}
-            </p>
-          </div>
+          <CustomersGlance
+            customers={customers}
+            book={book}
+            currency={settings.currency}
+            pointValue={settings.loyaltyPointsRate > 0 ? settings.loyaltyPointValue : 0}
+            onOpen={setSelectedCustomerId}
+          />
         )}
       </div>
 

@@ -11,7 +11,7 @@ export const history = {
   auditPastOrders:
     'مراجعة الطلبات السابقة، معالجة المبالغ المستردة، وعرض الإيصالات التفصيلية القابلة للطباعة.',
   exportCsv: 'تصدير CSV',
-  searchReceipts: 'ابحث برقم الإيصال، اسم العميل، طريقة الدفع...',
+  searchReceipts: 'ابحث برقم الإيصال أو العميل أو طريقة الدفع',
   allDates: 'جميع التواريخ',
   today: 'اليوم',
   yesterday: 'أمس',
@@ -19,7 +19,7 @@ export const history = {
   allStatuses: 'جميع الحالات',
   paidCompleted: 'مدفوع / مكتمل',
   refundedReturned: 'مسترد / مرتجع',
-  receiptId: 'معرف الإيصال',
+  receiptId: 'الإيصال',
   customer: 'العميل',
   items: 'عناصر',
   total: 'المجموع',
@@ -90,4 +90,5 @@ export const history = {
   method_gift: 'بطاقة هدية',
   method_loyalty: 'نقاط الولاء',
   points: '{{count}} نقطة',
+  code: 'الرمز:',
 };

@@ -1,12 +1,13 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
 import { Search, X, LayoutGrid, GripHorizontal } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Product, ProductVariant, SelectedModifier, StoreSettings } from '../types';
+import { Category, Product, ProductVariant, SelectedModifier, StoreSettings } from '../types';
 import { useProductStore } from '../stores/productStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
 import { safeImageUrl } from '../lib/imageUrl';
 import { searchProducts } from '../lib/productSearch';
+import { categoryTone } from '../lib/categoryColor';
 import { hasVariants, variantPrice } from '../lib/variants';
 import { VariantPickerModal } from './register/VariantPickerModal';
 import { ModifierPickerModal } from './register/ModifierPickerModal';
@@ -47,7 +48,7 @@ interface SortableProductCardProps {
   /** Adds the product outright, or opens the picker when it has variants. */
   addToCart: (product: Product) => void;
   cartQty: number;
-  categoryName: string;
+  category: Category | undefined;
   settings: StoreSettings;
   index: number;
   /**
@@ -56,22 +57,6 @@ interface SortableProductCardProps {
    * ranked first" is a wrong item on a receipt and a queue behind them.
    */
   isTopMatch?: boolean;
-}
-
-/**
- * Stand-in artwork for a product with no image, picked from its category name.
- * Module scope, not a closure in the card: it depends on nothing the card knows
- * and every card would otherwise rebuild it on each render.
- */
-function getCategoryEmoji(catName: string): string {
-  const n = catName.toLowerCase();
-  if (n.includes('coffee') || n.includes('drink') || n.includes('beverage')) return '☕';
-  if (n.includes('bak') || n.includes('bread') || n.includes('cake')) return '🥐';
-  if (n.includes('sandwich') || n.includes('food') || n.includes('burger')) return '🥪';
-  if (n.includes('snack') || n.includes('chip')) return '🍿';
-  if (n.includes('tech') || n.includes('electronic')) return '📱';
-  if (n.includes('apparel') || n.includes('shirt')) return '👕';
-  return '📦';
 }
 
 /**
@@ -84,7 +69,7 @@ const SortableProductCard = memo(function SortableProductCard({
   isEditMode,
   addToCart,
   cartQty,
-  categoryName,
+  category,
   settings,
   index,
   isTopMatch = false,
@@ -125,6 +110,9 @@ const SortableProductCard = memo(function SortableProductCard({
   const imageUrl = safeImageUrl(prod.image);
   const showProductImages = useSettingsStore((s) => s.showProductImages);
   const { t } = useTranslation();
+  const categoryName = category
+    ? t(`categories.${category.name.toLowerCase()}`, { defaultValue: category.name })
+    : '';
 
   const badges = (isOutOfStock || isLowStock || variantCount > 0) && (
     <>
@@ -161,8 +149,8 @@ const SortableProductCard = memo(function SortableProductCard({
       }}
       whileHover={!isEditMode && !isUnavailable ? { y: -4, scale: 1.02 } : {}}
       whileTap={!isEditMode && !isUnavailable ? { scale: 0.96 } : {}}
-      className={`product-card relative rounded-card overflow-hidden flex flex-col transition-all duration-150 select-none group border bg-card hover:border-foreground/20 hover:shadow-2xs ${
-        isTopMatch ? 'border-primary ring-2 ring-primary/25' : 'border-border'
+      className={`product-card tinted ${categoryTone(category?.color)} relative rounded-card overflow-hidden flex flex-col transition-all duration-150 select-none group hover:shadow-xs ${
+        isTopMatch ? 'border-primary ring-2 ring-primary/25' : ''
       } ${isDragging ? 'is-dragging' : ''} ${
         isEditMode
           ? 'cursor-grab active:cursor-grabbing'
@@ -234,12 +222,12 @@ const SortableProductCard = memo(function SortableProductCard({
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="size-full flex items-center justify-center bg-muted/40">
-              <span
-                className={`text-3xl transition-transform duration-300 opacity-60 ${isUnavailable ? '' : 'group-hover:scale-110'}`}
-              >
-                {getCategoryEmoji(categoryName)}
-              </span>
+            // No photo: the category's colour holds its place, with the first letter to find it by.
+            <div
+              aria-hidden="true"
+              className="tone-field size-full flex items-center justify-center text-3xl font-semibold"
+            >
+              {[...prod.name.trim()][0]?.toUpperCase()}
             </div>
           )}
         </div>
@@ -254,17 +242,15 @@ const SortableProductCard = memo(function SortableProductCard({
             {!showProductImages && badges ? (
               <div className="min-w-0 flex flex-wrap items-center gap-1">{badges}</div>
             ) : (
-              <span className="min-w-0 truncate text-xs text-muted-foreground">
-                {t(`categories.${categoryName.toLowerCase()}`, { defaultValue: categoryName })}
-              </span>
+              <span className="tone-text min-w-0 truncate text-xs font-medium">{categoryName}</span>
             )}
             {!showProductImages && inCart}
           </div>
-          <p className="text-sm font-semibold leading-snug line-clamp-2 min-h-[2.75em]">
+          <p className="text-base font-semibold leading-snug line-clamp-2 min-h-[2.75em]">
             {prod.name}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-border">
+        <div className="flex items-center justify-between gap-1.5 mt-2">
           <span className="font-semibold text-foreground text-base num whitespace-nowrap">
             {isPriceFrom && (
               <span className="text-xs font-medium text-muted-foreground me-1">
@@ -351,9 +337,7 @@ const ProductGrid = ({
   );
 
   const categoryMap = useMemo(() => {
-    const map = new Map<string, string>();
-    categories.forEach((c) => map.set(c.id, c.name));
-    return map;
+    return new Map(categories.map((category) => [category.id, category]));
   }, [categories]);
 
   const [isEditMode, setIsEditMode] = useState(false);
@@ -450,7 +434,7 @@ const ProductGrid = ({
               // the rest. The shortcut is isolated so it stays "Ctrl+K" in Arabic.
               title={t('register.searchHint')}
               placeholder={`${t('register.searchProducts')} \u2066(Ctrl+K)\u2069`}
-              className="field w-full 2xl:w-60 ps-9 pe-11"
+              className="field w-full 2xl:w-72 ps-9 pe-11"
             />
             <AnimatePresence>
               {search && (
@@ -473,7 +457,7 @@ const ProductGrid = ({
             id="category-pills"
             className="order-last 2xl:order-none basis-full 2xl:basis-0 2xl:flex-1 min-w-0 max-h-[5.75rem] flex flex-wrap items-center gap-1 overflow-y-auto"
           >
-            {[{ id: 'all', name: null }, ...categories].map((cat) => {
+            {[{ id: 'all', name: null, color: undefined }, ...categories].map((cat) => {
               const catId = cat.id;
               const label =
                 catId === 'all'
@@ -487,12 +471,13 @@ const ProductGrid = ({
                   key={catId}
                   onClick={() => setSelectedCategory(catId)}
                   aria-pressed={isActive}
-                  className={`px-3 rounded-control text-sm font-medium shrink-0 whitespace-nowrap transition-colors ${
+                  className={`flex items-center gap-2 px-3 rounded-control text-sm font-medium shrink-0 whitespace-nowrap transition-colors ${
                     isActive
                       ? 'chosen'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
+                  {cat.color !== undefined && <span className={`dot ${categoryTone(cat.color)}`} />}
                   {label}
                 </button>
               );
@@ -547,7 +532,7 @@ const ProductGrid = ({
               <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
                 <div
                   id="products-grid"
-                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"
+                  className="grid grid-cols-[repeat(auto-fill,minmax(min(9rem,100%),1fr))] gap-3"
                 >
                   {filteredProducts.map((prod, index) => {
                     return (
@@ -557,7 +542,7 @@ const ProductGrid = ({
                         isEditMode={isEditMode}
                         addToCart={handleCardActivate}
                         cartQty={cartQuantityMap.get(prod.id) ?? 0}
-                        categoryName={categoryMap.get(prod.category) ?? ''}
+                        category={categoryMap.get(prod.category)}
                         settings={settings}
                         index={index}
                         isTopMatch={prod.id === searchTopResult?.id}

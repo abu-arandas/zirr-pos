@@ -10,7 +10,7 @@ export const history = {
   transactionLogs: 'Transactions',
   auditPastOrders: 'Audit past orders, process refunds, and view detailed printable receipts.',
   exportCsv: 'Export CSV',
-  searchReceipts: 'Search by receipt ID, customer name, payment method...',
+  searchReceipts: 'Search by receipt number, customer or payment',
   allDates: 'All dates',
   today: 'Today',
   yesterday: 'Yesterday',
@@ -18,7 +18,7 @@ export const history = {
   allStatuses: 'All statuses',
   paidCompleted: 'Paid / completed',
   refundedReturned: 'Refunded / returned',
-  receiptId: 'Receipt ID',
+  receiptId: 'Receipt',
   customer: 'Customer',
   items: 'Items',
   total: 'Total',
@@ -86,4 +86,5 @@ export const history = {
   method_loyalty: 'loyalty points',
   points_one: '{{count}} pt',
   points_other: '{{count}} pts',
+  code: 'Code:',
 };

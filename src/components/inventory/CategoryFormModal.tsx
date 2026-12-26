@@ -1,35 +1,34 @@
 import type { FormEvent, Ref } from 'react';
-import { ModalShell } from '../shared/ModalShell';
 import type { TFunction } from 'i18next';
 import { X } from 'lucide-react';
+import { CATEGORY_HUES, categoryColor, type CategoryHue } from '../../lib/categoryColor';
+import type { Category } from '../../types';
+import { ModalShell } from '../shared/ModalShell';
 
-export interface CategoryColorOption {
-  class: string;
-  label: string;
-}
 export interface CategoryFormModalProps {
   t: TFunction;
   modalRef: Ref<HTMLDivElement>;
-  categoryColors: readonly CategoryColorOption[];
-  newCatName: string;
-  newCatColor: string;
+  /** The category being changed, or null for a new one. */
+  editing: Category | null;
+  name: string;
+  hue: CategoryHue;
   onNameChange(value: string): void;
-  onColorChange(value: string): void;
+  onHueChange(value: CategoryHue): void;
   onClose(): void;
   onSubmit(event: FormEvent): void;
 }
 
 /**
- * Dialog for naming a new category and picking its colour.
+ * Dialog for a category's name and the colour its products have on the register.
  */
 export function CategoryFormModal({
   t,
   modalRef,
-  categoryColors,
-  newCatName,
-  newCatColor,
+  editing,
+  name,
+  hue,
   onNameChange,
-  onColorChange,
+  onHueChange,
   onClose,
   onSubmit,
 }: CategoryFormModalProps) {
@@ -42,7 +41,7 @@ export function CategoryFormModal({
     >
       <div className="flex justify-between items-center">
         <h3 id="category-form-title" className="page-title">
-          {t('inventory.addNewCategory')}
+          {editing ? t('inventory.editCategory') : t('inventory.addNewCategory')}
         </h3>
         <button
           onClick={onClose}
@@ -60,32 +59,32 @@ export function CategoryFormModal({
           </label>
           <input
             id="new-cat-name-input"
+            data-autofocus
             type="text"
             required
             placeholder={t('inventory.categoryNamePlaceholder')}
-            value={newCatName}
+            value={name}
             onChange={(e) => onNameChange(e.target.value)}
             className="field w-full"
           />
         </div>
 
         <div>
-          <label className="label block mb-2">{t('inventory.visualThemeColor')}</label>
+          <span className="label block mb-2">{t('inventory.visualThemeColor')}</span>
           <div className="grid grid-cols-3 gap-2">
-            {categoryColors.map((colorOption) => (
+            {CATEGORY_HUES.map((option) => (
               <button
-                key={colorOption.label}
+                key={option}
                 type="button"
-                onClick={() => onColorChange(colorOption.class)}
-                className={`py-2 rounded-control border flex flex-col items-center gap-1.5 transition-all text-xs font-medium ${
-                  newCatColor === colorOption.class
-                    ? 'chosen'
-                    : 'border-border bg-background text-muted-foreground hover:bg-secondary/50'
+                onClick={() => onHueChange(option)}
+                aria-pressed={hue === option}
+                className={`rounded-control border flex items-center justify-center ${
+                  hue === option ? 'chosen' : 'border-border hover:bg-secondary/50'
                 }`}
               >
-                <span className={colorOption.class}>
+                <span className={categoryColor(option)}>
                   <span className="dot" />
-                  {t(`inventory.color_${colorOption.label}`)}
+                  {t(`inventory.color_${option}`)}
                 </span>
               </button>
             ))}

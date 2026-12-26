@@ -10,6 +10,7 @@ import {
   taxLineLabel,
 } from '../../receiptFormat';
 import { itemLabel, itemModifierNames } from '../../lineItem';
+import { receiptNumber } from '../../../saleLabel';
 import { safeImageUrl } from '../../../imageUrl';
 import { PrinterConfig, ReceiptLayout, SaleTransaction, StoreSettings } from '../../../../types';
 
@@ -122,7 +123,9 @@ function receiptHtml(
           },
         )
       : '',
-    S.receiptNumber ? pairRow(receiptT('history.receipt'), tx.id, { bold: true, ltr: true }) : '',
+    S.receiptNumber
+      ? pairRow(receiptT('history.receipt'), receiptNumber(tx), { bold: true, ltr: true })
+      : '',
     S.operator && tx.operatorName ? pairRow(receiptT('history.operator'), tx.operatorName) : '',
     S.customer && tx.customerName
       ? pairRow(receiptT('history.member'), tx.customerName, { bold: true })
@@ -264,6 +267,12 @@ function receiptHtml(
       ${statusLines}
 
       ${L.footer ? `<div class="center footer-msg">${esc(receiptFooter(L.footer))}</div>` : ''}
-      ${S.barcode ? barcodeBlock(tx.id, printerConfig.paperSize) : ''}
+      ${
+        S.barcode
+          ? barcodeBlock(tx.id, printerConfig.paperSize)
+          : S.receiptNumber && tx.saleNumber !== undefined
+            ? `<div class="center store-meta"><span class="ltr">${esc(tx.id)}</span></div>`
+            : ''
+      }
     </div>`;
 }

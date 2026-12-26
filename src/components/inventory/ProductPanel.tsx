@@ -1,5 +1,4 @@
-import type { FormEvent, Ref } from 'react';
-import { ModalShell } from '../shared/ModalShell';
+import { useEffect, useRef, type FormEvent } from 'react';
 import type { TFunction } from 'i18next';
 import { Check, Image as ImageIcon, Layers, PackagePlus, X } from 'lucide-react';
 import type {
@@ -14,9 +13,8 @@ import { VariantsEditor } from './VariantsEditor';
 import { ModifiersEditor } from './ModifiersEditor';
 import { useMoney } from '../../lib/useMoney';
 
-export interface ProductFormModalProps {
+export interface ProductPanelProps {
   t: TFunction;
-  modalRef: Ref<HTMLDivElement>;
   editingProduct: Product | null;
   categories: Category[];
   settings: StoreSettings;
@@ -47,12 +45,11 @@ export interface ProductFormModalProps {
 }
 
 /**
- * Dialog for creating or editing a product: identity, pricing, stock levels,
- * variants and image. Fully controlled — every field's state lives in Inventory.
+ * A product's form, beside the list instead of on top of it, so the next product is one tap away: identity,
+ * pricing, stock levels, variants and image. Fully controlled: every field's state lives in Inventory.
  */
-export function ProductFormModal({
+export function ProductPanel({
   t,
-  modalRef,
   editingProduct,
   categories,
   settings,
@@ -80,23 +77,39 @@ export function ProductFormModal({
   onModifierGroupsChange,
   onClose,
   onSubmit,
-}: ProductFormModalProps) {
+}: ProductPanelProps) {
   const { amount: fmtAmount, step: moneyStep } = useMoney();
 
   // On a varianted product the stock box is the read-only sum of the matrix
   // below it. Leaving it editable would offer the operator a number that the
   // next variant edit silently overwrites.
   const stockIsDerived = prodVariants.length > 0;
+
+  // A new product starts at its name. One being edited starts at the panel itself, so that the keyboard is in it
+  // and no field looks as if it were chosen.
+  const panelRef = useRef<HTMLElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const productId = editingProduct?.id;
+  useEffect(() => {
+    (productId ? panelRef.current : nameRef.current)?.focus({ preventScroll: true });
+  }, [productId]);
+
   return (
-    <ModalShell
-      id="product-form-modal"
-      modalRef={modalRef}
-      titleId="product-form-title"
-      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-window border border-border bg-card shadow-lg"
+    <aside
+      id="product-panel"
+      ref={panelRef}
+      tabIndex={-1}
+      aria-labelledby="product-form-title"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        onClose();
+      }}
+      className="w-96 xl:w-104 shrink-0 flex flex-col overflow-hidden rounded-card border border-border bg-card shadow-2xs focus:outline-none max-md:fixed max-md:inset-0 max-md:z-40 max-md:w-auto"
     >
-      <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-card">
-        <h3 id="product-form-title" className="page-title">
-          {editingProduct ? t('inventory.editCatalogProduct') : t('inventory.addNewProduct')}
+      <div className="ps-4 pe-2 py-2 border-b border-border flex justify-between items-center gap-2">
+        <h3 id="product-form-title" className="section-title min-w-0 truncate">
+          {editingProduct ? editingProduct.name : t('inventory.addNewProduct')}
         </h3>
         <button
           onClick={onClose}
@@ -108,18 +121,19 @@ export function ProductFormModal({
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col overflow-hidden flex-1">
-        <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="p-4 space-y-5 overflow-y-auto">
           {/* Basic information */}
           <div>
             <h4 className="section-title mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
               <Layers size={14} className="text-muted-foreground" /> {t('inventory.sectionBasics')}
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="md:col-span-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
                 <label htmlFor="form-prod-name" className="label block mb-1.5">
                   {t('inventory.productName')}
                 </label>
                 <input
+                  ref={nameRef}
                   id="form-prod-name"
                   type="text"
                   required
@@ -171,7 +185,7 @@ export function ProductFormModal({
               <PackagePlus size={14} className="text-muted-foreground" />{' '}
               {t('inventory.sectionFinancials')}
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="form-prod-price" className="label block mb-1.5">
                   {t('inventory.sellPrice')} ({settings.currency.trim()}) *
@@ -220,7 +234,7 @@ export function ProductFormModal({
                   readOnly={stockIsDerived}
                   aria-describedby={stockIsDerived ? 'form-prod-stock-derived' : undefined}
                   onChange={(e) => onStockChange(e.target.value)}
-                  className={`field w-full${stockIsDerived ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  className={`field w-full ${stockIsDerived ? 'opacity-60 cursor-not-allowed' : ''}`}
                 />
                 {stockIsDerived && (
                   <p id="form-prod-stock-derived" className="text-xs text-muted-foreground mt-1">
@@ -249,7 +263,6 @@ export function ProductFormModal({
           {/* Variants */}
           <VariantsEditor
             t={t}
-            settings={settings}
             baseSku={prodSku}
             variantTypes={prodVariantTypes}
             variants={prodVariants}
@@ -297,16 +310,16 @@ export function ProductFormModal({
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-end gap-2.5">
+        <div className="px-4 py-3 border-t border-border flex items-center justify-end gap-2">
           <button type="button" onClick={onClose} className="btn-secondary">
             {t('inventory.cancel')}
           </button>
-          <button type="submit" id="form-submit-prod-btn" className="btn-primary">
+          <button type="submit" id="form-submit-prod-btn" className="btn-primary flex-1">
             <Check size={14} />
             <span>{t('inventory.saveCatalogItem')}</span>
           </button>
         </div>
       </form>
-    </ModalShell>
+    </aside>
   );
 }

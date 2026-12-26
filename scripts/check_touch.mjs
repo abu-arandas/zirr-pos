@@ -7,7 +7,8 @@
 //   * text stands out from what is behind it by at least 4.5 to 1.
 //
 // On the way it pays, and checks that an exact cash sale takes three taps, that the next item begins the next
-// sale, and that leaving a table's bill with Escape does not put it on the next customer.
+// sale, that leaving a table's bill with Escape does not put it on the next customer, and that a table's order
+// reaches its bill at the price it was rung up at.
 //
 // Run from the project root:   npm run check:touch
 // On Linux without a screen:   xvfb-run -a npm run check:touch
@@ -365,10 +366,43 @@ async function inspect(url, language, theme) {
     }
   }
 
+  await open('inventory');
+  await click('#inventory-row-p0', '#product-panel');
+  await look('a product being edited');
+  await click('#product-panel .icon-btn');
+  await open('history');
+  await click('.sale-number', '#receipt-view-section');
+  await look('one sale');
+  await open('customers');
+  await click('#crm-card-k1');
+  await look('one customer');
+  await open('shift');
+  await click('#count-drawer-btn', DIALOG);
+  await click('[role=dialog] li button:last-child');
+  await look('counting the drawer');
+  await click('#use-count-btn');
+
+  // An order travels from the table to the register, onto the bill and back to the table, at one price.
   await open('tables');
   await click('#edit-tables-btn');
   await look('tables being edited');
-  await open('register');
+  await click('#edit-tables-btn');
+  await click('#table-t2', '#table-panel');
+  await look('a table that asked for its bill');
+  await click('#table-t0', '#table-panel');
+  await look('a free table');
+  await click('.table-main-action', '#serving-table');
+  await click('.product-card');
+  await look("a table's order");
+  const ordered = await textOf('#cart-pricing-summary [aria-live] .num');
+  await click('#add-to-bill-btn');
+  expect((await textOf('#serving-table')) === null, 'the register still serves the table');
+  await open('tables');
+  await click('#table-t0', '#table-total');
+  await look('a table with an order');
+  expect((await textOf('#table-total')) === ordered, "the table's bill is not what was ordered");
+  await click('.table-main-action', '#serving-table');
+  await click('#serving-table .icon-btn');
   await click('.product-card');
   await click('.product-card');
   await look('a sale');

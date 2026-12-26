@@ -6,9 +6,10 @@ import { shortId } from '../lib/utils/ids';
 
 interface TableStore {
   tables: DiningTable[];
-  selectedTableId: string | null;
+  /** The table that the register is taking an order for. */
+  servingTableId: string | null;
 
-  setSelectedTableId: (id: string | null) => void;
+  serveTable: (id: string | null) => void;
   occupyTable: (tableId: string, orderId?: string, guests?: number, totalAmount?: number) => void;
   releaseTable: (tableId: string) => void;
   requestBill: (tableId: string) => void;
@@ -35,9 +36,9 @@ export const useTableStore = create<TableStore>()(
   persist(
     (set) => ({
       tables: DEFAULT_TABLES,
-      selectedTableId: null,
+      servingTableId: null,
 
-      setSelectedTableId: (id) => set({ selectedTableId: id }),
+      serveTable: (servingTableId) => set({ servingTableId }),
 
       occupyTable: (tableId, orderId, guests = 2, totalAmount = 0) => {
         set((state) => ({

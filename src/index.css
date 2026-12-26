@@ -89,10 +89,11 @@
   --radius-window: 1rem;
 
   /* Heights of what is pressed: any button or field; the action a screen exists
-     for; the keys and notes that cash is counted on. */
+     for; the keys and notes that cash is counted on; the keys of the lock screen. */
   --spacing-touch: 2.75rem;
   --spacing-main: 3.5rem;
   --spacing-key: 4rem;
+  --spacing-pin: 5rem;
 }
 
 /* `inline`, so that a part of the page with a theme of its own (`dark` on the
@@ -454,6 +455,25 @@ input[type='number'] {
   --tone: var(--category-slate);
 }
 
+/* A box in the colour of its --tone: a product in its category's, a table in its state's. Found by colour
+   before its name is read. */
+@layer components {
+  .tinted {
+    border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--card));
+    background: color-mix(in srgb, var(--tone) 9%, var(--card));
+  }
+  .tinted:hover {
+    border-color: color-mix(in srgb, var(--tone) 60%, var(--card));
+  }
+  .tone-text {
+    color: var(--tone);
+  }
+  .tone-field {
+    background: color-mix(in srgb, var(--tone) 20%, var(--card));
+    color: var(--tone);
+  }
+}
+
 /* The dot in front of a state, in the colour of its badge or of the words beside it. */
 .dot {
   flex-shrink: 0;
@@ -488,8 +508,13 @@ input[type='number'] {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   CHART TOOLTIPS (Recharts override)
+   CHARTS (Recharts override)
 ═══════════════════════════════════════════════════════════════════════════ */
+
+/* A label's "end" follows the direction of the page: in Arabic it was written over the bar that it names. */
+.recharts-surface {
+  direction: ltr;
+}
 
 .recharts-tooltip-wrapper {
   outline: none !important;

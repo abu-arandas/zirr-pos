@@ -39,10 +39,66 @@ export function customerStats(
   };
 }
 
+/** One customer who has bought, with what they spent in all and when they last came. */
+export interface CustomerRecord {
+  customer: Customer;
+  totalSpent: number;
+  lastVisit: string;
+}
+
+/** What the sales say about everyone in the book, read once for the whole page. */
+export interface CustomerBook {
+  /** Only customers with a sale that was not returned in full. */
+  byId: Map<string, CustomerRecord>;
+  /** The biggest spenders first. */
+  best: CustomerRecord[];
+  /** Those who have not come for AWAY_DAYS, the biggest spenders first. */
+  away: CustomerRecord[];
+  /** How many came in the last AWAY_DAYS. */
+  recent: number;
+}
+
+/** After this many days without a sale a customer counts as someone who stopped coming. */
+export const AWAY_DAYS = 30;
+
+export function customerBook(
+  customers: Customer[],
+  transactions: SaleTransaction[],
+  digits: number = DEFAULT_CURRENCY_DIGITS,
+  now: number = Date.now(),
+): CustomerBook {
+  const sales = new Map<string, SaleTransaction[]>();
+  for (const tx of transactions) {
+    if (!tx.customerId || tx.status === 'refunded') continue;
+    const theirs = sales.get(tx.customerId);
+    if (theirs) theirs.push(tx);
+    else sales.set(tx.customerId, [tx]);
+  }
+
+  const byId = new Map<string, CustomerRecord>();
+  for (const customer of customers) {
+    const theirs = sales.get(customer.id);
+    if (!theirs) continue;
+    byId.set(customer.id, {
+      customer,
+      totalSpent: customerStats(theirs, digits).totalSpent,
+      lastVisit: theirs.reduce(
+        (last, tx) => (Date.parse(tx.date) > Date.parse(last) ? tx.date : last),
+        theirs[0].date,
+      ),
+    });
+  }
+
+  const best = [...byId.values()].sort((a, b) => b.totalSpent - a.totalSpent);
+  const since = now - AWAY_DAYS * 86_400_000;
+  const away = best.filter((record) => Date.parse(record.lastVisit) < since);
+  return { byId, best, away, recent: best.length - away.length };
+}
+
 /**
  * How the customer list is ordered.
  */
-export type CustomerSort = 'name' | 'points' | 'date';
+export type CustomerSort = 'name' | 'spent' | 'visit' | 'points' | 'date';
 
 /**
  * Filters the book by a free-text query and orders it.
@@ -56,6 +112,7 @@ export function filterAndSortCustomers(
   customers: Customer[],
   query: string,
   sortBy: CustomerSort,
+  book?: CustomerBook,
 ): Customer[] {
   const needle = query.trim().toLowerCase();
   const matched = needle
@@ -71,6 +128,11 @@ export function filterAndSortCustomers(
   // place would mutate persisted state from what is meant to be a read.
   return matched.sort((a, b) => {
     if (sortBy === 'points') return b.points - a.points;
+    const [first, second] = [book?.byId.get(a.id), book?.byId.get(b.id)];
+    if (sortBy === 'spent') return (second?.totalSpent ?? 0) - (first?.totalSpent ?? 0);
+    if (sortBy === 'visit') {
+      return Date.parse(second?.lastVisit ?? '1970') - Date.parse(first?.lastVisit ?? '1970');
+    }
     if (sortBy === 'date') {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     }

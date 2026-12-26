@@ -7,6 +7,7 @@ import { PaymentIcon } from './PaymentIcon';
 import { useMoney } from '../../lib/useMoney';
 import { showTime } from '../../lib/formatDate';
 import { paymentLabelKey } from '../../lib/paymentLabel';
+import { saleLabel } from '../../lib/saleLabel';
 export interface TransactionTableProps {
   /** Rows after filtering, used for the select-all state and the footer totals. */
   filteredTransactions: SaleTransaction[];
@@ -58,7 +59,7 @@ export function TransactionTable({
                   />
                 </label>
               </th>
-              <th className="py-3 px-2 w-36 text-start">{t('history.receiptId')}</th>
+              <th className="py-3 px-2 w-28 text-start">{t('history.receiptId')}</th>
               <th className="p-3 w-1/4 text-start">{t('history.customer')}</th>
               <th className="p-3 w-1/8 text-center">{t('history.items')}</th>
               <th className="p-3 w-1/8 text-end">{t('history.total')}</th>
@@ -113,16 +114,23 @@ export function TransactionTable({
                           <label className="mx-auto flex size-11 cursor-pointer items-center justify-center">
                             <input
                               type="checkbox"
-                              aria-label={`${t('history.selectTransaction')} ${tx.id.substring(0, 12)}`}
+                              aria-label={`${t('history.selectTransaction')} ${saleLabel(tx)}`}
                               className="rounded-control border-border text-foreground focus:ring-foreground cursor-pointer"
                               checked={isChecked}
                               onChange={() => onToggleTx(tx.id)}
                             />
                           </label>
                         </td>
-                        <td className="py-3 px-2 font-medium text-foreground text-xs">
-                          <span dir="ltr">
-                            {tx.id.length > 12 ? `${tx.id.substring(0, 12)}…` : tx.id}
+                        <td className="sale-number py-3 px-2">
+                          <span
+                            dir="ltr"
+                            className={
+                              tx.saleNumber === undefined
+                                ? 'text-xs font-medium'
+                                : 'num text-base font-semibold'
+                            }
+                          >
+                            {saleLabel(tx)}
                           </span>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             {showTime(tx.date)}
