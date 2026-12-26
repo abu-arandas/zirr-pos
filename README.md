@@ -20,19 +20,19 @@ sync when you want several terminals to agree.
 
 ## Screenshots
 
-Taken from the demo store (Zirr Café) on 28 Nov 2026.
+Taken from the demo store (Zirr Café) on 26 Dec 2026.
 
-| Register and cart                                                      | Receipt                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------ |
-| ![Register with a three-item cart](docs/screenshots/register-cart.jpg) | ![Payment receipt](docs/screenshots/receipt.jpg) |
+| Register                                                    | The same till in Arabic                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Register with three items](docs/screenshots/register.jpg) | ![Register in Arabic](docs/screenshots/register-arabic.jpg) |
 
-| Transaction log                                                       | Dashboard                                                       |
-| --------------------------------------------------------------------- | --------------------------------------------------------------- |
-| ![Transaction log with five sales](docs/screenshots/transactions.jpg) | ![Business analytics dashboard](docs/screenshots/dashboard.jpg) |
+| A finished sale                                                   | Tables                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Change due and the receipt](docs/screenshots/sale-complete.jpg) | ![Two halls and the bill of one table](docs/screenshots/tables.jpg) |
 
-| Best sellers on a tablet                                                     | Inventory on a tablet                                                 |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ![Best sellers and sales by category](docs/screenshots/analytics-tablet.jpg) | ![Catalog and inventory table](docs/screenshots/inventory-tablet.jpg) |
+| Dashboard                                                             | Inventory                                                         |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Today's sales and the week's trend](docs/screenshots/dashboard.jpg) | ![A product open beside the list](docs/screenshots/inventory.jpg) |
 
 ---
 
@@ -538,7 +538,11 @@ will not publish unless it passes.
 `npm run check:locales` fails when a key is in one language and not the other, or when a
 `t('…')` call names a key the English catalogue does not have. i18next does not throw on a
 missing key, it shows the key itself, so this is the only thing that catches one before a
-cashier does.
+cashier does. It also fails when a message is shown without something it names, such as the
+amount in "Recorded deposit of {{amount}}".
+
+Messages about money are plain: what happened and what to do, with no exclamation marks, jokes or
+emoji.
 
 ### Money
 
@@ -566,7 +570,19 @@ colours and corners are switched off:
   `badge-good`, `-warn`, `-bad` or `-primary`), `dot`, and `chosen` for the one picked out of several. `tinted`
   beside one of those badge colours, or a category's, colours a whole box, such as a product or a table.
 
-`npm run check:design` reads the source for anything that breaks this. `npm run check:touch` opens the app on a
+### Movement and empty screens
+
+Something moves only to show what changed: an item joining the cart, a new total, a window opening. Its speed comes
+from `src/lib/motion.ts` (150 ms, and 240 for the button that presses in when a sale completes), so nothing on a
+screen sets its own. Screens, product tiles and charts are simply there. `MotionRules` in `src/main.tsx` switches all
+of it off on a computer set to reduce motion.
+
+A screen with nothing to show is an `EmptyState`: one line on what goes there, and one button to start or to clear the
+search.
+
+### What checks the look
+
+`npm run check:design` reads the source for anything that breaks these rules. `npm run check:touch` opens the app on a
 sample shop at 1024 × 768 and measures every screen, in Arabic and English, light and dark. On Linux without a
 screen, run it as `xvfb-run -a npm run check:touch`.
 
@@ -574,22 +590,22 @@ screen, run it as `xvfb-run -a npm run check:touch`.
 
 ## Scripts
 
-| Script                    | Does                                                    |
-| ------------------------- | ------------------------------------------------------- |
-| `dev`                     | Vite dev server on port 3000                            |
-| `build`                   | Production build to `dist/`                             |
-| `preview`                 | Serve the built output                                  |
-| `portable`                | Single-file build to `portable/index.html`              |
-| `lint`                    | `tsc --noEmit && eslint .`                              |
-| `check:locales`           | English and Arabic keys match, and every key resolves   |
-| `check:money`             | Sales, refunds, table bills and shifts always add up    |
-| `check:design`            | Colours, corners, heights and titles are the named ones |
-| `check:touch`             | Sizes and contrast, measured on every running screen    |
-| `format` / `format:check` | Prettier                                                |
-| `perf:check`              | Assert the initial JS and CSS gzip budgets              |
-| `electron:dev`            | Vite + Electron together                                |
-| `electron:build`          | Build the renderer and package the Windows installer    |
-| `clean`                   | Remove `dist/`                                          |
+| Script                    | Does                                                      |
+| ------------------------- | --------------------------------------------------------- |
+| `dev`                     | Vite dev server on port 3000                              |
+| `build`                   | Production build to `dist/`                               |
+| `preview`                 | Serve the built output                                    |
+| `portable`                | Single-file build to `portable/index.html`                |
+| `lint`                    | `tsc --noEmit && eslint .`                                |
+| `check:locales`           | English and Arabic match, and no message lacks a value    |
+| `check:money`             | Sales, refunds, table bills and shifts always add up      |
+| `check:design`            | Colours, corners, heights and movement are the named ones |
+| `check:touch`             | Sizes and contrast, measured on every running screen      |
+| `format` / `format:check` | Prettier                                                  |
+| `perf:check`              | Assert the initial JS and CSS gzip budgets                |
+| `electron:dev`            | Vite + Electron together                                  |
+| `electron:build`          | Build the renderer and package the Windows installer      |
+| `clean`                   | Remove `dist/`                                            |
 
 Bundle budgets: 200,000 gzip bytes of initial JavaScript, 50,000 of initial CSS. A failure should
 prompt a fresh look at what entered the entry chunk, not a raised limit.

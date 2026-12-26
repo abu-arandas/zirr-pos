@@ -1,5 +1,6 @@
 import type { FormEvent, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -46,15 +47,12 @@ export function AddCustomerModal({
           className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4"
         >
           <motion.div
+            {...WINDOW}
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-customer-title"
             tabIndex={-1}
-            initial={{ scale: 0.9, opacity: 0, y: 24 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 24 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 22 }}
             className="modal-card max-w-sm w-full p-6 space-y-5"
           >
             <div className="modal-divider-bottom flex justify-between items-center pb-3.5">

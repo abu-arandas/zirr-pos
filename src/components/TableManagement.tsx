@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, X, Check, Pencil } from 'lucide-react';
+import { Plus, Trash2, X, Check, Pencil, Armchair } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { DiningTable, Tab } from '../types';
@@ -14,6 +14,7 @@ import { ModalShell } from './shared/ModalShell';
 import { TablePanel } from './tables/TablePanel';
 import { TableTile } from './tables/TableTile';
 import { DEFAULT_SECTION, minutesTaken } from './tables/tableState';
+import { EmptyState } from './shared/EmptyState';
 
 interface TableManagementProps {
   /** Opens the register to take an order for this table. */
@@ -148,7 +149,7 @@ export function TableManagement({ onOrder, onPay }: TableManagementProps) {
                 key={sec}
                 onClick={() => setSelectedSection(sec)}
                 aria-pressed={selectedSection === sec}
-                className={`px-3 rounded-control text-sm font-medium transition-all ${
+                className={`px-3 rounded-control text-sm font-medium transition-colors ${
                   selectedSection === sec
                     ? 'chosen'
                     : 'bg-card border border-border text-muted-foreground hover:text-foreground'
@@ -178,6 +179,14 @@ export function TableManagement({ onOrder, onPay }: TableManagementProps) {
 
       <div className="flex-1 min-h-0 flex">
         <div id="tables-floor" className="flex-1 min-w-0 overflow-y-auto p-6 space-y-6 bg-muted/10">
+          {tables.length === 0 && (
+            <EmptyState
+              icon={Armchair}
+              text={t('tables.emptyFloor')}
+              action={{ label: t('tables.addTable'), onClick: () => setModalOpen(true) }}
+              className="h-full"
+            />
+          )}
           {shownSections.map((section) => (
             <section key={section} aria-label={sectionLabel(section)} className="space-y-3">
               <h2 className="section-title">{sectionLabel(section)}</h2>
@@ -249,7 +258,6 @@ export function TableManagement({ onOrder, onPay }: TableManagementProps) {
             modalRef={addTableModalRef}
             titleId="add-table-title"
             className="w-full max-w-sm p-6"
-            compactAnimation
           >
             <>
               <div className="flex items-center justify-between pb-3 border-b border-border">

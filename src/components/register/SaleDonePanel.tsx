@@ -3,9 +3,11 @@ import { motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { PrinterConfig, ReceiptLayout, SaleTransaction, StoreSettings } from '../../types';
+import { PRESS } from '../../lib/motion';
 import { useMoney } from '../../lib/useMoney';
 import { paymentLabelKey } from '../../lib/paymentLabel';
 import { saleLabel } from '../../lib/saleLabel';
+import Logo from '../Logo';
 import { PrintFailedNote } from '../PrintFailedNote';
 import { ReceiptPreview } from './ReceiptPreview';
 
@@ -66,39 +68,13 @@ export function SaleDonePanel({
       className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-[22.5rem] border-s border-border bg-card outline-none"
     >
       <div className="shrink-0 flex items-center gap-3 p-3 border-b border-border">
-        {/* The till's one celebration, on screen only (never printed): a coin drops into the tick, and "Sold!"
-            pops beside it. Over in about half a second, and the next sale does not wait for it. */}
-        <div className="relative size-11 shrink-0">
-          <motion.span
-            aria-hidden="true"
-            className="absolute start-2 top-2 size-7 rounded-full border-2 shadow-xs"
-            style={{
-              background: 'var(--brand-thread)',
-              borderColor: 'color-mix(in srgb, var(--brand-thread) 70%, black)',
-            }}
-            initial={{ y: -48, opacity: 0 }}
-            animate={{ y: [-48, 0, 0], opacity: [0, 1, 0], scale: [1, 1, 0.5] }}
-            transition={{ duration: 0.5, times: [0, 0.65, 1], ease: 'easeIn' }}
-          />
-          <motion.div
-            initial={{ scale: 0, rotate: -45 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', damping: 12, delay: 0.3 }}
-            className="relative size-11 rounded-full bg-good text-good-foreground flex items-center justify-center"
-          >
-            <Check size={22} strokeWidth={2.5} />
-          </motion.div>
-        </div>
+        <span className="size-11 shrink-0 rounded-full bg-good text-good-foreground flex items-center justify-center">
+          <Check size={22} strokeWidth={2.5} aria-hidden="true" />
+        </span>
         <div className="min-w-0">
-          <motion.h2
-            id="sale-done-title"
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 14, delay: 0.38 }}
-            className="page-title origin-left rtl:origin-right"
-          >
+          <h2 id="sale-done-title" className="page-title">
             {t('register.sold')}
-          </motion.h2>
+          </h2>
           <p className="truncate text-xs text-muted-foreground">
             {t('register.receipt')}{' '}
             <span dir="ltr" className="num">
@@ -112,13 +88,20 @@ export function SaleDonePanel({
         <p className="text-sm font-medium text-muted-foreground">
           {isCash ? t('register.changeDue') : t(paymentLabelKey(sale.paymentMethod))}
         </p>
-        <p
-          className={`num font-semibold leading-tight text-foreground ${
-            figure.length > 8 ? 'text-4xl' : 'text-5xl'
-          }`}
-        >
-          {figure}
-        </p>
+        {/* The till's one celebration, on screen only: the Zirr button presses in once, beside what to hand back.
+            Over in a quarter of a second, and the next sale does not wait for it. */}
+        <div className="flex items-center justify-center gap-2">
+          <motion.span key={sale.id} id="sale-done-mark" className="shrink-0" {...PRESS}>
+            <Logo size={32} />
+          </motion.span>
+          <p
+            className={`num font-semibold leading-tight text-foreground ${
+              figure.length > 7 ? 'text-4xl' : 'text-5xl'
+            }`}
+          >
+            {figure}
+          </p>
+        </div>
         <p className="text-sm font-medium text-muted-foreground">{currency}</p>
         {isCash && (
           <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-start text-sm text-muted-foreground">

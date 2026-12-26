@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import {
   Clock,
   Coins,
@@ -271,335 +271,319 @@ export default function ShiftScreen() {
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-6 pe-1">
-        <AnimatePresence mode="wait">
-          {!currentShift ? (
-            <motion.div
-              key="no-shift"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              className="bg-card border border-border rounded-card p-8 max-w-md mx-auto text-center shadow-xs"
-            >
-              <div className="mx-auto size-12 rounded-full bg-secondary border border-border text-foreground flex items-center justify-center mb-4">
-                <Unlock size={20} />
-              </div>
-              <h3 className="section-title mb-1">{t('shift.noOpenShift')}</h3>
-              <p className="text-xs text-muted-foreground mb-6">{t('shift.openHint')}</p>
+        {!currentShift ? (
+          <div
+            key="no-shift"
+            className="bg-card border border-border rounded-card p-8 max-w-md mx-auto text-center shadow-xs"
+          >
+            <div className="mx-auto size-12 rounded-full bg-secondary border border-border text-foreground flex items-center justify-center mb-4">
+              <Unlock size={20} />
+            </div>
+            <h3 className="section-title mb-1">{t('shift.noOpenShift')}</h3>
+            <p className="text-xs text-muted-foreground mb-6">{t('shift.openHint')}</p>
 
-              <div className="text-start bg-secondary/30 p-4 rounded-card border border-border">
-                <label htmlFor="opening-float-input" className="label block mb-2">
-                  {t('shift.openingFloat')}
-                </label>
-                <div className="field flex items-center py-0">
-                  <span className="text-sm text-muted-foreground">{cur}</span>
-                  <input
-                    id="opening-float-input"
-                    inputMode="decimal"
-                    value={openFloat}
-                    onChange={(e) => setOpenFloat(cleanAmount(e.target.value, digits))}
-                    placeholder={fmtAmount(0)}
-                    className="flex-1 min-w-0 bg-transparent border-none p-2 num text-xl font-semibold text-foreground focus:outline-none"
-                  />
-                </div>
-                {countButton}
+            <div className="text-start bg-secondary/30 p-4 rounded-card border border-border">
+              <label htmlFor="opening-float-input" className="label block mb-2">
+                {t('shift.openingFloat')}
+              </label>
+              <div className="field flex items-center py-0">
+                <span className="text-sm text-muted-foreground">{cur}</span>
+                <input
+                  id="opening-float-input"
+                  inputMode="decimal"
+                  value={openFloat}
+                  onChange={(e) => setOpenFloat(cleanAmount(e.target.value, digits))}
+                  placeholder={fmtAmount(0)}
+                  className="flex-1 min-w-0 bg-transparent border-none p-2 num text-xl font-semibold text-foreground focus:outline-none"
+                />
               </div>
+              {countButton}
+            </div>
 
-              <button
-                id="open-shift-btn"
-                onClick={handleOpen}
-                disabled={openFloat === ''}
-                className="btn-primary btn-main w-full mt-5"
-              >
-                <Unlock size={18} />
-                {t('shift.openShift')}
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="active-shift"
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="grid grid-cols-1 lg:grid-cols-3 gap-5"
+            <button
+              id="open-shift-btn"
+              onClick={handleOpen}
+              disabled={openFloat === ''}
+              className="btn-primary btn-main w-full mt-5"
             >
-              {/* Active Shift Overview */}
-              <div className="lg:col-span-2 space-y-5">
-                <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2.5">
-                        <h3 className="section-title">{t('shift.currentShift')}</h3>
-                        <span className="badge badge-good">
-                          <span className="dot text-good" />
-                          {t('shift.open')}
+              <Unlock size={18} />
+              {t('shift.openShift')}
+            </button>
+          </div>
+        ) : (
+          <div key="active-shift" className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {/* Active Shift Overview */}
+            <div className="lg:col-span-2 space-y-5">
+              <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="section-title">{t('shift.currentShift')}</h3>
+                      <span className="badge badge-good">
+                        <span className="dot text-good" />
+                        {t('shift.open')}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <div className="badge">
+                        <User size={13} className="text-muted-foreground" />
+                        <span className="font-medium text-foreground">{currentShift.openedBy}</span>
+                      </div>
+                      <div className="badge">
+                        <Timer size={13} className="text-muted-foreground" />
+                        <span className="font-medium text-foreground">
+                          {getShiftDuration(currentShift.openedAt)}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <div className="badge">
-                          <User size={13} className="text-muted-foreground" />
-                          <span className="font-medium text-foreground">
-                            {currentShift.openedBy}
-                          </span>
-                        </div>
-                        <div className="badge">
-                          <Timer size={13} className="text-muted-foreground" />
-                          <span className="font-medium text-foreground">
-                            {getShiftDuration(currentShift.openedAt)}
-                          </span>
-                        </div>
-                        <div className="badge">
-                          <ShoppingBag size={13} className="text-muted-foreground" />
-                          <span className="font-medium text-foreground">
-                            {summary.saleCount} {t('shift.sales')}
-                          </span>
-                        </div>
+                      <div className="badge">
+                        <ShoppingBag size={13} className="text-muted-foreground" />
+                        <span className="font-medium text-foreground">
+                          {summary.saleCount} {t('shift.sales')}
+                        </span>
                       </div>
                     </div>
-
-                    {/* Drawer & Report Actions */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        onClick={() => {
-                          setMovementType('pay_in');
-                          setMovementModalOpen(true);
-                        }}
-                        className="btn-secondary"
-                      >
-                        <ArrowDownLeft size={13} />
-                        <span>{t('shift.payIn')}</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          setMovementType('pay_out');
-                          setMovementModalOpen(true);
-                        }}
-                        className="btn-secondary"
-                      >
-                        <ArrowUpRight size={13} />
-                        <span>{t('shift.payOut')}</span>
-                      </button>
-                      <button onClick={() => setShareMenuOpen(true)} className="btn-secondary">
-                        <Share2 size={13} />
-                        <span>{t('shift.dailyReport')}</span>
-                      </button>
-                    </div>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {[
-                    {
-                      label: t('shift.gross'),
-                      val: `${cur}${fmtAmount(summary.grossSales)}`,
-                    },
-                    {
-                      label: t('shift.cashSales'),
-                      val: `${cur}${fmtAmount(summary.cashSales)}`,
-                    },
-                    {
-                      label: t('dashboard.card'),
-                      val: `${cur}${fmtAmount(summary.cardSales)}`,
-                    },
-                    {
-                      label: t('dashboard.mobile'),
-                      val: `${cur}${fmtAmount(summary.mobileSales)}`,
-                    },
-                    {
-                      label: t('shift.cashRefunds'),
-                      val: `${cur}${fmtAmount(summary.cashRefunds)}`,
-                    },
-                  ].map((s) => (
-                    <div
-                      key={s.label}
-                      className="bg-card border border-border rounded-card p-4 shadow-2xs"
+                  {/* Drawer & Report Actions */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setMovementType('pay_in');
+                        setMovementModalOpen(true);
+                      }}
+                      className="btn-secondary"
                     >
-                      <span className="label block mb-1.5">{s.label}</span>
-                      <span className="font-semibold text-xl num text-foreground">{s.val}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Petty Cash & Drawer Movements Log */}
-                <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="section-title flex items-center gap-2">
-                      <DollarSign size={14} className="text-muted-foreground" />
-                      {t('shift.movementsLog', { count: currentShiftMovements.length })}
-                    </h4>
+                      <ArrowDownLeft size={13} />
+                      <span>{t('shift.payIn')}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMovementType('pay_out');
+                        setMovementModalOpen(true);
+                      }}
+                      className="btn-secondary"
+                    >
+                      <ArrowUpRight size={13} />
+                      <span>{t('shift.payOut')}</span>
+                    </button>
+                    <button onClick={() => setShareMenuOpen(true)} className="btn-secondary">
+                      <Share2 size={13} />
+                      <span>{t('shift.dailyReport')}</span>
+                    </button>
                   </div>
-                  {currentShiftMovements.length === 0 ? (
-                    <p className="text-xs text-muted-foreground py-2">{t('shift.noMovements')}</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {currentShiftMovements.map((m) => (
-                        <div
-                          key={m.id}
-                          className="flex items-center justify-between p-2.5 rounded-control border border-border/70 bg-secondary/30 text-xs"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className={`size-6 rounded-control flex items-center justify-center ${
-                                m.type === 'pay_in'
-                                  ? 'bg-good/10 text-good'
-                                  : 'bg-warn/10 text-warn'
-                              }`}
-                            >
-                              {m.type === 'pay_in' ? (
-                                <ArrowDownLeft size={13} />
-                              ) : (
-                                <ArrowUpRight size={13} />
-                              )}
-                            </div>
-                            <div>
-                              <span className="font-medium text-foreground block">{m.reason}</span>
-                              <span className="text-xs text-muted-foreground">
-                                {showTime(m.createdAt)} • {m.performedBy}
-                              </span>
-                            </div>
-                          </div>
-                          <span
-                            className={`font-semibold num ${
-                              m.type === 'pay_in' ? 'text-good' : 'text-warn'
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    label: t('shift.gross'),
+                    val: `${cur}${fmtAmount(summary.grossSales)}`,
+                  },
+                  {
+                    label: t('shift.cashSales'),
+                    val: `${cur}${fmtAmount(summary.cashSales)}`,
+                  },
+                  {
+                    label: t('dashboard.card'),
+                    val: `${cur}${fmtAmount(summary.cardSales)}`,
+                  },
+                  {
+                    label: t('dashboard.mobile'),
+                    val: `${cur}${fmtAmount(summary.mobileSales)}`,
+                  },
+                  {
+                    label: t('shift.cashRefunds'),
+                    val: `${cur}${fmtAmount(summary.cashRefunds)}`,
+                  },
+                ].map((s) => (
+                  <div
+                    key={s.label}
+                    className="bg-card border border-border rounded-card p-4 shadow-2xs"
+                  >
+                    <span className="label block mb-1.5">{s.label}</span>
+                    <span className="font-semibold text-xl num text-foreground">{s.val}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Petty Cash & Drawer Movements Log */}
+              <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="section-title flex items-center gap-2">
+                    <DollarSign size={14} className="text-muted-foreground" />
+                    {t('shift.movementsLog', { count: currentShiftMovements.length })}
+                  </h4>
+                </div>
+                {currentShiftMovements.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-2">{t('shift.noMovements')}</p>
+                ) : (
+                  <div className="space-y-2">
+                    {currentShiftMovements.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between p-2.5 rounded-control border border-border/70 bg-secondary/30 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`size-6 rounded-control flex items-center justify-center ${
+                              m.type === 'pay_in' ? 'bg-good/10 text-good' : 'bg-warn/10 text-warn'
                             }`}
                           >
-                            {m.type === 'pay_in' ? '+' : '-'}
-                            {cur}
-                            {fmtAmount(m.amount)}
-                          </span>
+                            {m.type === 'pay_in' ? (
+                              <ArrowDownLeft size={13} />
+                            ) : (
+                              <ArrowUpRight size={13} />
+                            )}
+                          </div>
+                          <div>
+                            <span className="font-medium text-foreground block">{m.reason}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {showTime(m.createdAt)} • {m.performedBy}
+                            </span>
+                          </div>
                         </div>
-                      ))}
+                        <span
+                          className={`font-semibold num ${
+                            m.type === 'pay_in' ? 'text-good' : 'text-warn'
+                          }`}
+                        >
+                          {m.type === 'pay_in' ? '+' : '-'}
+                          {cur}
+                          {fmtAmount(m.amount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Close Shift (Z-Report Style) */}
+            <div className="bg-card border border-border rounded-card p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <h3 className="section-title flex items-center gap-2 mb-4">
+                  <LockKeyhole size={15} className="text-muted-foreground" />{' '}
+                  {t('shift.closeReconcile')}
+                </h3>
+
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
+                    <span className="text-muted-foreground">{t('shift.openingFloat')}</span>
+                    <span className="num font-medium text-foreground">
+                      {cur}
+                      {fmtAmount(currentShift.openingFloat)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
+                    <span className="text-muted-foreground">{t('shift.cashSales')}</span>
+                    <span className="num font-medium text-foreground">
+                      +{cur}
+                      {fmtAmount(summary.cashSales)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
+                    <span className="text-muted-foreground">{t('shift.cashRefunds')}</span>
+                    <span
+                      className={`num font-medium ${summary.cashRefunds > 0 ? 'text-bad' : ''}`}
+                    >
+                      -{cur}
+                      {fmtAmount(summary.cashRefunds)}
+                    </span>
+                  </div>
+                  {totalPayIns > 0 && (
+                    <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
+                      <span className="text-muted-foreground">{t('shift.cashDeposits')}</span>
+                      <span className="num font-medium text-good">
+                        +{cur}
+                        {fmtAmount(totalPayIns)}
+                      </span>
                     </div>
                   )}
-                </div>
-              </div>
-
-              {/* Close Shift (Z-Report Style) */}
-              <div className="bg-card border border-border rounded-card p-5 shadow-2xs flex flex-col justify-between">
-                <div>
-                  <h3 className="section-title flex items-center gap-2 mb-4">
-                    <LockKeyhole size={15} className="text-muted-foreground" />{' '}
-                    {t('shift.closeReconcile')}
-                  </h3>
-
-                  <div className="space-y-2.5 text-xs">
+                  {totalPayOuts > 0 && (
                     <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                      <span className="text-muted-foreground">{t('shift.openingFloat')}</span>
-                      <span className="num font-medium text-foreground">
-                        {cur}
-                        {fmtAmount(currentShift.openingFloat)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                      <span className="text-muted-foreground">{t('shift.cashSales')}</span>
-                      <span className="num font-medium text-foreground">
-                        +{cur}
-                        {fmtAmount(summary.cashSales)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                      <span className="text-muted-foreground">{t('shift.cashRefunds')}</span>
-                      <span
-                        className={`num font-medium ${summary.cashRefunds > 0 ? 'text-bad' : ''}`}
-                      >
+                      <span className="text-muted-foreground">{t('shift.pettyCash')}</span>
+                      <span className="num font-medium text-warn">
                         -{cur}
-                        {fmtAmount(summary.cashRefunds)}
+                        {fmtAmount(totalPayOuts)}
                       </span>
                     </div>
-                    {totalPayIns > 0 && (
-                      <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                        <span className="text-muted-foreground">{t('shift.cashDeposits')}</span>
-                        <span className="num font-medium text-good">
-                          +{cur}
-                          {fmtAmount(totalPayIns)}
-                        </span>
-                      </div>
-                    )}
-                    {totalPayOuts > 0 && (
-                      <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
-                        <span className="text-muted-foreground">{t('shift.pettyCash')}</span>
-                        <span className="num font-medium text-warn">
-                          -{cur}
-                          {fmtAmount(totalPayOuts)}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between items-center border-b border-border pb-2.5 mb-3">
-                      <span className="font-semibold text-foreground">
-                        {t('shift.expectedCash')}
-                      </span>
-                      <span className="font-semibold num text-foreground text-sm">
-                        {cur}
-                        {fmtAmount(expectedCash)}
-                      </span>
-                    </div>
+                  )}
+                  <div className="flex justify-between items-center border-b border-border pb-2.5 mb-3">
+                    <span className="font-semibold text-foreground">{t('shift.expectedCash')}</span>
+                    <span className="font-semibold num text-foreground text-sm">
+                      {cur}
+                      {fmtAmount(expectedCash)}
+                    </span>
+                  </div>
 
-                    <div className="pt-1">
-                      <label htmlFor="counted-cash-input" className="label block mb-1.5">
-                        {t('shift.countedCash')}
-                      </label>
-                      <div className="field flex items-center py-0">
-                        <span className="text-xs text-muted-foreground">{cur}</span>
-                        <input
-                          id="counted-cash-input"
-                          inputMode="decimal"
-                          value={countedCash}
-                          onChange={(e) => setCountedCash(cleanAmount(e.target.value, digits))}
-                          placeholder={fmtAmount(0)}
-                          className="min-w-0 flex-1 bg-transparent border-none p-2 num text-base font-semibold text-foreground focus:outline-none"
-                        />
-                      </div>
-                      {countButton}
-                    </div>
-
-                    {variance !== null && (
-                      <div
-                        className={`flex justify-between items-center text-xs rounded-control px-3 py-2 border ${
-                          Math.abs(variance) < tolerance
-                            ? 'bg-good/10 border-good/20 text-good'
-                            : 'bg-bad/10 border-bad/20 text-bad'
-                        }`}
-                      >
-                        <span className="font-semibold flex items-center gap-1.5">
-                          {Math.abs(variance) < tolerance ? (
-                            <Check size={13} />
-                          ) : (
-                            <AlertTriangle size={13} />
-                          )}
-                          {t('shift.variance')}
-                        </span>
-                        <span className="num font-semibold">
-                          {variance >= 0 ? '+' : '-'}
-                          {cur}
-                          {fmtAmount(Math.abs(variance))}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="pt-1">
+                  <div className="pt-1">
+                    <label htmlFor="counted-cash-input" className="label block mb-1.5">
+                      {t('shift.countedCash')}
+                    </label>
+                    <div className="field flex items-center py-0">
+                      <span className="text-xs text-muted-foreground">{cur}</span>
                       <input
-                        type="text"
-                        value={closeNote}
-                        onChange={(e) => setCloseNote(e.target.value)}
-                        placeholder={t('shift.notePlaceholder')}
-                        className="field w-full"
+                        id="counted-cash-input"
+                        inputMode="decimal"
+                        value={countedCash}
+                        onChange={(e) => setCountedCash(cleanAmount(e.target.value, digits))}
+                        placeholder={fmtAmount(0)}
+                        className="min-w-0 flex-1 bg-transparent border-none p-2 num text-base font-semibold text-foreground focus:outline-none"
                       />
                     </div>
+                    {countButton}
+                  </div>
+
+                  {variance !== null && (
+                    <div
+                      className={`flex justify-between items-center text-xs rounded-control px-3 py-2 border ${
+                        Math.abs(variance) < tolerance
+                          ? 'bg-good/10 border-good/20 text-good'
+                          : 'bg-bad/10 border-bad/20 text-bad'
+                      }`}
+                    >
+                      <span className="font-semibold flex items-center gap-1.5">
+                        {Math.abs(variance) < tolerance ? (
+                          <Check size={13} />
+                        ) : (
+                          <AlertTriangle size={13} />
+                        )}
+                        {t('shift.variance')}
+                      </span>
+                      <span className="num font-semibold">
+                        {variance >= 0 ? '+' : '-'}
+                        {cur}
+                        {fmtAmount(Math.abs(variance))}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <input
+                      type="text"
+                      value={closeNote}
+                      onChange={(e) => setCloseNote(e.target.value)}
+                      placeholder={t('shift.notePlaceholder')}
+                      className="field w-full"
+                    />
                   </div>
                 </div>
-
-                <div className="pt-4">
-                  <button
-                    id="close-shift-btn"
-                    onClick={handleClose}
-                    disabled={countedCash === ''}
-                    className="btn-destructive btn-main w-full"
-                  >
-                    {t('shift.closeShift')}
-                  </button>
-                </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              <div className="pt-4">
+                <button
+                  id="close-shift-btn"
+                  onClick={handleClose}
+                  disabled={countedCash === ''}
+                  className="btn-destructive btn-main w-full"
+                >
+                  {t('shift.closeShift')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Shift History Table */}
         {closedShifts.length > 0 && (
@@ -717,7 +701,6 @@ export default function ShiftScreen() {
               modalRef={shareModalRef}
               titleId="daily-summary-title"
               className="w-full max-w-lg p-6 flex flex-col max-h-[85vh] overflow-hidden"
-              compactAnimation
             >
               <>
                 <div className="flex items-center justify-between pb-3 border-b border-border">

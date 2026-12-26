@@ -18,7 +18,7 @@ import {
   Moon,
 } from 'lucide-react';
 
-import { motion, AnimatePresence, MotionConfig } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Sidebar from './components/Sidebar';
 import Register from './components/Register';
@@ -50,7 +50,7 @@ import { useTableStore } from './stores/tableStore';
 import type { Product } from './types';
 import { variantPrice } from './lib/variants';
 import { currencyDigits } from './lib/money';
-import { ScreenId, isScreenAvailable } from './lib/access';
+import { ScreenId, isInventoryTabAllowed, isScreenAvailable } from './lib/access';
 import { startRealtimeSync, stopRealtimeSync } from './lib/realtimeSync';
 import { adoptCloudDatabase } from './lib/cloudAdoption';
 import { startOutboxReplay, stopOutboxReplay } from './lib/sync';
@@ -296,25 +296,22 @@ export default function App() {
   // complete when their settings load, so this never interrupts a working till.
   if (!onboardingComplete) {
     return (
-      <MotionConfig reducedMotion="user">
-        <Suspense fallback={<ScreenLoader />}>
-          <Onboarding />
-        </Suspense>
-      </MotionConfig>
+      <Suspense fallback={<ScreenLoader />}>
+        <Onboarding />
+      </Suspense>
     );
   }
 
   if (!currentUser) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <Lockscreen />
-      </MotionConfig>
-    );
+    return <Lockscreen />;
   }
 
   // Guard at render time too: effects run after paint, so relying on the
   // effect alone would flash one frame of a prohibited screen.
   const activeScreen: ScreenId = canView(currentScreen) ? currentScreen : 'register';
+
+  /** What a button on an empty screen opens. Nothing for whoever may not go there, and then it isn't shown. */
+  const opener = (screen: ScreenId) => (canView(screen) ? () => void goTo(screen) : undefined);
 
   /**
    * The screen the sidebar has selected. Access is already settled by the
@@ -323,7 +320,16 @@ export default function App() {
   const renderActiveScreen = () => {
     switch (activeScreen) {
       case 'register':
-        return <Register billToPay={billToPay} onBillOpened={() => setBillToPay(null)} />;
+        return (
+          <Register
+            billToPay={billToPay}
+            onBillOpened={() => setBillToPay(null)}
+            onAddProducts={
+              // A cashier opens Inventory to order stock, not to add products.
+              isInventoryTabAllowed('products', currentUser.role) ? opener('inventory') : undefined
+            }
+          />
+        );
       case 'tables':
         return (
           <TableManagement
@@ -342,11 +348,11 @@ export default function App() {
       case 'inventory':
         return <Inventory />;
       case 'history':
-        return <History />;
+        return <History onStartSale={opener('register')} />;
       case 'customers':
         return <Customers />;
       case 'dashboard':
-        return <Dashboard />;
+        return <Dashboard onStartSale={opener('register')} />;
       case 'shift':
         return <ShiftScreen />;
       case 'qrmenu':
@@ -389,116 +395,111 @@ export default function App() {
   const allowedMobileItems = mobileMenuItems.filter((item) => canView(item.id));
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div
-        id="application-container"
-        className="flex min-h-screen overflow-hidden text-foreground bg-background transition-colors duration-200"
-      >
-        <NotificationCenter />
-        <DialogCenter />
-        <div id="desktop-sidebar-rail" className="hidden lg:block shrink-0">
-          <Sidebar currentScreen={activeScreen} setScreen={goTo} isSuperadmin={isSuperadmin} />
-        </div>
+    <div
+      id="application-container"
+      className="flex min-h-screen overflow-hidden text-foreground bg-background transition-colors duration-200"
+    >
+      <NotificationCenter />
+      <DialogCenter />
+      <div id="desktop-sidebar-rail" className="hidden lg:block shrink-0">
+        <Sidebar currentScreen={activeScreen} setScreen={goTo} isSuperadmin={isSuperadmin} />
+      </div>
 
-        {/* Main column: mobile top bar (small screens only) plus the active screen.
+      {/* Main column: mobile top bar (small screens only) plus the active screen.
           The screen is mounted exactly once here so there is a single cart and no
           duplicate element IDs across the mobile/desktop layouts. */}
-        <div
-          id="app-shell"
-          className="relative flex flex-col flex-1 min-w-0 h-screen overflow-hidden bg-background"
+      <div
+        id="app-shell"
+        className="relative flex flex-col flex-1 min-w-0 h-screen overflow-hidden bg-background"
+      >
+        <header className="app-panel lg:hidden px-4 py-2.5 flex items-center justify-between shrink-0 border-b border-border bg-card">
+          <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
+            <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs">
+              <ShoppingBag size={14} className="stroke-[2.2]" />
+            </div>
+            <h1 className="section-title truncate max-w-[130px]" title={settings.storeName}>
+              {settings.storeName}
+            </h1>
+            <span className="badge">{t(`storeAdmin.role_${currentUser.role}`)}</span>
+          </div>
+
+          <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              aria-label={darkMode ? t('sidebar.lightMode') : t('sidebar.darkMode')}
+              className="icon-btn hover:text-foreground hover:bg-muted"
+            >
+              {darkMode ? (
+                <Sun size={15} aria-hidden="true" />
+              ) : (
+                <Moon size={15} aria-hidden="true" />
+              )}
+            </button>
+            <button
+              onClick={() => setCurrentUser(null)}
+              title={t('sidebar.lockTerminal')}
+              aria-label={t('sidebar.lockTerminal')}
+              className="icon-btn hover:text-bad hover:bg-bad/10"
+            >
+              <XIcon size={15} />
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={t('sidebar.menu')}
+              aria-expanded={mobileMenuOpen}
+              className="p-2 text-foreground hover:bg-muted rounded-control transition-colors"
+            >
+              <Menu size={18} />
+            </button>
+          </div>
+        </header>
+
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="app-panel lg:hidden absolute top-[45px] inset-x-0 border-b border-border shadow-lg z-40 p-3 space-y-1 bg-card flex flex-col"
+            >
+              {allowedMobileItems.map((item) => {
+                const Icon = item.icon;
+                const isSel = activeScreen === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      void goTo(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    aria-current={isSel ? 'page' : undefined}
+                    className={`flex items-center justify-between w-full px-3 py-2 rounded-control text-xs font-medium transition-colors ${
+                      isSel
+                        ? 'chosen'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
+                      <Icon size={15} />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge !== undefined && (
+                      <span className={`badge ${isSel ? 'badge-primary' : ''}`}>{item.badge}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <main
+          id="desktop-view-container"
+          className="flex flex-1 min-w-0 min-h-0 bg-transparent relative overflow-hidden"
         >
-          <header className="app-panel lg:hidden px-4 py-2.5 flex items-center justify-between shrink-0 border-b border-border bg-card">
-            <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
-              <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs">
-                <ShoppingBag size={14} className="stroke-[2.2]" />
-              </div>
-              <h1 className="section-title truncate max-w-[130px]" title={settings.storeName}>
-                {settings.storeName}
-              </h1>
-              <span className="badge">{t(`storeAdmin.role_${currentUser.role}`)}</span>
-            </div>
-
-            <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                aria-label={darkMode ? t('sidebar.lightMode') : t('sidebar.darkMode')}
-                className="icon-btn hover:text-foreground hover:bg-muted"
-              >
-                {darkMode ? (
-                  <Sun size={15} aria-hidden="true" />
-                ) : (
-                  <Moon size={15} aria-hidden="true" />
-                )}
-              </button>
-              <button
-                onClick={() => setCurrentUser(null)}
-                title={t('sidebar.lockTerminal')}
-                aria-label={t('sidebar.lockTerminal')}
-                className="icon-btn hover:text-bad hover:bg-bad/10"
-              >
-                <XIcon size={15} />
-              </button>
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label={t('sidebar.menu')}
-                aria-expanded={mobileMenuOpen}
-                className="p-2 text-foreground hover:bg-muted rounded-control transition-colors"
-              >
-                <Menu size={18} />
-              </button>
-            </div>
-          </header>
-
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.15 }}
-                className="app-panel lg:hidden absolute top-[45px] inset-x-0 border-b border-border shadow-lg z-40 p-3 space-y-1 bg-card flex flex-col"
-              >
-                {allowedMobileItems.map((item) => {
-                  const Icon = item.icon;
-                  const isSel = activeScreen === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        void goTo(item.id);
-                        setMobileMenuOpen(false);
-                      }}
-                      aria-current={isSel ? 'page' : undefined}
-                      className={`flex items-center justify-between w-full px-3 py-2 rounded-control text-xs font-medium transition-colors ${
-                        isSel
-                          ? 'chosen'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                      }`}
-                    >
-                      <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
-                        <Icon size={15} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge !== undefined && (
-                        <span className={`badge ${isSel ? 'badge-primary' : ''}`}>
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <main
-            id="desktop-view-container"
-            className="flex flex-1 min-w-0 min-h-0 bg-transparent relative overflow-hidden"
-          >
-            <Suspense fallback={<ScreenLoader />}>{renderActiveScreen()}</Suspense>
-          </main>
-        </div>
+          <Suspense fallback={<ScreenLoader />}>{renderActiveScreen()}</Suspense>
+        </main>
       </div>
-    </MotionConfig>
+    </div>
   );
 }

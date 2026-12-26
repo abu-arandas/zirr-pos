@@ -46,7 +46,6 @@ export function UserModal({
       modalRef={modalRef}
       titleId="user-modal-title"
       className="w-full max-w-sm bg-card border border-border rounded-card shadow-xl overflow-hidden"
-      compactAnimation
     >
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-secondary/20">
         <h3 id="user-modal-title" className="page-title">

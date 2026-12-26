@@ -31,10 +31,9 @@ export const dashboard = {
   profit: 'الربح',
   bestSellers: 'الأكثر مبيعاً',
   topMenu: 'أفضل عناصر القائمة مرتبة حسب حجم المبيعات',
-  noSales: 'لا توجد مبيعات للعرض',
+  noSales: 'لا توجد مبيعات في هذه الفترة.',
   salesByCategory: 'المبيعات حسب الفئة',
   revenueShare: 'حصة الإيرادات عبر الأقسام',
-  noCategoryStats: 'لا توجد إحصاءات للفئات',
   otherCategories: 'أخرى',
   paymentMethods: 'طرق الدفع',
   preferredModes: 'طرق الدفع الأكثر استخدامًا حسب قيمة المبيعات',
@@ -57,4 +56,5 @@ export const dashboard = {
   noShift: 'لا توجد وردية مفتوحة',
   runningLow: 'قارب على النفاد: {{count}}',
   outOfStock: 'نفد: {{count}}',
+  emptyShop: 'تظهر هنا مبيعاتك وأكثر الأصناف مبيعًا وأنشط أيامك بعد أول عملية بيع.',
 };

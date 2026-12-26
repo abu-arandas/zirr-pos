@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Users } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { OperatorSales } from '../../lib/dashboardMetrics';
 
 import { useMoney } from '../../lib/useMoney';
+import { EmptyState } from '../shared/EmptyState';
 export interface OperatorPanelProps {
   /** Highest revenue first — the first row sets the bar scale. */
   rows: OperatorSales[];
@@ -18,21 +18,14 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
   const { t } = useTranslation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.45 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="section-title flex items-center gap-2">
           <Users size={16} className="text-muted-foreground" /> {t('dashboard.byOperator')}
         </h3>
       </div>
       {rows.length === 0 ? (
-        <div className="w-full py-10 flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
-          {t('dashboard.noSales')}
-        </div>
+        <EmptyState icon={Users} text={t('dashboard.noSales')} />
       ) : (
         <div className="space-y-3">
           {rows.map((op, idx) => {
@@ -71,6 +64,6 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
           })}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

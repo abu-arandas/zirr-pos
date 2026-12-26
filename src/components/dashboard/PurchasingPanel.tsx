@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 import { ClipboardList, Truck } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { PoReport } from '../../lib/poReport';
 
 import { useMoney } from '../../lib/useMoney';
+import { EmptyState } from '../shared/EmptyState';
 export interface PurchasingPanelProps {
   report: PoReport;
   currency: string;
@@ -17,12 +17,7 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
   const { t } = useTranslation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="section-title flex items-center gap-2">
           <ClipboardList size={16} className="text-muted-foreground" /> {t('dashboard.purchasing')}
@@ -56,9 +51,7 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
       </div>
 
       {report.suppliers.length === 0 ? (
-        <div className="w-full py-8 flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
-          {t('dashboard.noPurchaseData')}
-        </div>
+        <EmptyState icon={Truck} text={t('dashboard.noPurchaseData')} />
       ) : (
         <div className="space-y-3 pt-2">
           <span className="label">{t('dashboard.topSuppliers')}</span>
@@ -107,6 +100,6 @@ export function PurchasingPanel({ report, currency }: PurchasingPanelProps) {
           })}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

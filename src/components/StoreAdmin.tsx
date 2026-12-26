@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   Building2,
   Plus,
@@ -31,6 +30,7 @@ import {
   slugifyStoreId,
   ASSIGNABLE_ROLES,
 } from '../lib/storeForm';
+import { EmptyState } from './shared/EmptyState';
 
 interface StoreAdminProps {
   orgId: string;
@@ -65,6 +65,11 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [memberUserId, setMemberUserId] = useState('');
   const [memberRole, setMemberRole] = useState<Role>('cashier');
+
+  const startDraft = () => {
+    setDraft(EMPTY_DRAFT);
+    setErrors({});
+  };
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -219,10 +224,10 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
   return (
     <div id="store-admin-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
+        <div>
           <h2 className="page-title">{t('storeAdmin.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('storeAdmin.subtitle')}</p>
-        </motion.div>
+        </div>
         <div className="flex items-center gap-2">
           <button
             onClick={reload}
@@ -232,13 +237,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           </button>
-          <button
-            onClick={() => {
-              setDraft(EMPTY_DRAFT);
-              setErrors({});
-            }}
-            className="btn-primary"
-          >
+          <button onClick={startDraft} className="btn-primary">
             <Plus size={14} /> {t('storeAdmin.addStore')}
           </button>
         </div>
@@ -312,10 +311,12 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
 
         {/* Store list */}
         {stores.length === 0 && !loading ? (
-          <div className="bg-card border border-border rounded-card py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-            <Building2 size={36} className="opacity-20" />
-            <p className="text-xs">{t('storeAdmin.noStores')}</p>
-          </div>
+          <EmptyState
+            icon={Building2}
+            text={t('storeAdmin.noStores')}
+            action={{ label: t('storeAdmin.addStore'), onClick: startDraft }}
+            className="h-full"
+          />
         ) : (
           stores.map((s) => {
             const roster = membersByStore.get(s.id) ?? [];

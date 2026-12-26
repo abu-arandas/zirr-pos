@@ -11,6 +11,7 @@ import {
   ChefHat,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { WINDOW } from '../lib/motion';
 import { DirectPaymentMethod, SaleTransaction, HeldOrder, Payment, Tab } from '../types';
 import ProductGrid from './ProductGrid';
 import CartPanel from './CartPanel';
@@ -85,6 +86,8 @@ const SALE_STORES = [useSaleStore, useProductStore, useCustomerStore, useTabStor
 
 interface RegisterProps {
   /** A table's bill to open the payment window on, as when Pay is pressed on the Tables screen. */
+  /** Opens the screen where products are added, for whoever may. */
+  onAddProducts?: () => void;
   billToPay?: string | null;
   onBillOpened?: () => void;
 }
@@ -99,7 +102,7 @@ export default function Register(props: RegisterProps) {
  * The register screen: product grid, cart, discounts, held orders, and the
  * checkout flow through payment to receipt. The app's primary screen.
  */
-function RegisterScreen({ billToPay, onBillOpened }: RegisterProps) {
+function RegisterScreen({ billToPay, onBillOpened, onAddProducts }: RegisterProps) {
   const { round: roundAmt, amount: fmtAmount, digits: moneyDigits } = useMoney();
 
   const { t } = useTranslation();
@@ -729,10 +732,12 @@ function RegisterScreen({ billToPay, onBillOpened }: RegisterProps) {
       }
     }
     if (!result.success) {
-      if (result.error === 'invalid-quantity') notify(t('register.invalidQuantity'));
-      else if (result.error === 'split-incomplete') notify(t('register.splitIncomplete'));
-      else if (result.error === 'split-non-cash-overpay') notify(t('register.splitNonCashOverpay'));
-      else if (result.error === 'insufficient-cash') notify(t('register.insufficientCash'));
+      if (result.error === 'invalid-quantity') notify(t('register.invalidQuantity'), 'error');
+      else if (result.error === 'split-incomplete') notify(t('register.splitIncomplete'), 'error');
+      else if (result.error === 'split-non-cash-overpay')
+        notify(t('register.splitNonCashOverpay'), 'error');
+      else if (result.error === 'insufficient-cash')
+        notify(t('register.insufficientCash'), 'error');
       else if (result.error === 'insufficient-points') {
         notify(t('register.insufficientPoints'), 'error');
       } else if (result.error === 'insufficient-stock' || result.error === 'product-unavailable') {
@@ -911,6 +916,7 @@ function RegisterScreen({ billToPay, onBillOpened }: RegisterProps) {
         setSelectedCategory={setSelectedCategory}
         cart={cart}
         addToCart={addItem}
+        onAddProducts={onAddProducts}
       />
       {finishedSale ? (
         <SaleDonePanel
@@ -978,12 +984,9 @@ function RegisterScreen({ billToPay, onBillOpened }: RegisterProps) {
       <AnimatePresence>
         {scanFeedback && (
           <motion.div
+            {...WINDOW}
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
             className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-card shadow-lg border text-xs font-medium ${
               scanFeedback.ok
                 ? 'bg-card text-foreground border-border'

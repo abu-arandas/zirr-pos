@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { PackageOpen, ArrowRight, Eye, Send, Check, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Store } from '../types';
@@ -160,10 +159,10 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
   return (
     <div id="catalog-push-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex items-center justify-between">
-        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
+        <div>
           <h2 className="page-title">{t('catalogPush.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('catalogPush.subtitle')}</p>
-        </motion.div>
+        </div>
         <button
           onClick={load}
           disabled={loading || working}

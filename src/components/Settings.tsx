@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { zirrCloudGap } from '../lib/supabase/zirrCloud';
 import { startZirrShop } from '../lib/supabase/startShop';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import {
   Settings as SettingsIcon,
   Cloud,
@@ -750,129 +750,121 @@ export default function Settings() {
 
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-background">
         <div className="w-full mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              {/* Profile / Store Tab */}
-              {activeTab === 'profile' && (
-                <div className="space-y-5">
-                  <BusinessProfilePanel
-                    t={t}
-                    profile={businessProfile}
-                    onChange={setBusinessProfile}
-                  />
-                  <ProfilePanel
-                    t={t}
-                    settings={settings}
-                    language={language}
-                    emailTemplate={emailTemplate}
-                    showProductImages={showProductImages}
-                    onShowProductImagesChange={setShowProductImages}
-                    soundEffects={soundEffects}
-                    onSoundEffectsChange={setSoundEffects}
-                    onUpdateSetting={handleUpdateSetting}
-                    onLanguageChange={setLanguage}
-                    onEmailTemplateChange={setEmailTemplate}
-                  />
-                </div>
-              )}
-
-              {activeTab === 'printer' && (
-                <PrinterPanel
-                  discovery={printerDiscovery}
+          <div key={activeTab}>
+            {/* Profile / Store Tab */}
+            {activeTab === 'profile' && (
+              <div className="space-y-5">
+                <BusinessProfilePanel
                   t={t}
-                  printerForm={printerForm}
-                  onPrinterFormChange={setPrinterForm}
-                  autoScanPrinters={autoScanPrinters}
-                  printerTypes={printerTypes}
-                  receiptLayout={receiptLayout}
-                  kitchenEnabled={kitchenEnabled}
-                  onUseNetworkPrinter={handleUseNetworkPrinter}
-                  onUseSystemPrinter={handleUseSystemPrinter}
-                  onAutoScanPrintersChange={setAutoScanPrinters}
-                  onSavePrinter={handleSavePrinter}
-                  onTestPrint={handleTestPrint}
-                  onReceiptLayoutChange={setReceiptLayout}
+                  profile={businessProfile}
+                  onChange={setBusinessProfile}
                 />
-              )}
-
-              {activeTab === 'kitchen_printer' && (
-                <KitchenPrinterPanel
-                  discovery={printerDiscovery}
+                <ProfilePanel
                   t={t}
-                  categories={categories}
-                  stationForm={stationForm}
-                  kitchenLayout={kitchenLayout}
-                  onAddStation={addStation}
-                  onAddStationFromPrinter={addStationFromPrinter}
-                  onUpdateStation={updateStation}
-                  onRemoveStation={removeStation}
-                  onToggleStationCategory={toggleStationCategory}
-                  onSaveStations={handleSaveStations}
-                  onKitchenLayoutChange={setKitchenLayout}
+                  settings={settings}
+                  language={language}
+                  emailTemplate={emailTemplate}
+                  showProductImages={showProductImages}
+                  onShowProductImagesChange={setShowProductImages}
+                  soundEffects={soundEffects}
+                  onSoundEffectsChange={setSoundEffects}
+                  onUpdateSetting={handleUpdateSetting}
+                  onLanguageChange={setLanguage}
+                  onEmailTemplateChange={setEmailTemplate}
                 />
-              )}
+              </div>
+            )}
 
-              {activeTab === 'scanner' && (
-                <ScannerPanel
-                  t={t}
-                  scannerForm={scannerForm}
-                  onScannerFormChange={setScannerForm}
-                  lastTestScan={lastTestScan}
-                  onSaveScanner={handleSaveScanner}
-                />
-              )}
+            {activeTab === 'printer' && (
+              <PrinterPanel
+                discovery={printerDiscovery}
+                t={t}
+                printerForm={printerForm}
+                onPrinterFormChange={setPrinterForm}
+                autoScanPrinters={autoScanPrinters}
+                printerTypes={printerTypes}
+                receiptLayout={receiptLayout}
+                kitchenEnabled={kitchenEnabled}
+                onUseNetworkPrinter={handleUseNetworkPrinter}
+                onUseSystemPrinter={handleUseSystemPrinter}
+                onAutoScanPrintersChange={setAutoScanPrinters}
+                onSavePrinter={handleSavePrinter}
+                onTestPrint={handleTestPrint}
+                onReceiptLayoutChange={setReceiptLayout}
+              />
+            )}
 
-              {activeTab === 'supabase' && (
-                <SupabasePanel
-                  t={t}
-                  supabaseConfig={supabaseConfig}
-                  sbUrl={sbUrl}
-                  sbKey={sbKey}
-                  sbAuthEmail={sbAuthEmail}
-                  sbAuthPassword={sbAuthPassword}
-                  sbEnabled={sbEnabled}
-                  sbStoreId={sbStoreId}
-                  busy={busy}
-                  onSbUrlChange={setSbUrl}
-                  onSbKeyChange={setSbKey}
-                  onSbAuthEmailChange={setSbAuthEmail}
-                  onSbAuthPasswordChange={setSbAuthPassword}
-                  onSbStoreIdChange={setSbStoreId}
-                  onToggleEnabled={handleToggleEnabled}
-                  onSaveConfig={handleSaveConfig}
-                  onTest={handleTest}
-                  onStartShop={handleStartShop}
-                  onPull={handlePull}
-                  onPush={handlePush}
-                />
-              )}
+            {activeTab === 'kitchen_printer' && (
+              <KitchenPrinterPanel
+                discovery={printerDiscovery}
+                t={t}
+                categories={categories}
+                stationForm={stationForm}
+                kitchenLayout={kitchenLayout}
+                onAddStation={addStation}
+                onAddStationFromPrinter={addStationFromPrinter}
+                onUpdateStation={updateStation}
+                onRemoveStation={removeStation}
+                onToggleStationCategory={toggleStationCategory}
+                onSaveStations={handleSaveStations}
+                onKitchenLayoutChange={setKitchenLayout}
+              />
+            )}
 
-              {activeTab === 'users' && (
-                <UsersPanel
-                  t={t}
-                  users={users}
-                  currentUser={currentUser}
-                  onAddUser={openAddUser}
-                  onEditUser={openEditUser}
-                  onRemoveUser={handleRemoveUser}
-                />
-              )}
+            {activeTab === 'scanner' && (
+              <ScannerPanel
+                t={t}
+                scannerForm={scannerForm}
+                onScannerFormChange={setScannerForm}
+                lastTestScan={lastTestScan}
+                onSaveScanner={handleSaveScanner}
+              />
+            )}
 
-              {activeTab === 'danger' && (
-                <DangerZonePanel
-                  t={t}
-                  onDeleteAllTransactions={handleDeleteAllTransactions}
-                  onResetDefaults={handleResetDefaults}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {activeTab === 'supabase' && (
+              <SupabasePanel
+                t={t}
+                supabaseConfig={supabaseConfig}
+                sbUrl={sbUrl}
+                sbKey={sbKey}
+                sbAuthEmail={sbAuthEmail}
+                sbAuthPassword={sbAuthPassword}
+                sbEnabled={sbEnabled}
+                sbStoreId={sbStoreId}
+                busy={busy}
+                onSbUrlChange={setSbUrl}
+                onSbKeyChange={setSbKey}
+                onSbAuthEmailChange={setSbAuthEmail}
+                onSbAuthPasswordChange={setSbAuthPassword}
+                onSbStoreIdChange={setSbStoreId}
+                onToggleEnabled={handleToggleEnabled}
+                onSaveConfig={handleSaveConfig}
+                onTest={handleTest}
+                onStartShop={handleStartShop}
+                onPull={handlePull}
+                onPush={handlePush}
+              />
+            )}
+
+            {activeTab === 'users' && (
+              <UsersPanel
+                t={t}
+                users={users}
+                currentUser={currentUser}
+                onAddUser={openAddUser}
+                onEditUser={openEditUser}
+                onRemoveUser={handleRemoveUser}
+              />
+            )}
+
+            {activeTab === 'danger' && (
+              <DangerZonePanel
+                t={t}
+                onDeleteAllTransactions={handleDeleteAllTransactions}
+                onResetDefaults={handleResetDefaults}
+              />
+            )}
+          </div>
         </div>
       </div>
 

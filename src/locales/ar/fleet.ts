@@ -6,7 +6,7 @@ export const fleet = {
   revenueToday: 'إيرادات اليوم',
   ordersToday: 'طلبات اليوم',
   stores: 'المتاجر',
-  noStores: 'لا توجد متاجر مُبلّغة بعد. بمجرد اتصال الأجهزة ستظهر هنا.',
+  noStores: 'يظهر هنا كل متجر بعد أن يتصل جهازه.',
   loading: 'جارٍ تحميل الأسطول…',
   lastSeen: 'آخر ظهور',
   neverSeen: 'لم يتصل قط',

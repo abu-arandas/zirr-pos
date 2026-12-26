@@ -9,7 +9,7 @@ export const customers = {
   tierPlatinum: 'Platinum',
   tierGold: 'Gold club',
   tierSilver: 'Silver member',
-  noCustomersMatching: 'No customers matching your criteria',
+  noCustomersMatching: 'No customer matches this search.',
   editCustomerDetails: 'Edit customer details',
   deleteCustomerRecord: 'Delete customer',
   deleteConfirm: 'Delete {{name}}? Their points history is removed too.',
@@ -17,7 +17,7 @@ export const customers = {
   orderCount: 'Order count',
   averageTicketValue: 'Average sale',
   purchaseHistoryLog: 'Purchases',
-  noLinkedSales: 'No linked sales on file',
+  noLinkedSales: 'This customer’s sales will be listed here.',
   completed: 'Completed',
   refunded: 'Refunded',
   selectClientCard: 'Pick a customer from the list to see their points and purchases.',
@@ -29,7 +29,6 @@ export const customers = {
   adjustLoyaltyPoints: 'Adjust loyalty points',
   cancel: 'Cancel',
   saveCustomer: 'Save customer',
-  noMatchHint: 'Try adjusting your search filters, or add a new customer.',
   deleteIrreversible:
     'This cannot be undone. All of this customer’s loyalty history is removed with them.',
   delete: 'Delete',
@@ -46,4 +45,5 @@ export const customers = {
   worth: 'worth {{amount}}',
   bestCustomers: 'Best customers',
   notSeen: 'Not seen for 30 days',
+  emptyBook: 'Customers you add are kept here, with their points and visits.',
 };

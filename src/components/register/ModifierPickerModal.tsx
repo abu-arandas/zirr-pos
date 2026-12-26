@@ -119,7 +119,6 @@ export function ModifierPickerModal({
       modalRef={modalRef}
       titleId="modifier-picker-title"
       className="max-w-lg w-full flex flex-col"
-      compactAnimation
     >
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="min-w-0">
@@ -176,7 +175,7 @@ export function ModifierPickerModal({
                           group.maxSelections,
                         )
                       }
-                      className={`flex flex-col text-start p-2.5 rounded-control border text-xs transition-all ${
+                      className={`flex flex-col text-start p-2.5 rounded-control border text-xs transition-colors ${
                         selected
                           ? 'chosen'
                           : 'border-border bg-card text-foreground hover:bg-secondary/50'

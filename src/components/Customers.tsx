@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { WINDOW } from '../lib/motion';
 import { Customer } from '../types';
 
 import { useCustomerStore } from '../stores/customerStore';
@@ -32,6 +33,7 @@ import { useTranslation } from 'react-i18next';
 import { useMoney } from '../lib/useMoney';
 import { shortDate, showDate } from '../lib/formatDate';
 import { CustomersGlance } from './customers/CustomersGlance';
+import { EmptyState } from './shared/EmptyState';
 
 /**
  * Customer book screen: search, add, edit and delete customers, and review
@@ -247,7 +249,7 @@ export default function Customers() {
                   key={opt.id}
                   onClick={() => setSortBy(opt.id)}
                   aria-pressed={sortBy === opt.id}
-                  className={`flex-auto px-2 xl:px-3 py-1 rounded-control text-xs font-medium whitespace-nowrap transition-all ${
+                  className={`flex-auto px-2 xl:px-3 py-1 rounded-control text-xs font-medium whitespace-nowrap transition-colors ${
                     sortBy === opt.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -261,18 +263,14 @@ export default function Customers() {
         {/* Customer Cards Grid */}
         <div id="crm-grid-container" className="flex-1 overflow-y-auto pe-1 scrollbar-none">
           {sortedAndFilteredCustomers.length === 0 ? (
-            <div className="bg-card border border-dashed border-border rounded-card p-12 flex flex-col items-center justify-center text-center">
-              <div className="size-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground mb-3">
-                <Users size={18} />
-              </div>
-              <h3 className="section-title mb-1">{t('customers.noCustomersMatching')}</h3>
-              <p className="text-muted-foreground text-xs mb-5 max-w-sm">
-                {t('customers.noMatchHint')}
-              </p>
-              <button onClick={handleOpenAddCustomer} className="btn-secondary">
-                + {t('customers.newCustomer')}
-              </button>
-            </div>
+            <EmptyState
+              icon={Users}
+              text={t(
+                customers.length === 0 ? 'customers.emptyBook' : 'customers.noCustomersMatching',
+              )}
+              action={{ label: t('customers.newCustomer'), onClick: handleOpenAddCustomer }}
+              className="h-full"
+            />
           ) : (
             <div
               id="crm-grid"
@@ -299,7 +297,7 @@ export default function Customers() {
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    className={`bg-card border rounded-card p-4 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group ${
+                    className={`bg-card border rounded-card p-4 shadow-2xs transition-colors cursor-pointer flex flex-col justify-between group ${
                       isSelected
                         ? 'chosen'
                         : 'border-border hover:border-foreground/30 hover:bg-secondary/15'
@@ -507,14 +505,12 @@ export default function Customers() {
             className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4"
           >
             <motion.div
+              {...WINDOW}
               ref={customerModalRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="crm-form-title"
               tabIndex={-1}
-              initial={{ scale: 0.98, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
               className="bg-card border border-border rounded-window shadow-xl max-w-sm w-full overflow-hidden"
             >
               <div className="p-4 border-b border-border flex justify-between items-center bg-secondary/20">
@@ -619,14 +615,12 @@ export default function Customers() {
         {deleteModalOpen && customerToDelete && (
           <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
             <motion.div
+              {...WINDOW}
               ref={deleteModalRef}
               role="alertdialog"
               aria-modal="true"
               aria-labelledby="crm-delete-title"
               tabIndex={-1}
-              initial={{ scale: 0.98, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
               className="bg-card border border-border rounded-window shadow-xl max-w-sm w-full overflow-hidden"
             >
               <div className="p-5 flex flex-col items-center text-center">

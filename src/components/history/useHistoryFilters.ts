@@ -22,6 +22,8 @@ export interface HistoryFiltersResult {
   activeTransaction: SaleTransaction | null;
   filteredTransactions: SaleTransaction[];
   groupedTransactions: Record<string, SaleTransaction[]>;
+  /** Shows every sale again. */
+  clearFilters: () => void;
 }
 
 /**
@@ -103,7 +105,15 @@ export function useHistoryFilters(
     return groups;
   }, [filteredTransactions, t]);
 
+  const clearFilters = () => {
+    setSearchQuery('');
+    setDateFilter('all');
+    setStatusFilter('all');
+    setPaymentFilter([]);
+  };
+
   return {
+    clearFilters,
     searchQuery,
     setSearchQuery,
     dateFilter,

@@ -9,9 +9,6 @@ export const kds = {
   ticketRecalled: 'Recalled ticket {{orderNumber}}',
   station: 'Station',
   allStations: 'All stations',
-  noTicketsTitle: 'Kitchen all clear!',
-  noTicketsDesc:
-    'No active kitchen tickets in this view. New dine-in, takeaway, and delivery orders will appear here automatically.',
   startCooking: 'Start cooking',
   markReady: 'Mark ready',
   bumpComplete: 'Bump / complete',
@@ -25,4 +22,7 @@ export const kds = {
   server: 'Server: {{name}}',
   note: 'Note:',
   activeCount: '{{count}} active',
+  noTickets: 'New orders appear here by themselves.',
+  noTicketMatches: 'No order matches this filter.',
+  showAll: 'Show all orders',
 };

@@ -36,4 +36,5 @@ export const tables = {
   cancelReservation: 'إلغاء الحجز',
   nothingOrdered: 'لا طلبات بعد. أضف أصنافًا لبدء الفاتورة.',
   nobodySeated: 'لا أحد يجلس هنا.',
+  emptyFloor: 'أضف طاولاتك لترى المشغول منها وما على كل واحدة.',
 };

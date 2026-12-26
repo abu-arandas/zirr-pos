@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
 
 /**
  * The scrolling table shell the suppliers, purchase-order and stock-log tabs
@@ -19,11 +18,7 @@ export interface InventoryTableProps {
  */
 export function InventoryTable({ header, children }: InventoryTableProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex-1 min-w-0 overflow-hidden flex flex-col bg-card border border-border rounded-card shadow-2xs"
-    >
+    <div className="flex-1 min-w-0 overflow-hidden flex flex-col bg-card border border-border rounded-card shadow-2xs">
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
@@ -32,6 +27,6 @@ export function InventoryTable({ header, children }: InventoryTableProps) {
           <tbody className="divide-y divide-border text-xs text-foreground">{children}</tbody>
         </table>
       </div>
-    </motion.div>
+    </div>
   );
 }

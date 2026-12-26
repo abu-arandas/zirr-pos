@@ -9,9 +9,6 @@ export const kds = {
   ticketRecalled: 'تم استرجاع التذكرة {{orderNumber}}',
   station: 'المحطة',
   allStations: 'كل المحطات',
-  noTicketsTitle: 'لا توجد طلبات في المطبخ',
-  noTicketsDesc:
-    'لا توجد تذاكر مطبخ نشطة في هذا العرض. ستظهر طلبات الصالة والسفري والتوصيل الجديدة هنا تلقائياً.',
   startCooking: 'ابدأ التحضير',
   markReady: 'تحديد كجاهز',
   bumpComplete: 'إنهاء التذكرة',
@@ -25,4 +22,7 @@ export const kds = {
   server: 'الموظف: {{name}}',
   note: 'ملاحظة:',
   activeCount: 'النشطة: {{count}}',
+  noTickets: 'تظهر الطلبات الجديدة هنا تلقائيًا.',
+  noTicketMatches: 'لا يوجد طلب يطابق هذا الفلتر.',
+  showAll: 'عرض كل الطلبات',
 };

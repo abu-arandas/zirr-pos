@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Plus, PackagePlus, Tag } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import {
   Category,
   ModifierGroup,
@@ -594,10 +594,13 @@ export default function Inventory() {
 
   const productPreviewUrl = safeImageUrl(prodImage);
 
+  const openReceiveStock = () => {
+    setRecvProductId(products[0]?.id || '');
+    setReceiveOpen(true);
+  };
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       id="inventory-root"
       className="flex-1 flex flex-col h-screen overflow-hidden bg-background p-6 text-foreground"
     >
@@ -631,10 +634,7 @@ export default function Inventory() {
             <button
               id="receive-stock-btn"
               aria-label={t('inventory.receiveStock')}
-              onClick={() => {
-                setRecvProductId(products[0]?.id || '');
-                setReceiveOpen(true);
-              }}
+              onClick={openReceiveStock}
               className="btn-secondary"
             >
               <PackagePlus size={14} />
@@ -717,6 +717,7 @@ export default function Inventory() {
               handleDeleteProduct(id);
               if (editingProduct?.id === id) setProductPanelOpen(false);
             }}
+            onAddProduct={() => openProductPanel(null)}
           />
         )}
 
@@ -732,7 +733,12 @@ export default function Inventory() {
         )}
 
         {currentTab === 'suppliers' && (
-          <InventorySuppliersTab t={t} suppliers={suppliers} onDeleteSupplier={removeSupplier} />
+          <InventorySuppliersTab
+            t={t}
+            suppliers={suppliers}
+            onDeleteSupplier={removeSupplier}
+            onAddSupplier={() => setSupplierModalOpen(true)}
+          />
         )}
 
         {currentTab === 'orders' && (
@@ -744,10 +750,17 @@ export default function Inventory() {
             onSetStatus={setPurchaseOrderStatus}
             onReceive={handleReceivePo}
             onDeleteOrder={deletePurchaseOrder}
+            onAddOrder={handleOpenPoModal}
           />
         )}
 
-        {currentTab === 'log' && <InventoryStockLogTab t={t} adjustments={adjustments} />}
+        {currentTab === 'log' && (
+          <InventoryStockLogTab
+            t={t}
+            adjustments={adjustments}
+            onReceiveStock={products.length > 0 ? openReceiveStock : undefined}
+          />
+        )}
 
         {currentTab === 'products' && productPanelOpen && (
           <ProductPanel
@@ -884,6 +897,6 @@ export default function Inventory() {
           />
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

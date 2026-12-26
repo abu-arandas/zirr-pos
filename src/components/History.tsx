@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, History as HistoryIcon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { SaleTransaction } from '../types';
@@ -24,6 +24,7 @@ import {
   useHistoryFilters,
 } from './history/index';
 import { useMoney } from '../lib/useMoney';
+import { EmptyState } from './shared/EmptyState';
 
 /**
  * Sale history screen: search past transactions, reprint receipts, and issue
@@ -32,7 +33,12 @@ import { useMoney } from '../lib/useMoney';
  * This module owns the data — the stores, the filter hook, printing and the
  * refund commit. Each region of the screen lives in components/history/.
  */
-export default function History() {
+export interface HistoryProps {
+  /** Opens the register, for whoever may sell. */
+  onStartSale?: () => void;
+}
+
+export default function History({ onStartSale }: HistoryProps) {
   const { digits } = useMoney();
   const { t } = useTranslation();
   const { transactions, deleteTransactions } = useTransactionStore();
@@ -66,6 +72,7 @@ export default function History() {
     activeTransaction,
     filteredTransactions,
     groupedTransactions,
+    clearFilters,
   } = useHistoryFilters(transactions, t);
 
   // Restocking, the loyalty reversal, the refund patch and the cloud push all
@@ -192,6 +199,17 @@ export default function History() {
           onSelectTx={setSelectedTxId}
           onToggleTx={handleToggleTx}
           onToggleSelectAll={handleToggleSelectAll}
+          empty={
+            <EmptyState
+              icon={HistoryIcon}
+              text={t(transactions.length === 0 ? 'history.emptyLog' : 'history.noMatch')}
+              action={
+                transactions.length === 0
+                  ? onStartSale && { label: t('common.startSale'), onClick: onStartSale }
+                  : { label: t('common.clearFilters'), onClick: clearFilters }
+              }
+            />
+          }
         />
       </div>
 

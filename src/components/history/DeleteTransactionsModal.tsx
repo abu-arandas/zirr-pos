@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useModalA11y } from '../../lib/useModalA11y';
@@ -23,14 +24,12 @@ export function DeleteTransactionsModal({
   return (
     <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
       <motion.div
+        {...WINDOW}
         ref={cardRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="delete-tx-title"
         tabIndex={-1}
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
         className="bg-card border border-border max-w-sm w-full p-6 text-center rounded-window shadow-xl"
       >
         <div className="size-12 bg-bad/10 text-bad rounded-full flex items-center justify-center mx-auto mb-3">

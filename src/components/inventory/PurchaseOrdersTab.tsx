@@ -7,6 +7,7 @@ import { InventoryTable } from './InventoryTable';
 
 import { useMoney } from '../../lib/useMoney';
 import { showDateTime } from '../../lib/formatDate';
+import { EmptyState } from '../shared/EmptyState';
 export interface InventoryPurchaseOrdersTabProps {
   t: TFunction;
   settings: StoreSettings;
@@ -15,6 +16,7 @@ export interface InventoryPurchaseOrdersTabProps {
   onSetStatus(id: string, status: PurchaseOrderStatus): void;
   onReceive(po: PurchaseOrder): void;
   onDeleteOrder(id: string): void;
+  onAddOrder(): void;
 }
 
 /**
@@ -29,6 +31,7 @@ export function InventoryPurchaseOrdersTab({
   onSetStatus,
   onReceive,
   onDeleteOrder,
+  onAddOrder,
 }: InventoryPurchaseOrdersTabProps) {
   const { amount: fmtAmount, digits } = useMoney();
 
@@ -48,10 +51,11 @@ export function InventoryPurchaseOrdersTab({
       {purchaseOrders.length === 0 ? (
         <tr>
           <td colSpan={6}>
-            <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-              <ClipboardList size={40} className="opacity-20" />
-              <p className="text-xs">{t('inventory.noPurchaseOrders')}</p>
-            </div>
+            <EmptyState
+              icon={ClipboardList}
+              text={t('inventory.noPurchaseOrders')}
+              action={{ label: t('inventory.newPurchaseOrder'), onClick: onAddOrder }}
+            />
           </td>
         </tr>
       ) : (

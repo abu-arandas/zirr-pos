@@ -355,28 +355,6 @@ input[type='number'] {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   KEYFRAME ANIMATIONS
-═══════════════════════════════════════════════════════════════════════════ */
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-28px) scale(1.04);
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   ANIMATION UTILITY CLASSES
-═══════════════════════════════════════════════════════════════════════════ */
-
-.animate-float-slow {
-  animation: float-slow 9s ease-in-out infinite;
-}
-
 /* Hide scrollbars but keep scrolling (used in tab strips / rails). */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -564,7 +542,8 @@ select {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: var(--transition-fast);
+  transition-property: background-color, border-color, color, opacity, box-shadow;
 }
 
 .pay-method-btn:hover:not(.chosen) {
@@ -800,12 +779,12 @@ select {
   color: var(--primary-foreground);
   border: 1px solid transparent;
   box-shadow: var(--shadow-2xs);
-  transition: all var(--transition-fast);
+  transition: var(--transition-fast);
+  transition-property: background-color, border-color, color, opacity, box-shadow;
 }
 
 .btn-primary:hover:not(:disabled) {
   opacity: 0.92;
-  transform: translateY(-0.5px);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -817,7 +796,8 @@ select {
   border: 1px solid var(--border-strong);
   color: var(--text-strong);
   box-shadow: var(--shadow-sm);
-  transition: all var(--transition-fast);
+  transition: var(--transition-fast);
+  transition-property: background-color, border-color, color, opacity, box-shadow;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -843,7 +823,8 @@ select {
   color: var(--bad-foreground);
   border: 1px solid transparent;
   box-shadow: var(--shadow-2xs);
-  transition: all var(--transition-fast);
+  transition: var(--transition-fast);
+  transition-property: background-color, border-color, color, opacity, box-shadow;
 }
 
 .btn-destructive:hover:not(:disabled) {

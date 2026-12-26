@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { Check, X, ShoppingBag, Printer, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SaleTransaction, StoreSettings, ReceiptLayout } from '../../types';
@@ -45,10 +46,7 @@ export function TransactionDetailPanel({
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: '100%' }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: '100%' }}
-      transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+      {...WINDOW}
       id="receipt-view-section"
       className="absolute inset-y-6 inset-e-6 w-96 bg-card border border-border rounded-window shadow-xl flex flex-col overflow-hidden z-30"
     >

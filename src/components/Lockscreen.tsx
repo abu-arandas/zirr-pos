@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { UserAccount } from '../types';
 import { Delete, ArrowLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { hashPinSalted, hashPinSaltedLegacy, verifyPinHash } from '../lib/hash';
 import { cloudLogin } from '../lib/sync';
 import Logo from './Logo';
@@ -9,6 +9,7 @@ import { useAuthStore } from '../stores/authStore';
 import { shortId } from '../lib/utils/ids';
 import { usePinAttemptStore } from '../stores/pinAttemptStore';
 import { lockoutStatus, formatRemaining, FREE_ATTEMPTS } from '../lib/pinThrottle';
+import { SHAKE } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { playErrorSound, playKeySound } from '../lib/audioFeedback';
 
@@ -280,12 +281,7 @@ export default function Lockscreen() {
       </div>
 
       {/* Brand */}
-      <motion.div
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="text-center mb-6 z-10"
-      >
+      <div className="text-center mb-6 z-10">
         <div className="inline-flex items-center gap-2.5 mb-2">
           <div className="size-9 flex items-center justify-center">
             <Logo size={36} title="Zirr" />
@@ -297,13 +293,10 @@ export default function Lockscreen() {
         {selectedUser && (
           <p className="text-xs text-muted-foreground font-medium">{t('lockscreen.subtitle')}</p>
         )}
-      </motion.div>
+      </div>
 
       {/* Main card */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
+      <div
         className={`w-full rounded-window bg-card border border-border shadow-xl overflow-hidden z-10 ${
           !selectedUser && inTwoColumns ? 'max-w-3xl' : 'max-w-md'
         }`}
@@ -353,197 +346,182 @@ export default function Lockscreen() {
               {t('lockscreen.setupButton')}
             </button>
           </form>
-        ) : (
-          <AnimatePresence mode="wait">
-            {!selectedUser ? (
-              /* ── SCREEN 1: USER SELECTION ── */
-              <motion.div
-                key="user-select"
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.2 }}
-                className="p-6"
-              >
-                <h2 className="page-title mb-1 text-center">{t('lockscreen.selectUser')}</h2>
-                <p className="text-sm text-muted-foreground text-center mb-5">
-                  {t('lockscreen.selectUserSub')}
-                </p>
+        ) : !selectedUser ? (
+          /* ── SCREEN 1: USER SELECTION ── */
+          <motion.div
+            key="user-select"
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="p-6"
+          >
+            <h2 className="page-title mb-1 text-center">{t('lockscreen.selectUser')}</h2>
+            <p className="text-sm text-muted-foreground text-center mb-5">
+              {t('lockscreen.selectUserSub')}
+            </p>
 
-                <div
-                  className={`grid gap-2.5 max-h-[60vh] overflow-y-auto ${inTwoColumns ? 'sm:grid-cols-2' : ''}`}
-                >
-                  {activeUsers.map((user, i) => {
-                    return (
-                      <motion.button
-                        key={user.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.04 }}
-                        onClick={() => setSelectedUser(user)}
-                        className="staff-name w-full flex items-center justify-between p-3 rounded-control border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-all group text-start"
-                      >
-                        <div className="min-w-0 flex items-center gap-3">
-                          {/* Avatar */}
-                          <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
-                            {getInitials(user.name)}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-lg font-semibold leading-tight">{user.name}</p>
-                            <span className="badge mt-1">{t(`storeAdmin.role_${user.role}`)}</span>
-                          </div>
-                        </div>
-                        <ChevronRight
-                          size={20}
-                          className="shrink-0 text-muted-foreground group-hover:text-foreground transition-colors rtl:rotate-180"
-                        />
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            ) : (
-              /* ── SCREEN 2: PIN ENTRY ── */
-              <motion.div
-                key="pin-entry"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.2 }}
-                className="p-6"
-              >
-                {/* Back + user info */}
-                <div className="flex items-center justify-between gap-3 mb-5">
+            <div
+              className={`grid gap-2.5 max-h-[60vh] overflow-y-auto ${inTwoColumns ? 'sm:grid-cols-2' : ''}`}
+            >
+              {activeUsers.map((user) => {
+                return (
                   <button
-                    onClick={handleBackToUsers}
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors px-2 rounded-control hover:bg-muted"
-                    aria-label={t('lockscreen.back')}
+                    key={user.id}
+                    onClick={() => setSelectedUser(user)}
+                    className="staff-name w-full flex items-center justify-between p-3 rounded-control border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-colors group text-start"
                   >
-                    <ArrowLeft size={16} className="rtl:rotate-180" />
-                    <span>{t('lockscreen.back')}</span>
+                    <div className="min-w-0 flex items-center gap-3">
+                      {/* Avatar */}
+                      <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
+                        {getInitials(user.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-lg font-semibold leading-tight">{user.name}</p>
+                        <span className="badge mt-1">{t(`storeAdmin.role_${user.role}`)}</span>
+                      </div>
+                    </div>
+                    <ChevronRight
+                      size={20}
+                      className="shrink-0 text-muted-foreground group-hover:text-foreground transition-colors rtl:rotate-180"
+                    />
                   </button>
-                  <div className="flex items-center gap-3">
-                    <div className="text-end">
-                      <p className="text-lg font-semibold leading-tight">{selectedUser.name}</p>
-                      <span className="badge mt-0.5">
-                        {t(`storeAdmin.role_${selectedUser.role}`)}
-                      </span>
-                    </div>
-                    <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
-                      {getInitials(selectedUser.name)}
-                    </div>
-                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        ) : (
+          /* ── SCREEN 2: PIN ENTRY ── */
+          <motion.div
+            key="pin-entry"
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="p-6"
+          >
+            {/* Back + user info */}
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <button
+                onClick={handleBackToUsers}
+                className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors px-2 rounded-control hover:bg-muted"
+                aria-label={t('lockscreen.back')}
+              >
+                <ArrowLeft size={16} className="rtl:rotate-180" />
+                <span>{t('lockscreen.back')}</span>
+              </button>
+              <div className="flex items-center gap-3">
+                <div className="text-end">
+                  <p className="text-lg font-semibold leading-tight">{selectedUser.name}</p>
+                  <span className="badge mt-0.5">{t(`storeAdmin.role_${selectedUser.role}`)}</span>
                 </div>
+                <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
+                  {getInitials(selectedUser.name)}
+                </div>
+              </div>
+            </div>
 
-                {/* PIN dots */}
-                <div className="flex flex-col items-center min-h-12 mb-3">
-                  <span className="sr-only" role="status">
-                    {t('lockscreen.pinProgress', { count: pin.length })}
-                  </span>
+            {/* PIN dots */}
+            <div className="flex flex-col items-center min-h-12 mb-3">
+              <span className="sr-only" role="status">
+                {t('lockscreen.pinProgress', { count: pin.length })}
+              </span>
+              <motion.div
+                aria-hidden="true"
+                animate={error ? SHAKE : {}}
+                className="flex justify-center gap-3.5 mb-2"
+              >
+                {[0, 1, 2, 3].map((idx) => (
                   <motion.div
-                    aria-hidden="true"
-                    animate={error ? { x: [-8, 8, -6, 6, -3, 3, 0] } : {}}
-                    transition={{ duration: 0.4 }}
-                    className="flex justify-center gap-3.5 mb-2"
-                  >
-                    {[0, 1, 2, 3].map((idx) => (
-                      <motion.div
-                        key={idx}
-                        animate={{
-                          scale: pin.length > idx ? 1.05 : 0.9,
-                        }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                        className={`size-4 rounded-full border transition-all duration-150 ${
-                          error
-                            ? 'bg-bad border-bad'
-                            : pin.length > idx
-                              ? 'bg-primary border-primary'
-                              : 'border-muted-foreground/40 bg-transparent'
-                        }`}
-                      />
-                    ))}
-                  </motion.div>
+                    key={idx}
+                    animate={{
+                      scale: pin.length > idx ? 1.05 : 0.9,
+                    }}
+                    className={`size-4 rounded-full border transition-colors ${
+                      error
+                        ? 'bg-bad border-bad'
+                        : pin.length > idx
+                          ? 'bg-primary border-primary'
+                          : 'border-muted-foreground/40 bg-transparent'
+                    }`}
+                  />
+                ))}
+              </motion.div>
 
-                  {lockout.locked ? (
+              {lockout.locked ? (
+                <motion.span
+                  id="pin-lockout-message"
+                  role="alert"
+                  initial={{ opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-bad text-xs font-medium tabular-nums text-center"
+                >
+                  {t('lockscreen.lockedOut', {
+                    time: formatRemaining(lockout.remainingMs),
+                  })}
+                </motion.span>
+              ) : (
+                <>
+                  {error && (
                     <motion.span
-                      id="pin-lockout-message"
-                      role="alert"
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-bad text-xs font-medium tabular-nums text-center"
+                      className="text-bad text-xs font-medium"
                     >
-                      {t('lockscreen.lockedOut', {
-                        time: formatRemaining(lockout.remainingMs),
-                      })}
+                      {t('lockscreen.incorrectPin')}
                     </motion.span>
-                  ) : (
-                    <>
-                      {error && (
-                        <motion.span
-                          initial={{ opacity: 0, y: 3 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="text-bad text-xs font-medium"
-                        >
-                          {t('lockscreen.incorrectPin')}
-                        </motion.span>
-                      )}
-                      {!error && lockout.attemptsLeft <= 2 && lockout.attemptsLeft > 0 && (
-                        <span className="text-warn text-xs font-medium">
-                          {t('lockscreen.attemptsLeft', { count: lockout.attemptsLeft })}
-                        </span>
-                      )}
-                    </>
                   )}
-                </div>
+                  {!error && lockout.attemptsLeft <= 2 && lockout.attemptsLeft > 0 && (
+                    <span className="text-warn text-xs font-medium">
+                      {t('lockscreen.attemptsLeft', { count: lockout.attemptsLeft })}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
 
-                <div className="grid grid-cols-3 gap-3 justify-items-center">
-                  {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
-                    <motion.button
-                      key={num}
-                      id={`pin-key-${num}`}
-                      onClick={() => handleKeyPress(num)}
-                      disabled={lockout.locked}
-                      whileTap={{ scale: 0.92 }}
-                      className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
-                    >
-                      {num}
-                    </motion.button>
-                  ))}
+            <div className="grid grid-cols-3 gap-3 justify-items-center">
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
+                <motion.button
+                  key={num}
+                  id={`pin-key-${num}`}
+                  onClick={() => handleKeyPress(num)}
+                  disabled={lockout.locked}
+                  whileTap={{ scale: 0.92 }}
+                  className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+                >
+                  {num}
+                </motion.button>
+              ))}
 
-                  <motion.button
-                    onClick={handleClear}
-                    disabled={lockout.locked}
-                    whileTap={{ scale: 0.92 }}
-                    className="size-pin rounded-full text-muted-foreground hover:text-bad hover:bg-bad/10 text-sm font-medium transition-colors disabled:opacity-30 flex items-center justify-center"
-                  >
-                    {t('lockscreen.clear')}
-                  </motion.button>
+              <motion.button
+                onClick={handleClear}
+                disabled={lockout.locked}
+                whileTap={{ scale: 0.92 }}
+                className="size-pin rounded-full text-muted-foreground hover:text-bad hover:bg-bad/10 text-sm font-medium transition-colors disabled:opacity-30 flex items-center justify-center"
+              >
+                {t('lockscreen.clear')}
+              </motion.button>
 
-                  <motion.button
-                    id="pin-key-0"
-                    disabled={lockout.locked}
-                    onClick={() => handleKeyPress('0')}
-                    whileTap={{ scale: 0.92 }}
-                    className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
-                  >
-                    0
-                  </motion.button>
+              <motion.button
+                id="pin-key-0"
+                disabled={lockout.locked}
+                onClick={() => handleKeyPress('0')}
+                whileTap={{ scale: 0.92 }}
+                className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+              >
+                0
+              </motion.button>
 
-                  <motion.button
-                    onClick={handleBackspace}
-                    disabled={lockout.locked}
-                    whileTap={{ scale: 0.92 }}
-                    aria-label={t('lockscreen.backspace')}
-                    className="size-pin rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
-                  >
-                    <Delete size={24} />
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <motion.button
+                onClick={handleBackspace}
+                disabled={lockout.locked}
+                whileTap={{ scale: 0.92 }}
+                aria-label={t('lockscreen.backspace')}
+                className="size-pin rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
+              >
+                <Delete size={24} />
+              </motion.button>
+            </div>
+          </motion.div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

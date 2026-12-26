@@ -25,7 +25,6 @@ export const history = {
   total: 'المجموع',
   payment: 'الدفع',
   status: 'الحالة',
-  noHistoricalTransactions: 'لا توجد معاملات تاريخية مسجلة',
   walkIn: 'عميل عادي',
   refunded: 'مسترد',
   partial: 'جزئي',
@@ -52,7 +51,7 @@ export const history = {
   cashChange: 'الباقي:',
   refundAuthBy: 'مفوض الاسترداد:',
   cancel: 'إلغاء',
-  invalidPasscode: 'رمز المرور غير صالح أو امتيازات غير كافية',
+  invalidPasscode: 'الرمز خاطئ، أو لا يحق لصاحبه الموافقة على الاسترداد.',
   overrideLockedOut: 'محاولات كثيرة جدًا. أعد المحاولة خلال {{time}}.',
   selected: 'محدد',
   print: 'طباعة',
@@ -91,4 +90,6 @@ export const history = {
   method_loyalty: 'نقاط الولاء',
   points: '{{count}} نقطة',
   code: 'الرمز:',
+  emptyLog: 'تُحفظ هنا كل عملية بيع، لتطبعها من جديد أو تستردّ مبلغها.',
+  noMatch: 'لا توجد عملية بيع تطابق هذه الفلاتر.',
 };

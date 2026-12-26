@@ -6,7 +6,7 @@ export const fleet = {
   revenueToday: 'Revenue today',
   ordersToday: 'Orders today',
   stores: 'Stores',
-  noStores: 'No stores reporting yet. Once terminals check in, they appear here.',
+  noStores: 'Each store shows here once its till connects.',
   loading: 'Loading fleet…',
   lastSeen: 'Last seen',
   neverSeen: 'Never checked in',

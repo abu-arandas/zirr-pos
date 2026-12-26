@@ -1,5 +1,4 @@
 import { Package } from 'lucide-react';
-import { motion } from 'motion/react';
 import {
   BarChart,
   Bar,
@@ -18,6 +17,7 @@ import {
   horizontalBarGrid,
   horizontalBarMargin,
 } from './chartPresets';
+import { EmptyState } from '../shared/EmptyState';
 
 export interface TopProductRow {
   name: string;
@@ -34,22 +34,14 @@ export function TopProductsChart({ data, currency }: TopProductsChartProps) {
   const { t } = useTranslation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs lg:col-span-2"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs lg:col-span-2">
       <div className="mb-6">
         <h3 className="section-title">{t('dashboard.bestSellers')}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">{t('dashboard.topMenu')}</p>
       </div>
       <div className="h-64 w-full">
         {data.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
-            <Package size={28} className="mb-2 opacity-40" />
-            <span className="text-xs">{t('dashboard.noSales')}</span>
-          </div>
+          <EmptyState icon={Package} text={t('dashboard.noSales')} className="h-full" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} layout="vertical" margin={horizontalBarMargin}>
@@ -57,10 +49,11 @@ export function TopProductsChart({ data, currency }: TopProductsChartProps) {
               <XAxis {...barValueAxis} stroke="var(--muted-foreground)" />
               <YAxis {...barCategoryAxis} stroke="var(--muted-foreground)" width={120} />
               <Tooltip
+                isAnimationActive={false}
                 content={<ChartTooltip currency={currency} valueType="number" />}
                 cursor={{ fill: 'var(--secondary)', opacity: 0.5 }}
               />
-              <Bar dataKey="quantity" radius={[0, 6, 6, 0]} barSize={20}>
+              <Bar isAnimationActive={false} dataKey="quantity" radius={[0, 6, 6, 0]} barSize={20}>
                 {data.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
@@ -76,6 +69,6 @@ export function TopProductsChart({ data, currency }: TopProductsChartProps) {
           </ResponsiveContainer>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

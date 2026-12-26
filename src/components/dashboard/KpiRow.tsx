@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRight, Banknote, Inbox, Receipt, ShoppingBag } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { DashboardKpis } from '../../lib/dashboardMetrics';
 import { showTime } from '../../lib/formatDate';
@@ -14,19 +13,12 @@ interface KpiCardProps {
   value: string;
   /** Badges and context under the figure. */
   footer: ReactNode;
-  delay: number;
 }
 
 /** One headline figure on the dashboard: its label, value and trailing note. */
-function KpiCard({ id, label, icon, value, footer, delay }: KpiCardProps) {
+function KpiCard({ id, label, icon, value, footer }: KpiCardProps) {
   return (
-    <motion.div
-      id={id}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      className="@container bg-card border border-border rounded-card p-4 shadow-2xs"
-    >
+    <div id={id} className="@container bg-card border border-border rounded-card p-4 shadow-2xs">
       <div className="flex justify-between items-center gap-2 text-muted-foreground">
         <span className="label">{label}</span>
         {icon}
@@ -38,7 +30,7 @@ function KpiCard({ id, label, icon, value, footer, delay }: KpiCardProps) {
       <div className="min-h-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {footer}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -75,7 +67,6 @@ export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
           label={t('dashboard.todaysRevenue')}
           icon={<Banknote size={16} />}
           value={money(kpis.revenueToday)}
-          delay={0.05}
           footer={
             // Only good news gets a colour: until the evening every day is below an ordinary one.
             kpis.revenueToday > kpis.avgDailyRevenue ? (
@@ -95,7 +86,6 @@ export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
           label={t('dashboard.completedSales')}
           icon={<ShoppingBag size={16} />}
           value={`${kpis.ordersToday}`}
-          delay={0.1}
           footer={t('dashboard.todaySoFar')}
         />
         <KpiCard
@@ -103,7 +93,6 @@ export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
           label={t('dashboard.aov')}
           icon={<Receipt size={16} />}
           value={money(kpis.aovToday)}
-          delay={0.15}
           footer={t('dashboard.perSale')}
         />
         <KpiCard
@@ -111,7 +100,6 @@ export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
           label={t('dashboard.drawerCash')}
           icon={<Inbox size={16} />}
           value={drawer ? money(drawer.cash) : '–'}
-          delay={0.2}
           footer={
             drawer
               ? t('dashboard.drawerSince', { time: showTime(drawer.openedAt) })

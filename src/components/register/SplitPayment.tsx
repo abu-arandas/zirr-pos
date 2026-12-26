@@ -98,7 +98,7 @@ export function SplitPayment({
     <div className="space-y-2.5">
       {payments.map((payment, index) => (
         <div key={index} className="flex items-center gap-2">
-          <div className="field-shell flex-1 flex items-center rounded-card overflow-hidden transition-all">
+          <div className="field-shell flex-1 flex items-center rounded-card overflow-hidden transition-colors">
             <select
               value={payment.method}
               onChange={(e) => onUpdate(index, { method: e.target.value as PaymentMethod })}

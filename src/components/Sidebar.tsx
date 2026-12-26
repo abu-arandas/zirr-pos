@@ -172,7 +172,7 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
               id={`nav-btn-${item.id}`}
               onClick={() => setScreen(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex items-center justify-center xl:justify-between w-full px-0 xl:px-3 py-1.5 xl:py-2.5 rounded-control text-xs font-medium transition-all duration-150 group ${
+              className={`relative flex items-center justify-center xl:justify-between w-full px-0 xl:px-3 py-1.5 xl:py-2.5 rounded-control text-xs font-medium transition-colors group ${
                 isActive ? 'chosen' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >

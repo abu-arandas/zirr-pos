@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { motion } from 'motion/react';
 import {
   Activity,
   TrendingUp,
@@ -30,8 +29,11 @@ import {
 } from './dashboard/chartPresets';
 
 import { useMoney } from '../lib/useMoney';
+import { EmptyState } from './shared/EmptyState';
 interface FleetDashboardProps {
   orgId: string;
+  /** Opens the list of stores, where one is added. */
+  onAddStore: () => void;
 }
 
 type Period = 'today' | '7d' | '30d';
@@ -87,7 +89,7 @@ function TrendTooltip({
  * per-store drill-in filter. Reuses the recharts language of the single-store
  * Dashboard. Read-only; renders an empty state on any backend hiccup.
  */
-export default function FleetDashboard({ orgId }: FleetDashboardProps) {
+export default function FleetDashboard({ orgId, onAddStore }: FleetDashboardProps) {
   const { amount: fmtAmount } = useMoney();
 
   const { t } = useTranslation();
@@ -172,10 +174,10 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
     <div id="fleet-dashboard-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       {/* Controls */}
       <div className="mb-5 shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
+        <div>
           <h2 className="page-title">{t('fleetReport.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('fleetReport.subtitle')}</p>
-        </motion.div>
+        </div>
         <div className="flex items-center gap-2">
           {/* Store filter (drill-in) */}
           <select
@@ -218,10 +220,12 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
 
       <div className="flex-1 overflow-y-auto space-y-5 pe-1 pb-6">
         {empty ? (
-          <div className="bg-card border border-border rounded-card py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-            <StoreIcon size={36} className="opacity-20" />
-            <p className="text-xs">{t('fleet.noStores')}</p>
-          </div>
+          <EmptyState
+            icon={StoreIcon}
+            text={t('fleet.noStores')}
+            action={{ label: t('storeAdmin.addStore'), onClick: onAddStore }}
+            className="h-full"
+          />
         ) : (
           <>
             {/* KPI row */}
@@ -263,9 +267,7 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
                 )}
               </div>
               {series.length === 0 ? (
-                <div className="h-64 flex items-center justify-center text-muted-foreground text-xs">
-                  {t('fleetReport.noData')}
-                </div>
+                <EmptyState icon={TrendingUp} text={t('fleetReport.noData')} className="h-64" />
               ) : (
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -279,8 +281,12 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
                       <CartesianGrid {...trendChartGrid} strokeDasharray="3 3" opacity={0.3} />
                       <XAxis {...trendTimeAxis} dy={8} />
                       <YAxis {...trendValueAxis} dx={-8} />
-                      <Tooltip content={<TrendTooltip currency={cur} />} />
+                      <Tooltip
+                        isAnimationActive={false}
+                        content={<TrendTooltip currency={cur} />}
+                      />
                       <Area
+                        isAnimationActive={false}
                         type="monotone"
                         dataKey="revenue"
                         stroke="var(--primary)"

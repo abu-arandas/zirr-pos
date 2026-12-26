@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { NEUTRAL, type ChartMode } from '../../lib/chartPalette';
 import { PAYMENT_METHOD_ORDER, type PaymentMethodRow } from './useDashboardMetrics';
@@ -26,12 +25,7 @@ export function PaymentMethodsPanel({
   const { t } = useTranslation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs">
       <div className="mb-4">
         <h3 className="section-title">{t('dashboard.paymentMethods')}</h3>
       </div>
@@ -71,6 +65,6 @@ export function PaymentMethodsPanel({
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }

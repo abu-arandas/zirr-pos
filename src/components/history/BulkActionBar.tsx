@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { Printer, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,9 +23,7 @@ export function BulkActionBar({
   const { t } = useTranslation();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 50, scale: 0.95 }}
+      {...WINDOW}
       className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-card border border-border p-2 px-3.5 rounded-card flex items-center gap-4 shadow-xl z-40 text-foreground"
     >
       <div className="flex items-center gap-2.5 px-1">

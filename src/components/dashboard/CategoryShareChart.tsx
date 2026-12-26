@@ -1,5 +1,5 @@
+import { Tags } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { motion } from 'motion/react';
 import {
   BarChart,
   Bar,
@@ -20,6 +20,7 @@ import {
   horizontalBarMargin,
 } from './chartPresets';
 import type { CategoryShareRow } from './useDashboardMetrics';
+import { EmptyState } from '../shared/EmptyState';
 
 export interface CategoryShareChartProps {
   data: CategoryShareRow[];
@@ -32,28 +33,21 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
   const { amount: fmtAmount } = useMoney();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
-      className="bg-card border border-border rounded-card p-6 shadow-2xs flex flex-col"
-    >
+    <div className="bg-card border border-border rounded-card p-6 shadow-2xs flex flex-col">
       <div className="mb-4">
         <h3 className="section-title">{t('dashboard.salesByCategory')}</h3>
       </div>
       <div className="flex-1 min-h-55 w-full relative">
         {data.length === 0 ? (
-          <div className="size-full flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
-            {t('dashboard.noCategoryStats')}
-          </div>
+          <EmptyState icon={Tags} text={t('dashboard.noSales')} className="h-full" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} layout="vertical" margin={horizontalBarMargin}>
               <CartesianGrid {...horizontalBarGrid} strokeDasharray="3 3" opacity={0.5} />
               <XAxis {...barValueAxis} stroke="var(--muted-foreground)" />
               <YAxis {...barCategoryAxis} stroke="var(--muted-foreground)" width={110} />
-              <Tooltip content={<ChartTooltip currency={currency} />} />
-              <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={18}>
+              <Tooltip isAnimationActive={false} content={<ChartTooltip currency={currency} />} />
+              <Bar isAnimationActive={false} dataKey="value" radius={[0, 6, 6, 0]} barSize={18}>
                 {data.map((entry) => (
                   <Cell key={entry.key} fill={entry.color} />
                 ))}
@@ -79,6 +73,6 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

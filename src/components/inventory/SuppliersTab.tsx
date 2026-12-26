@@ -3,11 +3,13 @@ import type { TFunction } from 'i18next';
 import type { Supplier } from '../../types';
 import { askConfirmation } from '../../lib/utils/ui';
 import { InventoryTable } from './InventoryTable';
+import { EmptyState } from '../shared/EmptyState';
 
 export interface InventorySuppliersTabProps {
   t: TFunction;
   suppliers: Supplier[];
   onDeleteSupplier(id: string): void;
+  onAddSupplier(): void;
 }
 
 /**
@@ -17,6 +19,7 @@ export function InventorySuppliersTab({
   t,
   suppliers,
   onDeleteSupplier,
+  onAddSupplier,
 }: InventorySuppliersTabProps) {
   return (
     <InventoryTable
@@ -33,10 +36,11 @@ export function InventorySuppliersTab({
       {suppliers.length === 0 ? (
         <tr>
           <td colSpan={5}>
-            <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-              <Truck size={40} className="opacity-20" />
-              <p className="text-xs">{t('inventory.noSuppliers')}</p>
-            </div>
+            <EmptyState
+              icon={Truck}
+              text={t('inventory.noSuppliers')}
+              action={{ label: t('inventory.addSupplier'), onClick: onAddSupplier }}
+            />
           </td>
         </tr>
       ) : (

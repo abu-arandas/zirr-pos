@@ -76,7 +76,7 @@ export function HistoryFilters({
               <button
                 key={opt.id}
                 onClick={() => onDateChange(opt.id)}
-                className={`px-3 py-1 rounded-control text-xs font-medium transition-all shrink-0 ${
+                className={`px-3 py-1 rounded-control text-xs font-medium transition-colors shrink-0 ${
                   dateFilter === opt.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -97,7 +97,7 @@ export function HistoryFilters({
             <button
               key={method}
               onClick={() => onTogglePayment(method)}
-              className={`px-2.5 py-1 rounded-control text-xs font-medium transition-all border flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors border flex items-center gap-1.5 ${
                 paymentFilter.includes(method)
                   ? 'chosen'
                   : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-secondary'

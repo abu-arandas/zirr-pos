@@ -16,7 +16,7 @@ export const storeAdmin = {
   status_active: 'Active',
   status_suspended: 'Suspended',
   membersLabel: 'staff',
-  noStores: 'No stores yet. Add your first store to get started.',
+  noStores: 'Add your stores to manage them and their staff here.',
   noMembers: 'No staff assigned to this store yet.',
   addMember: 'Add',
   removeMember: 'Remove member',

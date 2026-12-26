@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { WINDOW } from '../../lib/motion';
 import { X, Receipt, Plus, Trash2, CreditCard, Users, Clock3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { StoreSettings, Tab } from '../../types';
@@ -13,6 +14,7 @@ import {
 } from '../../lib/tabs';
 
 import { useMoney } from '../../lib/useMoney';
+import { EmptyState } from '../shared/EmptyState';
 interface TabsModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
@@ -68,15 +70,12 @@ export function TabsModal({
           className="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4"
         >
           <motion.div
+            {...WINDOW}
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="tabs-title"
             tabIndex={-1}
-            initial={{ scale: 0.92, opacity: 0, y: 24 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.92, opacity: 0, y: 24 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             className="modal-card max-w-lg w-full overflow-hidden flex flex-col max-h-[80vh]"
           >
             <div className="p-4 flex justify-between items-center border-b border-border">
@@ -107,10 +106,7 @@ export function TabsModal({
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
               {live.length === 0 ? (
-                <div className="py-10 text-center">
-                  <Receipt size={28} className="mx-auto mb-3 text-muted-foreground opacity-50" />
-                  <p className="text-xs text-muted-foreground">{t('register.noOpenTabs')}</p>
-                </div>
+                <EmptyState icon={Receipt} text={t('register.noOpenTabs')} />
               ) : (
                 live.map((tab) => {
                   const total = tabTotal(tab, settings);

@@ -16,7 +16,7 @@ export const storeAdmin = {
   status_active: 'نشط',
   status_suspended: 'معلّق',
   membersLabel: 'موظفين',
-  noStores: 'لا توجد متاجر بعد. أضف متجرك الأول للبدء.',
+  noStores: 'أضف متاجرك لتديرها وتدير موظفيها من هنا.',
   noMembers: 'لا يوجد موظفون معيّنون لهذا المتجر بعد.',
   addMember: 'إضافة',
   removeMember: 'إزالة العضو',

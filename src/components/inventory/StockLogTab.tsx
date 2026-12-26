@@ -1,12 +1,14 @@
 import { Layers, Truck, User } from 'lucide-react';
-import { motion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import type { StockAdjustment } from '../../types';
 import { showDateTime } from '../../lib/formatDate';
+import { EmptyState } from '../shared/EmptyState';
 
 export interface InventoryStockLogTabProps {
   t: TFunction;
   adjustments: StockAdjustment[];
+  /** Left out while there is nothing to receive stock of. */
+  onReceiveStock?(): void;
 }
 
 /**
@@ -14,13 +16,13 @@ export interface InventoryStockLogTabProps {
  * reason, the resulting level, and who made it. The audit trail behind any
  * stock figure elsewhere in the app.
  */
-export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabProps) {
+export function InventoryStockLogTab({
+  t,
+  adjustments,
+  onReceiveStock,
+}: InventoryStockLogTabProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex-1 border border-border rounded-card bg-card shadow-2xs overflow-hidden flex flex-col"
-    >
+    <div className="flex-1 border border-border rounded-card bg-card shadow-2xs overflow-hidden flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
@@ -37,10 +39,16 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
             {adjustments.length === 0 ? (
               <tr>
                 <td colSpan={6}>
-                  <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-                    <Layers size={40} className="opacity-20" />
-                    <p className="text-xs">{t('inventory.noAdjustments')}</p>
-                  </div>
+                  <EmptyState
+                    icon={Layers}
+                    text={t('inventory.noAdjustments')}
+                    action={
+                      onReceiveStock && {
+                        label: t('inventory.receiveStock'),
+                        onClick: onReceiveStock,
+                      }
+                    }
+                  />
                 </td>
               </tr>
             ) : (
@@ -95,6 +103,6 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
           </tbody>
         </table>
       </div>
-    </motion.div>
+    </div>
   );
 }
