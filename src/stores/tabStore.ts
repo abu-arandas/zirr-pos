@@ -14,7 +14,12 @@ interface TabState {
     openedBy?: string | null;
   }) => Tab;
   /** Appends a round. Returns the updated tab, or null when it is not open. */
-  addRound: (tabId: string, items: HeldOrderItem[], addedBy?: string | null) => Tab | null;
+  addRound: (
+    tabId: string,
+    items: HeldOrderItem[],
+    addedBy?: string | null,
+    inKitchen?: boolean,
+  ) => Tab | null;
   /** Removes a round that was rung up in error. Returns the updated tab. */
   removeRound: (tabId: string, roundId: string) => Tab | null;
   /** Links or unlinks a customer on an open tab. */
@@ -62,7 +67,7 @@ export const useTabStore = create<TabState>()(
         return tab;
       },
 
-      addRound: (tabId, items, addedBy) => {
+      addRound: (tabId, items, addedBy, inKitchen = false) => {
         // An empty round is not a round. Recording one would put a timestamped
         // "nothing was ordered" entry on the bill and fire an empty kitchen
         // ticket behind it.
@@ -76,6 +81,7 @@ export const useTabStore = create<TabState>()(
           id: `round-${shortId()}`,
           createdAt: new Date().toISOString(),
           addedBy: addedBy ?? null,
+          inKitchen,
           items,
         };
         const updated: Tab = { ...tab, rounds: [...tab.rounds, round] };

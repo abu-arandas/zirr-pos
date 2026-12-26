@@ -59,6 +59,10 @@ interface CartPanelProps {
   /** Tabs still owing money on this terminal. */
   openTabCount: number;
   onOpenTabs: () => void;
+  /** The table this order is for. Its bill takes the order; nothing has to be paid here. */
+  servingTable: string | null;
+  onAddToTable: () => void;
+  onStopServing: () => void;
   /** Something about an earlier sale that still needs the operator, such as a receipt that did not print. */
   notice?: ReactNode;
 }
@@ -97,6 +101,9 @@ const CartPanel = ({
   onOpenHeldOrders,
   openTabCount,
   onOpenTabs,
+  servingTable,
+  onAddToTable,
+  onStopServing,
   notice,
 }: CartPanelProps) => {
   const { amount: fmtAmount } = useMoney();
@@ -151,8 +158,26 @@ const CartPanel = ({
     <aside
       id="cart-section"
       aria-label={t('register.checkout')}
-      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-80 border-s border-border bg-card"
+      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-[22.5rem] border-s border-border bg-card"
     >
+      {servingTable && (
+        <div
+          id="serving-table"
+          className="shrink-0 flex items-center justify-between gap-2 ps-3 pe-1 border-b border-border bg-primary/10 text-primary"
+        >
+          <span className="min-w-0 truncate text-sm font-semibold">
+            {t('register.servingTable', { name: servingTable })}
+          </span>
+          <button
+            onClick={onStopServing}
+            aria-label={t('register.stopServing', { name: servingTable })}
+            className="icon-btn text-primary hover:bg-primary/10"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
       {/* ── Customer Header ── */}
       <div id="cart-customer-header" className="shrink-0 p-3 border-b border-border">
         {activeCustomer ? (
@@ -353,7 +378,10 @@ const CartPanel = ({
       )}
 
       {/* ── Discount Section ── */}
-      <div id="cart-promos-box" className="shrink-0 px-3 py-2 space-y-1.5 border-t border-border">
+      <div
+        id="cart-promos-box"
+        className="empty:hidden shrink-0 px-3 py-2 space-y-1.5 border-t border-border"
+      >
         {/* Loyalty points offer */}
         {loyaltyEnabled &&
           activeCustomer &&
@@ -417,8 +445,8 @@ const CartPanel = ({
           </motion.div>
         )}
 
-        {/* Discount type buttons */}
-        {(discountType === 'none' || showPromoInput) && (
+        {/* Discount type buttons. A table's bill is paid at its full total, so an order for one has none. */}
+        {(discountType === 'none' || showPromoInput) && !servingTable && (
           <div className="flex items-center gap-1.5">
             {!showPromoInput ? (
               <>
@@ -544,25 +572,49 @@ const CartPanel = ({
           >
             <Trash2 size={18} />
           </button>
-          <button
-            id="hold-order-btn"
-            onClick={onHoldOrder}
-            disabled={cart.length === 0}
-            aria-label={t('register.holdOrder')}
-            className="h-main px-2.5 rounded-control transition-colors disabled:opacity-30 flex items-center gap-1.5 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <PauseCircle size={18} />
-            <span className="text-sm font-medium hidden sm:inline">{t('register.hold')}</span>
-          </button>
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            onClick={handleCheckoutClick}
-            disabled={cart.length === 0}
-            className="btn-primary btn-main flex-1"
-          >
-            <CreditCard size={18} />
-            <span>{t('register.checkout')}</span>
-          </motion.button>
+          {servingTable ? (
+            <>
+              <button
+                id="pay-now-btn"
+                onClick={handleCheckoutClick}
+                disabled={cart.length === 0}
+                className="btn-secondary h-main px-2.5"
+              >
+                {t('register.payNow')}
+              </button>
+              <motion.button
+                id="add-to-bill-btn"
+                whileTap={{ scale: 0.98 }}
+                onClick={onAddToTable}
+                disabled={cart.length === 0}
+                className="btn-primary btn-main px-2 flex-1"
+              >
+                {t('register.addToBill')}
+              </motion.button>
+            </>
+          ) : (
+            <>
+              <button
+                id="hold-order-btn"
+                onClick={onHoldOrder}
+                disabled={cart.length === 0}
+                aria-label={t('register.holdOrder')}
+                className="h-main px-2.5 rounded-control transition-colors disabled:opacity-30 flex items-center gap-1.5 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <PauseCircle size={18} />
+                <span className="text-sm font-medium hidden sm:inline">{t('register.hold')}</span>
+              </button>
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                onClick={handleCheckoutClick}
+                disabled={cart.length === 0}
+                className="btn-primary btn-main flex-1"
+              >
+                <CreditCard size={18} />
+                <span>{t('register.checkout')}</span>
+              </motion.button>
+            </>
+          )}
         </div>
 
         {/* Open tabs. Unlike held orders this is shown even at zero, because

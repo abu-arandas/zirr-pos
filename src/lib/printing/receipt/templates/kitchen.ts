@@ -1,6 +1,7 @@
 import { receiptT } from '../../receiptLanguage';
 import { escapeHtml as esc } from '../../../utils/formatting';
 import { itemLabel, itemModifierNames } from '../../lineItem';
+import { receiptNumber } from '../../../saleLabel';
 import { formatDateTime, resolveKitchenLayout } from '../../receiptFormat';
 import { ReceiptLayout, SaleTransaction, StoreSettings } from '../../../../types';
 
@@ -39,7 +40,7 @@ export function buildKitchenTicketHtml(
       ${S.storeName ? `<div class="center store-meta">${esc(settings.storeName)}</div>` : ''}
       <div class="divider"></div>
 
-      ${S.receiptNumber ? pair(`${receiptT('receiptCfg.tg_receiptNumber').toUpperCase()}:`, tx.id, true) : ''}
+      ${S.receiptNumber ? pair(`${receiptT('receiptCfg.tg_receiptNumber').toUpperCase()}:`, receiptNumber(tx), true) : ''}
       ${S.date ? pair(receiptT('history.date'), formatDateTime(d, L.dateFormat)) : ''}
       ${S.time ? pair(`${receiptT('receiptCfg.tg_time').toUpperCase()}:`, formatDateTime(d, L.timeFormat)) : ''}
       ${S.operator && tx.operatorName ? pair(receiptT('history.operator'), tx.operatorName) : ''}

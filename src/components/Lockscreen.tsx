@@ -42,6 +42,8 @@ export default function Lockscreen() {
   const { t } = useTranslation();
 
   const activeUsers = users.filter((u) => u.active);
+  // More names than fit under each other on a small till.
+  const inTwoColumns = activeUsers.length > 5;
 
   const lockout = selectedUser
     ? lockoutStatus(attempts, selectedUser.id, nowTick)
@@ -302,7 +304,9 @@ export default function Lockscreen() {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="w-full max-w-sm rounded-window bg-card border border-border shadow-xl overflow-hidden z-10"
+        className={`w-full rounded-window bg-card border border-border shadow-xl overflow-hidden z-10 ${
+          !selectedUser && inTwoColumns ? 'max-w-3xl' : 'max-w-md'
+        }`}
       >
         {users.length === 0 ? (
           <form
@@ -362,11 +366,13 @@ export default function Lockscreen() {
                 className="p-6"
               >
                 <h2 className="page-title mb-1 text-center">{t('lockscreen.selectUser')}</h2>
-                <p className="text-xs text-muted-foreground text-center mb-5">
+                <p className="text-sm text-muted-foreground text-center mb-5">
                   {t('lockscreen.selectUserSub')}
                 </p>
 
-                <div className="space-y-2">
+                <div
+                  className={`grid gap-2.5 max-h-[60vh] overflow-y-auto ${inTwoColumns ? 'sm:grid-cols-2' : ''}`}
+                >
                   {activeUsers.map((user, i) => {
                     return (
                       <motion.button
@@ -375,23 +381,21 @@ export default function Lockscreen() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.04 }}
                         onClick={() => setSelectedUser(user)}
-                        className="w-full flex items-center justify-between p-3 rounded-control border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-all group text-start"
+                        className="staff-name w-full flex items-center justify-between p-3 rounded-control border border-border bg-muted/30 hover:bg-muted/80 hover:border-foreground/20 transition-all group text-start"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="min-w-0 flex items-center gap-3">
                           {/* Avatar */}
-                          <div className="size-9 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
+                          <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
                             {getInitials(user.name)}
                           </div>
-                          <div>
-                            <p className="text-foreground text-xs font-semibold leading-tight">
-                              {user.name}
-                            </p>
+                          <div className="min-w-0">
+                            <p className="text-lg font-semibold leading-tight">{user.name}</p>
                             <span className="badge mt-1">{t(`storeAdmin.role_${user.role}`)}</span>
                           </div>
                         </div>
                         <ChevronRight
-                          size={15}
-                          className="text-muted-foreground group-hover:text-foreground transition-colors rtl:rotate-180"
+                          size={20}
+                          className="shrink-0 text-muted-foreground group-hover:text-foreground transition-colors rtl:rotate-180"
                         />
                       </motion.button>
                     );
@@ -409,30 +413,30 @@ export default function Lockscreen() {
                 className="p-6"
               >
                 {/* Back + user info */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between gap-3 mb-5">
                   <button
                     onClick={handleBackToUsers}
-                    className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs font-medium transition-colors p-1.5 rounded-control hover:bg-muted"
+                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors px-2 rounded-control hover:bg-muted"
                     aria-label={t('lockscreen.back')}
                   >
-                    <ArrowLeft size={13} className="rtl:rotate-180" />
+                    <ArrowLeft size={16} className="rtl:rotate-180" />
                     <span>{t('lockscreen.back')}</span>
                   </button>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     <div className="text-end">
-                      <p className="text-foreground text-xs font-semibold">{selectedUser.name}</p>
+                      <p className="text-lg font-semibold leading-tight">{selectedUser.name}</p>
                       <span className="badge mt-0.5">
                         {t(`storeAdmin.role_${selectedUser.role}`)}
                       </span>
                     </div>
-                    <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs shrink-0">
+                    <div className="size-12 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-base shrink-0">
                       {getInitials(selectedUser.name)}
                     </div>
                   </div>
                 </div>
 
                 {/* PIN dots */}
-                <div className="flex flex-col items-center mb-6">
+                <div className="flex flex-col items-center min-h-12 mb-3">
                   <span className="sr-only" role="status">
                     {t('lockscreen.pinProgress', { count: pin.length })}
                   </span>
@@ -449,7 +453,7 @@ export default function Lockscreen() {
                           scale: pin.length > idx ? 1.05 : 0.9,
                         }}
                         transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                        className={`size-3.5 rounded-full border transition-all duration-150 ${
+                        className={`size-4 rounded-full border transition-all duration-150 ${
                           error
                             ? 'bg-bad border-bad'
                             : pin.length > idx
@@ -492,7 +496,6 @@ export default function Lockscreen() {
                   )}
                 </div>
 
-                {/* Keypad — Apple/Linear circular minimalist keys */}
                 <div className="grid grid-cols-3 gap-3 justify-items-center">
                   {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
                     <motion.button
@@ -501,7 +504,7 @@ export default function Lockscreen() {
                       onClick={() => handleKeyPress(num)}
                       disabled={lockout.locked}
                       whileTap={{ scale: 0.92 }}
-                      className="size-key rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+                      className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
                     >
                       {num}
                     </motion.button>
@@ -511,7 +514,7 @@ export default function Lockscreen() {
                     onClick={handleClear}
                     disabled={lockout.locked}
                     whileTap={{ scale: 0.92 }}
-                    className="size-key rounded-full text-muted-foreground hover:text-bad hover:bg-bad/10 text-xs font-medium transition-colors disabled:opacity-30 flex items-center justify-center"
+                    className="size-pin rounded-full text-muted-foreground hover:text-bad hover:bg-bad/10 text-sm font-medium transition-colors disabled:opacity-30 flex items-center justify-center"
                   >
                     {t('lockscreen.clear')}
                   </motion.button>
@@ -521,7 +524,7 @@ export default function Lockscreen() {
                     disabled={lockout.locked}
                     onClick={() => handleKeyPress('0')}
                     whileTap={{ scale: 0.92 }}
-                    className="size-key rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-2xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
+                    className="size-pin rounded-full bg-muted/40 hover:bg-muted active:bg-foreground/10 border border-border text-foreground text-3xl font-medium transition-colors disabled:opacity-30 flex items-center justify-center select-none shadow-2xs"
                   >
                     0
                   </motion.button>
@@ -531,9 +534,9 @@ export default function Lockscreen() {
                     disabled={lockout.locked}
                     whileTap={{ scale: 0.92 }}
                     aria-label={t('lockscreen.backspace')}
-                    className="size-key rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
+                    className="size-pin rounded-full text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors disabled:opacity-30 flex items-center justify-center"
                   >
-                    <Delete size={17} />
+                    <Delete size={24} />
                   </motion.button>
                 </div>
               </motion.div>

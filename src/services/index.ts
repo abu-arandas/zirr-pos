@@ -22,8 +22,10 @@ export type { CommitSaleResult, CommittedSale } from './saleService';
 export { commitRefund } from './refundService';
 export type { CommittedRefund } from './refundService';
 
-export { settleTab } from './tabService';
+export { addRound, addToTable, settleTab } from './tabService';
 export type { SettleTabError, SettleTabRequest, SettleTabResult } from './tabService';
+
+export { roundForPrinting } from './kitchenService';
 
 export { adjustStock, receivePurchaseOrder } from './stockService';
 export type {

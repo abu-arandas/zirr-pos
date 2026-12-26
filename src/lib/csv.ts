@@ -67,5 +67,7 @@ export function transactionsToCsvRows(
     payment_method: t.paymentMethod,
     customer: t.customerName ?? '',
     operator: t.operatorName ?? '',
+    // Last, so that a sheet built on the older export still finds every column where it was.
+    number: t.saleNumber ?? '',
   }));
 }

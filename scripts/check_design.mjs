@@ -5,7 +5,8 @@
 //   * what is pressed or typed in is 44, 56 or 64 pixels high (`h-touch`, `-main`, `-key`), never less than 44;
 //   * a heading is a `page-title` or a `section-title`; text is Rubik, up to semibold, in the case it was
 //     written in and without spread letters, which pull Arabic words apart;
-//   * no text under 12 pixels.
+//   * no text under 12 pixels;
+//   * class names put together from parts keep the space between them.
 //
 // Run from the project root:   node scripts/check_design.mjs
 //
@@ -85,6 +86,12 @@ for (const file of files) {
 
   if (!file.endsWith('.tsx')) continue;
 
+  // `w-full${extra}` makes one long name that means nothing, and both classes are lost without a word.
+  for (const match of source.matchAll(/className=\{`([^`]*)/g)) {
+    const joined = /[\w\])]\$\{|\}[\w[]/.exec(withoutCode(match[1]));
+    if (joined) report(match.index, 'class names that run together: put a space beside ${');
+  }
+
   refuse(
     `(?:${PAINTS})-(?:${HUES})-\\d+(?:/[\\d.]+)?`,
     'use primary, good, warn, bad or a neutral',
@@ -134,6 +141,18 @@ function withoutComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*$/gm, (comment) =>
     comment.replace(/[^\n]/g, ' '),
   );
+}
+
+/** A template with what is inside each `${…}` blanked out, so that only its own text is left. */
+function withoutCode(template) {
+  let depth = 0;
+  return [...template]
+    .map((character, i) => {
+      if (character === '{' && (depth > 0 || template[i - 1] === '$')) return depth++ ? ' ' : '{';
+      if (character === '}' && depth > 0) return --depth ? ' ' : '}';
+      return depth > 0 ? ' ' : character;
+    })
+    .join('');
 }
 
 /** Everything from `<button` to the `>` that ends it, however its classes are put together. */

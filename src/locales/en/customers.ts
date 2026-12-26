@@ -1,7 +1,6 @@
 export const customers = {
   customerLoyaltyCrm: 'Customers',
-  manageCustomerAccounts:
-    'Manage customer accounts, verify loyalty metrics, and reward returning patrons.',
+  manageCustomerAccounts: 'Who your customers are, what they spend, and when they last came',
   newCustomer: 'New customer',
   searchCrm: 'Search by name, phone number or email...',
   alphabetical: 'Alphabetical',
@@ -21,7 +20,6 @@ export const customers = {
   noLinkedSales: 'No linked sales on file',
   completed: 'Completed',
   refunded: 'Refunded',
-  crmProfileOffline: 'No customer selected',
   selectClientCard: 'Pick a customer from the list to see their points and purchases.',
   editCustomerRecord: 'Edit customer record',
   registerNewCustomer: 'Register new customer',
@@ -39,4 +37,13 @@ export const customers = {
   namePlaceholder: 'e.g. Sara Haddad',
   phonePlaceholder: 'e.g. 0791234567',
   emailPlaceholder: 'e.g. sara@example.com',
+  lastVisit: 'Last visit',
+  never: 'Not yet',
+  glance: 'At a glance',
+  inTheBook: 'Customers',
+  cameThisMonth: 'Came in the last 30 days',
+  pointsToSpend: 'Points not used yet',
+  worth: 'worth {{amount}}',
+  bestCustomers: 'Best customers',
+  notSeen: 'Not seen for 30 days',
 };

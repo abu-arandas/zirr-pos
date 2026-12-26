@@ -28,6 +28,7 @@ export default function Dashboard() {
     setRange,
     rangeTxns,
     kpis,
+    drawer,
     salesTrendData,
     topProductsData,
     categoryShareData,
@@ -51,8 +52,8 @@ export default function Dashboard() {
         cloudLive={cloudLive}
       />
 
-      <div id="dashboard-content" className="flex-1 overflow-y-auto space-y-6 pe-1 pb-6">
-        <KpiRow kpis={kpis} currency={settings.currency} />
+      <div id="dashboard-content" className="flex-1 overflow-y-auto space-y-4 pe-1 pb-6">
+        <KpiRow kpis={kpis} drawer={drawer} currency={settings.currency} />
 
         <SalesTrendChart data={salesTrendData} currency={settings.currency} />
 

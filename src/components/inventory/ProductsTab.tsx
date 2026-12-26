@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -10,6 +11,7 @@ import {
 import { motion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import type { Category, Product, StoreSettings } from '../../types';
+import { categoryTone } from '../../lib/categoryColor';
 import { askConfirmation } from '../../lib/utils/ui';
 import { safeImageUrl } from '../../lib/imageUrl';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -33,7 +35,8 @@ export interface InventoryProductsTabProps {
   sortOrder: 'asc' | 'desc';
   sortedAndFilteredProducts: Product[];
   onToggleSort(field: ProductSortField): void;
-  getProductCategoryName(catId: string): string;
+  /** The product open in the panel beside the list. */
+  editingId: string | null;
   onEditProduct(product: Product): void;
   onDeleteProduct(id: string): void;
 }
@@ -57,18 +60,19 @@ export function InventoryProductsTab({
   sortOrder,
   sortedAndFilteredProducts,
   onToggleSort,
-  getProductCategoryName,
+  editingId,
   onEditProduct,
   onDeleteProduct,
 }: InventoryProductsTabProps) {
   const { amount: fmtAmount } = useMoney();
 
   const showProductImages = useSettingsStore((s) => s.showProductImages);
+  const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex-1 flex flex-col overflow-hidden"
+      className="@container flex-1 min-w-0 flex flex-col overflow-hidden"
     >
       {/* Filter Bar */}
       <div
@@ -152,10 +156,10 @@ export function InventoryProductsTab({
         <div className="flex-1 overflow-y-auto">
           <table id="inventory-table" className="w-full text-start border-collapse table-fixed">
             <thead>
-              <tr className="label bg-muted/70 border-b border-border sticky top-0 z-10 backdrop-blur-xs">
-                <th className="py-3 px-4 w-1/4">{t('inventory.productDetails')}</th>
+              <tr className="label bg-muted border-b border-border sticky top-0 z-10">
+                <th className="py-3 px-4 text-start">{t('inventory.productDetails')}</th>
                 <th
-                  className="p-3 w-1/8"
+                  className="p-3 w-28 @max-4xl:hidden"
                   aria-sort={
                     sortBy === 'sku'
                       ? sortOrder === 'asc'
@@ -171,9 +175,11 @@ export function InventoryProductsTab({
                     {t('inventory.sku')} <ArrowUpDown size={11} />
                   </button>
                 </th>
-                <th className="p-3 w-1/6">{t('inventory.category').replace(':', '')}</th>
+                <th className="p-3 w-36 text-start @max-2xl:hidden">
+                  {t('inventory.category').replace(':', '')}
+                </th>
                 <th
-                  className="p-3 w-1/8 text-end"
+                  className="p-3 w-28 text-end"
                   aria-sort={
                     sortBy === 'price'
                       ? sortOrder === 'asc'
@@ -189,10 +195,10 @@ export function InventoryProductsTab({
                     {t('inventory.price')} <ArrowUpDown size={11} />
                   </button>
                 </th>
-                <th className="p-3 w-1/8 text-end">{t('inventory.cost')}</th>
-                <th className="p-3 w-1/8 text-end">{t('inventory.margin')}</th>
+                <th className="p-3 w-28 text-end @max-2xl:hidden">{t('inventory.cost')}</th>
+                <th className="p-3 w-20 text-end @max-4xl:hidden">{t('inventory.margin')}</th>
                 <th
-                  className="py-3 px-4 w-1/6 text-center"
+                  className="py-3 px-2 w-24 text-center"
                   aria-sort={
                     sortBy === 'stock'
                       ? sortOrder === 'asc'
@@ -211,7 +217,7 @@ export function InventoryProductsTab({
                 <th className="p-3 w-28 text-center">{t('inventory.actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border text-xs text-foreground">
+            <tbody className="divide-y divide-border text-sm text-foreground">
               {sortedAndFilteredProducts.length === 0 ? (
                 <tr>
                   <td colSpan={8}>
@@ -231,45 +237,60 @@ export function InventoryProductsTab({
                     <tr
                       key={prod.id}
                       id={`inventory-row-${prod.id}`}
-                      className={`hover:bg-muted/40 transition-colors group ${isOut ? 'bg-bad/5' : isLow ? 'bg-warn/5' : ''}`}
+                      // The whole row opens the product. The pencil does the same for a keyboard.
+                      onClick={() => onEditProduct(prod)}
+                      className={`h-16 cursor-pointer transition-colors ${
+                        prod.id === editingId
+                          ? 'bg-primary/10'
+                          : `hover:bg-muted/40 ${isOut ? 'bg-bad/5' : isLow ? 'bg-warn/5' : ''}`
+                      }`}
                     >
-                      <td className="py-2.5 px-4 flex items-center gap-3 truncate">
-                        {showProductImages && (
-                          <div className="size-8 rounded-control bg-muted border border-border/50 overflow-hidden shrink-0 flex items-center justify-center">
-                            {safeImageUrl(prod.image) ? (
-                              <img
-                                src={safeImageUrl(prod.image)}
-                                alt={prod.name}
-                                className="size-full object-cover"
-                                referrerPolicy="no-referrer"
-                              />
-                            ) : (
-                              <ImageIcon className="text-muted-foreground" size={16} />
-                            )}
+                      <td className="px-4">
+                        <div className="flex items-center gap-3">
+                          {showProductImages && (
+                            <div className="size-10 rounded-control bg-muted border border-border/50 overflow-hidden shrink-0 flex items-center justify-center">
+                              {safeImageUrl(prod.image) ? (
+                                <img
+                                  src={safeImageUrl(prod.image)}
+                                  alt={prod.name}
+                                  className="size-full object-cover"
+                                  referrerPolicy="no-referrer"
+                                />
+                              ) : (
+                                <ImageIcon className="text-muted-foreground" size={16} />
+                              )}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <span className="font-semibold block truncate">{prod.name}</span>
+                            <span className="text-xs text-muted-foreground block truncate mt-0.5">
+                              <span className="@4xl:hidden">{prod.sku} · </span>
+                              {t('inventory.thresholdAlert')}: {prod.minStock}
+                            </span>
                           </div>
-                        )}
-                        <div className="truncate">
-                          <span className="font-medium block truncate text-foreground text-xs">
-                            {prod.name}
-                          </span>
-                          <span className="text-xs text-muted-foreground block mt-0.5">
-                            {t('inventory.thresholdAlert')}: {prod.minStock}
-                          </span>
                         </div>
                       </td>
-                      <td className="p-3 text-xs truncate text-muted-foreground">{prod.sku}</td>
-                      <td className="p-3">
-                        <span className="badge">{getProductCategoryName(prod.category)}</span>
+                      <td className="p-3 truncate text-muted-foreground @max-4xl:hidden">
+                        {prod.sku}
+                      </td>
+                      <td className="p-3 @max-2xl:hidden">
+                        <span
+                          className={`badge ${categoryTone(categoryById.get(prod.category)?.color)} max-w-full`}
+                        >
+                          <span className="truncate">
+                            {categoryById.get(prod.category)?.name ?? t('inventory.noCategory')}
+                          </span>
+                        </span>
                       </td>
                       <td className="p-3 font-semibold text-foreground text-end num">
                         {settings.currency}
                         {fmtAmount(prod.price)}
                       </td>
-                      <td className="p-3 text-muted-foreground text-end num">
+                      <td className="p-3 text-muted-foreground text-end num @max-2xl:hidden">
                         {settings.currency}
                         {fmtAmount(prod.cost)}
                       </td>
-                      <td className="p-3 text-end font-medium">
+                      <td className="p-3 text-end font-medium @max-4xl:hidden">
                         <span className={margin >= 50 ? 'text-good' : 'text-muted-foreground'}>
                           {margin.toFixed(0)}%
                         </span>
@@ -284,7 +305,7 @@ export function InventoryProductsTab({
                           </div>
                         </div>
                       </td>
-                      <td className="px-2">
+                      <td className="px-2" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-center">
                           <button
                             onClick={() => onEditProduct(prod)}

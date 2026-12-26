@@ -19,6 +19,7 @@ interface ProductState {
   reorderProducts: (activeId: string, overId: string) => void;
 
   handleAddCategory: (name: string, color: string) => Category;
+  handleUpdateCategory: (category: Category) => void;
   handleDeleteCategory: (id: string) => boolean;
 }
 
@@ -84,6 +85,12 @@ export const useProductStore = create<ProductState>()(
         };
         set({ categories: [...get().categories, newCat] });
         return newCat;
+      },
+
+      handleUpdateCategory: (updated) => {
+        set({
+          categories: get().categories.map((c) => (c.id === updated.id ? updated : c)),
+        });
       },
 
       handleDeleteCategory: (id) => {

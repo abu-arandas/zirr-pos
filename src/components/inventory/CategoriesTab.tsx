@@ -1,6 +1,7 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Edit2, Plus, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { TFunction } from 'i18next';
+import { categoryTone } from '../../lib/categoryColor';
 import type { Category, Product } from '../../types';
 import { askConfirmation } from '../../lib/utils/ui';
 
@@ -9,18 +10,21 @@ export interface InventoryCategoriesTabProps {
   products: Product[];
   categories: Category[];
   onAddCategory(): void;
+  onEditCategory(category: Category): void;
   onDeleteCategory(id: string): void;
 }
 
 /**
- * Inventory's categories tab: every category with the number of products
- * filed under it, and the controls to add or delete one.
+ * Inventory's categories tab: every category in the colour its products have on
+ * the register, with how many there are, and the controls to add, change or
+ * delete one.
  */
 export function InventoryCategoriesTab({
   t,
   products,
   categories,
   onAddCategory,
+  onEditCategory,
   onDeleteCategory,
 }: InventoryCategoriesTabProps) {
   return (
@@ -28,31 +32,30 @@ export function InventoryCategoriesTab({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       id="categories-tab-content"
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 overflow-y-auto pb-6"
+      className="flex-1 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start gap-3 overflow-y-auto pb-6"
     >
-      {/* Inline Add Category Card */}
-      <button
-        type="button"
-        className="border border-dashed border-border rounded-control p-5 bg-card/40 flex flex-col justify-center items-center gap-3 cursor-pointer hover:border-foreground/40 hover:bg-muted/30 transition-colors group min-h-[140px]"
-        onClick={() => onAddCategory()}
-      >
-        <div className="size-10 rounded-card bg-muted text-foreground flex items-center justify-center group-hover:scale-105 transition-transform">
-          <Plus size={20} />
-        </div>
-        <span className="font-medium text-xs text-foreground">{t('inventory.addCategory')}</span>
-      </button>
-
       {categories.map((cat) => {
         const productCount = products.filter((p) => p.category === cat.id).length;
         return (
           <div
             key={cat.id}
             id={`cat-card-${cat.id}`}
-            className="bg-card border border-border rounded-card p-4 flex flex-col justify-between hover:border-foreground/20 transition-colors shadow-2xs min-h-[140px]"
+            className={`tinted ${categoryTone(cat.color)} rounded-card p-3 min-h-28 flex flex-col justify-between`}
           >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="badge">{cat.name}</span>
+            <p className="tone-text font-semibold">{cat.name}</p>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-foreground">
+                {t('inventory.productCount', { count: productCount })}
+              </span>
+              <span className="flex">
+                <button
+                  id={`edit-cat-${cat.id}`}
+                  onClick={() => onEditCategory(cat)}
+                  aria-label={t('inventory.editCategory')}
+                  className="icon-btn hover:text-foreground hover:bg-muted"
+                >
+                  <Edit2 size={14} />
+                </button>
                 <button
                   id={`del-cat-${cat.id}`}
                   disabled={productCount > 0}
@@ -73,21 +76,20 @@ export function InventoryCategoriesTab({
                 >
                   <Trash2 size={14} />
                 </button>
-              </div>
-              <p className="text-xs text-muted-foreground">{t('common.id', { id: cat.id })}</p>
-            </div>
-
-            <div className="flex justify-between items-center pt-3 mt-3 border-t border-border">
-              <span className="text-xs text-muted-foreground font-normal">
-                {t('inventory.linkedProducts')}
-              </span>
-              <span className="text-foreground font-medium text-xs bg-muted px-2 py-0.5 rounded-control">
-                {productCount}
               </span>
             </div>
           </div>
         );
       })}
+
+      <button
+        type="button"
+        className="border border-dashed border-border rounded-card min-h-28 flex flex-col justify-center items-center gap-2 text-sm font-medium hover:border-foreground/40 hover:bg-muted/30 transition-colors"
+        onClick={() => onAddCategory()}
+      >
+        <Plus size={20} />
+        {t('inventory.addCategory')}
+      </button>
     </motion.div>
   );
 }

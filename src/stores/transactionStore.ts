@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { SaleTransaction, RefundedItem } from '../types';
 import { idbStorage } from '../lib/idbStorage';
+import { FIRST_SALE_NUMBER, nextSaleNumber } from '../lib/saleLabel';
 import { deleteTransactionsCloudIfEnabled } from '../lib/sync';
 
 /**
@@ -18,6 +19,17 @@ export interface RefundPatch {
 
 interface TransactionState {
   transactions: SaleTransaction[];
+  /**
+   * What the next sale is called. Kept beside the sales rather than worked out from them, so that deleting the
+   * last one does not give its number to somebody else's receipt.
+   */
+  nextNumber: number;
+  /** Gives out the next sale number. */
+  takeSaleNumber: () => number;
+  /**
+   * Replaces the sales, as a pull from the cloud or a restored backup does. A sale that comes back without its
+   * number keeps the one this till gave it: a cloud from before there were numbers has nowhere to put them.
+   */
   setTransactions: (transactions: SaleTransaction[]) => void;
   addTransaction: (transaction: SaleTransaction) => void;
   applyRefund: (id: string, patch: RefundPatch) => void;
@@ -32,8 +44,22 @@ export const useTransactionStore = create<TransactionState>()(
   persist(
     (set, get) => ({
       transactions: [],
+      nextNumber: FIRST_SALE_NUMBER,
 
-      setTransactions: (transactions) => set({ transactions }),
+      takeSaleNumber: () => {
+        const { nextNumber } = get();
+        set({ nextNumber: nextNumber + 1 });
+        return nextNumber;
+      },
+
+      setTransactions: (incoming) => {
+        const known = new Map(get().transactions.map((sale) => [sale.id, sale.saleNumber]));
+        const transactions = incoming.map((sale) => {
+          const saleNumber = sale.saleNumber ?? known.get(sale.id);
+          return saleNumber === sale.saleNumber ? sale : { ...sale, saleNumber };
+        });
+        set({ transactions, nextNumber: nextSaleNumber(get().nextNumber, transactions) });
+      },
 
       addTransaction: (transaction) => {
         set({ transactions: [transaction, ...get().transactions] });

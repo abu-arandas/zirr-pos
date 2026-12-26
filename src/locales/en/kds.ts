@@ -1,6 +1,6 @@
 export const kds = {
   title: 'Kitchen',
-  subtitle: 'Live ticket management, timer countdowns & station routing',
+  subtitle: 'Orders to cook, the oldest first',
   all: 'All',
   new: 'New',
   cooking: 'Cooking',

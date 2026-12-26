@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { Layers, Plus, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import type { ProductVariant, StoreSettings, VariantType } from '../../types';
+import type { ProductVariant, VariantType } from '../../types';
 import { shortId } from '../../lib/utils/ids';
 import {
   MAX_VARIANTS_PER_PRODUCT,
@@ -13,7 +13,6 @@ import { useMoney } from '../../lib/useMoney';
 
 export interface VariantsEditorProps {
   t: TFunction;
-  settings: StoreSettings;
   /** The product's own SKU, used to seed each generated variant's SKU. */
   baseSku: string;
   variantTypes: VariantType[];
@@ -36,7 +35,6 @@ const skuSuffix = (index: number) => String(index + 1).padStart(2, '0');
  */
 export function VariantsEditor({
   t,
-  settings,
   baseSku,
   variantTypes,
   variants,
@@ -170,7 +168,7 @@ export function VariantsEditor({
                 placeholder={t('inventory.variantTypeNamePlaceholder')}
                 value={type.name}
                 onChange={(e) => renameType(type.id, e.target.value)}
-                className="field flex-1"
+                className="field min-w-0 flex-1"
               />
               <button
                 type="button"
@@ -243,92 +241,79 @@ export function VariantsEditor({
               {t('inventory.variantLimitReached', { count: MAX_VARIANTS_PER_PRODUCT })}
             </p>
           )}
-          <div className="overflow-x-auto rounded-card border border-border">
-            <table className="w-full text-xs">
-              <thead className="bg-muted/50 border-b border-border">
-                <tr className="label">
-                  <th className="text-start font-medium px-3 py-2">
-                    {t('inventory.productDetails')}
-                  </th>
-                  <th className="text-start font-medium px-3 py-2">{t('inventory.sku')}</th>
-                  <th className="text-start font-medium px-3 py-2">
-                    {t('inventory.price')} ({settings.currency.trim()})
-                  </th>
-                  <th className="text-start font-medium px-3 py-2">
-                    {t('inventory.cost')} ({settings.currency.trim()})
-                  </th>
-                  <th className="text-start font-medium px-3 py-2">{t('inventory.stock')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/50">
-                {variants.map((variant) => {
-                  const label = variantLabel({ variantTypes }, variant);
-                  return (
-                    <tr key={variant.id} className="hover:bg-muted/30">
-                      <td className="px-3 py-1.5 font-medium text-foreground whitespace-nowrap">
-                        {label || t('inventory.variantUnnamed')}
-                      </td>
-                      <td className="px-3 py-1.5">
-                        <input
-                          type="text"
-                          aria-label={`${t('inventory.sku')} — ${label}`}
-                          value={variant.sku}
-                          onChange={(e) => updateVariant(variant.id, { sku: e.target.value })}
-                          className="field w-28"
-                        />
-                      </td>
-                      <td className="px-3 py-1.5">
-                        <input
-                          type="number"
-                          step={moneyStep}
-                          min="0"
-                          aria-label={`${t('inventory.price')} — ${label}`}
-                          placeholder={t('inventory.variantInherits')}
-                          value={variant.price ?? ''}
-                          onChange={(e) =>
-                            updateVariant(variant.id, {
-                              price: e.target.value === '' ? undefined : Number(e.target.value),
-                            })
-                          }
-                          className="field w-20"
-                        />
-                      </td>
-                      <td className="px-3 py-1.5">
-                        <input
-                          type="number"
-                          step={moneyStep}
-                          min="0"
-                          aria-label={`${t('inventory.cost')} — ${label}`}
-                          placeholder={t('inventory.variantInherits')}
-                          value={variant.cost ?? ''}
-                          onChange={(e) =>
-                            updateVariant(variant.id, {
-                              cost: e.target.value === '' ? undefined : Number(e.target.value),
-                            })
-                          }
-                          className="field w-20"
-                        />
-                      </td>
-                      <td className="px-3 py-1.5">
-                        <input
-                          type="number"
-                          min="0"
-                          aria-label={`${t('inventory.stock')} — ${label}`}
-                          value={variant.stock}
-                          onChange={(e) =>
-                            updateVariant(variant.id, {
-                              stock: Math.max(0, Math.trunc(Number(e.target.value) || 0)),
-                            })
-                          }
-                          className="field w-16"
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {/* One block for each, not a table: the panel beside the list is too narrow for five columns. */}
+          <ul className="rounded-card border border-border divide-y divide-border">
+            {variants.map((variant) => {
+              const label = variantLabel({ variantTypes }, variant);
+              return (
+                <li key={variant.id} className="p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-sm font-semibold">
+                      {label || t('inventory.variantUnnamed')}
+                    </span>
+                    <input
+                      type="text"
+                      aria-label={`${t('inventory.sku')} — ${label}`}
+                      value={variant.sku}
+                      onChange={(e) => updateVariant(variant.id, { sku: e.target.value })}
+                      className="field w-40"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="block">
+                      <span className="label block mb-1">{t('inventory.price')}</span>
+                      <input
+                        type="number"
+                        step={moneyStep}
+                        min="0"
+                        aria-label={`${t('inventory.price')} — ${label}`}
+                        placeholder={t('inventory.variantInherits')}
+                        value={variant.price ?? ''}
+                        onChange={(e) =>
+                          updateVariant(variant.id, {
+                            price: e.target.value === '' ? undefined : Number(e.target.value),
+                          })
+                        }
+                        className="field w-full"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="label block mb-1">{t('inventory.cost')}</span>
+                      <input
+                        type="number"
+                        step={moneyStep}
+                        min="0"
+                        aria-label={`${t('inventory.cost')} — ${label}`}
+                        placeholder={t('inventory.variantInherits')}
+                        value={variant.cost ?? ''}
+                        onChange={(e) =>
+                          updateVariant(variant.id, {
+                            cost: e.target.value === '' ? undefined : Number(e.target.value),
+                          })
+                        }
+                        className="field w-full"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="label block mb-1">{t('inventory.stock')}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        aria-label={`${t('inventory.stock')} — ${label}`}
+                        value={variant.stock}
+                        onChange={(e) =>
+                          updateVariant(variant.id, {
+                            stock: Math.max(0, Math.trunc(Number(e.target.value) || 0)),
+                          })
+                        }
+                        className="field w-full"
+                      />
+                    </label>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>

@@ -61,6 +61,11 @@ export function tabItems(tab: Pick<Tab, 'rounds'>): HeldOrderItem[] {
   return [...merged.values()];
 }
 
+/** The bill a table is running up, while there is one. */
+export function tabOfTable(tabs: Tab[], tableId: string): Tab | undefined {
+  return tabs.find((tab) => tab.tableId === tableId && tab.status === 'open');
+}
+
 /** Units on the tab across every round. */
 export function tabUnitCount(tab: Pick<Tab, 'rounds'>): number {
   return tab.rounds.reduce(

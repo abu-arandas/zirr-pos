@@ -7,7 +7,10 @@
 //   * a refund comes out of the shift that paid it, and a closed shift never changes;
 //   * a sale that is brought back is the same sale, at today's prices and stock;
 //   * Undo puts back exactly what was taken off, and never more than there is;
-//   * cash is read the way it was keyed in, and Exact always pays the bill without change.
+//   * cash is read the way it was keyed in, and Exact always pays the bill without change;
+//   * a sale's number is its own for good;
+//   * what a table orders is on its bill once, and in the kitchen once;
+//   * a drawer counted by note and coin comes to what is in it.
 //
 // Run from the project root:   node scripts/check_money.mjs
 //
@@ -56,11 +59,16 @@ before(async () => {
     'components/register/restoreSale',
     'components/register/useRegisterCart',
     'lib/cashPad',
+    'lib/businessProfile',
     'lib/checkout',
+    'lib/customerStats',
+    'lib/denominations',
     'lib/money',
     'lib/payments',
     'lib/pricing',
     'lib/refunds',
+    'lib/regions',
+    'lib/saleLabel',
     'lib/shiftReport',
     'lib/tabs',
     'services/refundService',
@@ -68,11 +76,13 @@ before(async () => {
     'services/tabService',
     'stores/authStore',
     'stores/customerStore',
+    'stores/kdsStore',
     'stores/productStore',
     'stores/saleStore',
     'stores/settingsStore',
     'stores/shiftStore',
     'stores/tabStore',
+    'stores/tableStore',
     'stores/transactionStore',
   ]) {
     Object.assign(app, await server.ssrLoadModule(`/src/${file}.ts`));
@@ -117,6 +127,9 @@ const sell = (extra) => {
 
 beforeEach(() => {
   app.useSettingsStore.setState({ settings: settingsFor('JOD') });
+  app.useSettingsStore.setState({ businessProfile: app.profileFromTemplate('general-retail') });
+  app.useKdsStore.setState({ tickets: [] });
+  app.useTableStore.setState({ tables: [] });
   app.useProductStore.setState({
     products: [{ id: 'a', name: 'Coffee', price: 10, cost: 2, stock: 1000, category: 'c' }],
   });
@@ -545,4 +558,144 @@ test('Exact pays the bill to the last fil, without change', () => {
     assert.equal(result.transaction.cashChange, 0);
     assert.equal(result.transaction.cashPaid, result.transaction.total);
   }
+});
+
+test('a sale keeps its number, and no other sale gets it', () => {
+  const numbers = () => app.useTransactionStore.getState().transactions.map((t) => t.saleNumber);
+  const first = sell().saleNumber;
+  assert.ok(first >= app.FIRST_SALE_NUMBER);
+  const refused = checkout({ cartItems: [{ ...coffee, quantity: 5_000 }], cashPaidText: '99999' });
+  assert.equal(app.commitSale(refused).success, false);
+  const second = sell();
+  assert.equal(second.saleNumber, first + 1, 'a refused sale uses up no number');
+
+  // A cloud from before sales had numbers sends them back without.
+  const store = app.useTransactionStore.getState();
+  store.setTransactions(store.transactions.map((sale) => ({ ...sale, saleNumber: undefined })));
+  assert.deepEqual(numbers(), [first + 1, first]);
+
+  app.useTransactionStore.setState({ transactions: [] });
+  assert.equal(sell().saleNumber, first + 2, 'a number is not given out again after a deletion');
+
+  // Another till, or a backup, may be ahead of this one.
+  store.setTransactions([{ ...second, id: 'elsewhere', saleNumber: first + 500 }]);
+  assert.equal(sell().saleNumber, first + 501);
+});
+
+test('a sale is called by its number, and an old one by its code', () => {
+  assert.equal(app.saleLabel({ id: 'TX-ABCDEFGH-1234', saleNumber: 1042 }), '1042');
+  assert.equal(app.receiptNumber({ id: 'TX-ABCDEFGH-1234' }), 'TX-ABCDEFGH-1234');
+  assert.equal(app.saleLabel({ id: 'TX-ABCDEFGH-1234' }), 'TX-ABCDEFGH');
+});
+
+test('what a table orders is on its bill once, and in the kitchen once', () => {
+  const stations = app.useSettingsStore.getState().kitchenStations;
+  app.useSettingsStore.setState({
+    businessProfile: app.legacyProfile(),
+    kitchenStations:
+      stations.length > 0 ? stations : [{ id: 's', name: 'Kitchen', categoryIds: ['c'] }],
+  });
+  const table = { id: 't1', name: 'T1', seats: 4, section: 'Main', status: 'available' };
+  app.useTableStore.setState({ tables: [table] });
+  const by = { addedBy: 'Ehab', customer: null };
+  const tableNow = () => app.useTableStore.getState().tables[0];
+  const cooked = () =>
+    app.useKdsStore
+      .getState()
+      .tickets.flatMap((ticket) => ticket.items)
+      .reduce((sum, item) => sum + item.quantity, 0);
+
+  assert.equal(app.addToTable(table, [], by), null, 'nothing ordered opens no bill');
+  const tab = app.addToTable(table, [{ ...coffee, quantity: 2 }], by);
+  assert.equal(tableNow().status, 'occupied');
+  assert.equal(app.addToTable(table, [{ ...coffee, quantity: 1 }], by).id, tab.id, 'one bill');
+  assert.equal(cooked(), 3, 'the kitchen hears of each round when it is ordered');
+
+  const live = app.tabOfTable(app.useTabStore.getState().tabs, table.id);
+  const shown = app.tabTotal(live, settingsFor('JOD'));
+  assert.equal(shown, 30);
+  const paid = app.settleTab({ ...checkout({ cashPaidText: '30' }), tabId: tab.id });
+  assert.equal(paid.success, true, paid.error);
+  assert.equal(paid.sale.transaction.total, shown);
+  assert.deepEqual(paid.sale.kitchenItems, [], 'nothing is left to cook');
+  assert.equal(cooked(), 3, 'paying does not cook the order again');
+  assert.equal(tableNow().status, 'available');
+  assert.equal(app.tabOfTable(app.useTabStore.getState().tabs, table.id), undefined);
+  assert.equal(sell().total, 20);
+  assert.equal(cooked(), 5, 'an order without a table goes to the kitchen when it is paid');
+});
+
+test('a drawer counted by note and coin comes to what is in it', () => {
+  const { countTotal, currencyDigits, denominationsFor, roundMoney } = app;
+  const pieces = { 20: 2, 5: 2, 1: 5, 0.25: 3 };
+  assert.equal(countTotal({ pieces, other: 0.22 }, 3), 55.97);
+  assert.equal(countTotal({ pieces: { 0.1: 3, 0.05: 1 }, other: 0 }, 3), 0.35);
+  assert.equal(countTotal({ pieces: {}, other: 0 }, 3), 0);
+  assert.equal(denominationsFor({ currency: 'JOD ' }), denominationsFor({ currencyCode: 'jod' }));
+  assert.equal(denominationsFor({ currency: '$' }), null, 'a dollar sign may be any dollar');
+  for (const code of app.CURRENCY_CODES) {
+    const known = denominationsFor({ currencyCode: code });
+    if (!known) continue;
+    const values = [...known.notes, ...known.coins];
+    assert.deepEqual(
+      values,
+      [...new Set(values)].sort((a, b) => b - a),
+      `${code}: largest first, each once`,
+    );
+    const digits = currencyDigits(code);
+    assert.ok(
+      values.every((value) => value > 0 && roundMoney(value, digits) === value),
+      `${code}: a till can record every one of them`,
+    );
+  }
+});
+
+test('a new till starts with the money of where it stands', () => {
+  const { currencyForCountry, suggestCountry } = app;
+  assert.equal(currencyForCountry(suggestCountry('Asia/Amman', 'en-US')), 'JOD');
+  assert.equal(
+    suggestCountry('Asia/Riyadh', 'ar-KW'),
+    'KW',
+    'Windows gives Kuwait the time of Riyadh',
+  );
+  assert.equal(suggestCountry('Asia/Riyadh', 'en-US'), 'SA');
+  assert.equal(suggestCountry('Etc/UTC', 'ar-JO'), 'JO');
+  assert.equal(suggestCountry('Etc/UTC', 'ar'), undefined);
+});
+
+test('a customer has spent what they paid less what they got back', () => {
+  const day = 86_400_000;
+  const now = Date.now();
+  const sale = (customerId, total, daysAgo, extra = {}) => ({
+    id: `${customerId}${total}`,
+    customerId,
+    total,
+    date: new Date(now - daysAgo * day).toISOString(),
+    status: 'completed',
+    ...extra,
+  });
+  const people = ['k', 'm', 'n'].map((id) => ({ id, name: id, points: 0 }));
+  const book = app.customerBook(
+    people,
+    [
+      sale('k', 10, 40),
+      sale('k', 5.5, 35, { status: 'partial', refundedAmount: 1.5 }),
+      sale('m', 9, 2),
+      sale('n', 100, 1, { status: 'refunded', refundedAmount: 100 }),
+      sale(null, 50, 0),
+    ],
+    3,
+    now,
+  );
+  assert.equal(book.byId.get('k').totalSpent, 14);
+  assert.equal(book.byId.has('n'), false, 'a sale returned in full was no visit');
+  assert.deepEqual(
+    book.best.map((record) => record.customer.id),
+    ['k', 'm'],
+  );
+  assert.deepEqual(
+    book.away.map((record) => record.customer.id),
+    ['k'],
+  );
+  assert.equal(book.recent, 1);
 });

@@ -74,10 +74,14 @@ Taken from the demo store (Zirr Café) on 28 Nov 2026.
 
 **Running the shop**
 
-- Shifts with an opening float and a reconciled Z-report (expected vs. counted cash)
+- A short number for every sale, starting at 1001 and never given out twice, on the screen and on the receipt
+- Shifts with an opening float and a reconciled Z-report (expected vs. counted cash), and a drawer
+  that can be counted by note and coin
 - Petty cash pay-ins and pay-outs, carried into the Z-report
-- Inventory with suppliers, a receive-stock purchase-order flow, and a stock-adjustment audit log
-- Customer book with loyalty points awarded and redeemed at checkout
+- Inventory edited beside the list, with suppliers, a receive-stock purchase-order flow, a stock-adjustment
+  audit log, and a colour for each category that its products carry on the register
+- Customer book with what each customer spent and when they last came, and loyalty points awarded and
+  redeemed at checkout
 - Analytics: date-range KPIs, revenue and profit trend, best-sellers, category and payment
   breakdowns, per-operator sales — all exportable to CSV
 
@@ -86,12 +90,13 @@ café_ on first run, and the three modules below (Tables, Kitchen display, QR me
 for a restaurant. Change the business type, or switch a single module, in **Settings**; turning a
 module off hides its screens and deletes nothing.
 
-- Kitchen display — sales raise live tickets routed to the station their category belongs to,
-  with elapsed timers, item ticking, a bump ladder and a recall buffer. Tickets are only raised
+- Kitchen display — sales and table orders raise live tickets routed to the station their category
+  belongs to, with elapsed timers, item ticking, a bump ladder and a recall buffer. A ticket changes
+  colour after five minutes and again after ten. Tickets are only raised
   when the kitchen module is on and kitchen stations are configured, so a retail counter raises
   none.
-- Table management — a floor plan with occupied / bill-requested / reserved states, and
-  "open this table on the register". Settling a table's tab releases the table.
+- Table management — each hall with its tables, how long they have been taken and what they owe. A tap
+  opens the table's bill at the side, to add to it on the register or to pay it. Paying releases the table.
 - QR menu — generates and prints a QR code that serves the menu to a customer's phone over the LAN
 
 **Terminal**
@@ -128,8 +133,9 @@ npm run electron:dev
 > `powershell -ExecutionPolicy Bypass -Command "npm install"`.
 
 Every build starts empty: no catalogue, no customers, no accounts. A fresh install opens on
-**first-run setup**, which asks for the business name, what kind of business it is, country,
-time zone, currency and tax, and only then hands over to the lock screen to create the first
+**first-run setup**, which asks for the language first and then the business name, what kind of business
+it is, country, time zone, currency and tax. Country and currency start from the computer's time zone, so
+a till in Amman starts in dinars. Only then does it hand over to the lock screen to create the first
 administrator. Installs that predate setup are never sent through it — they keep their settings
 and the restaurant modules they already had.
 
@@ -379,13 +385,14 @@ begun by then the message waits in the cart, and it is still there after a visit
 
 A tab is an account that stays open across several rounds and is settled once. Open one from the
 cart (**Open tabs → Open a tab with N items**), add later rounds to it the same way, and settle it
-when the table asks for the bill.
+when the table asks for the bill. A table's bill is a tab too: **Tables → Add items** puts the register on that
+table, and **Add to bill** adds the order.
 
 Three decisions are worth knowing about, because each has a consequence:
 
 **Rounds are stored separately.** Merging them on arrival would be simpler and would destroy the
-only record of what has already gone to the kitchen — so a second round can fire a ticket for the
-second round alone rather than cooking the first one twice. The bill merges them for display, and
+only record of what has already gone to the kitchen. Each round goes there when it is ordered, on its own ticket,
+and paying the bill later does not cook it again. The bill merges them for display, and
 a line whose price changed between rounds deliberately stays separate rather than being averaged.
 
 **Stock moves at settlement, not as rounds are added.** An open tab reserves nothing, which is the
@@ -536,8 +543,8 @@ cashier does.
 ### Money
 
 `npm run check:money` runs the app's own sale, refund, table-bill and shift code: random sales
-returned piece by piece, points spent twice, a refund made in a later shift. It needs nothing
-installed beyond the project.
+returned piece by piece, points spent twice, a refund made in a later shift, a table's order on its way to the
+bill and the kitchen, sale numbers and a counted drawer. It needs nothing installed beyond the project.
 
 ### Sizes, colours and corners
 
@@ -553,10 +560,11 @@ colours and corners are switched off:
 - **Corners:** `rounded-control` (8) for buttons, fields and boxes inside a card, `rounded-card` (12) and
   `rounded-window` (16).
 - **Heights:** `h-touch` (44), which every button and field has without asking, `h-main` (56) for the action a
-  screen exists for, and `h-key` (64) for the keys cash is counted on.
+  screen exists for, `h-key` (64) for the keys cash is counted on, and `size-pin` (80) for the lock screen's.
 - **Text:** `page-title`, `section-title` and `label`. Figures take `num`, whose digits are all as wide.
 - **Parts:** `btn-primary`, `btn-secondary`, `btn-destructive`, `btn-main`, `icon-btn`, `field`, `badge` (with
-  `badge-good`, `-warn`, `-bad` or `-primary`), `dot`, and `chosen` for the one picked out of several.
+  `badge-good`, `-warn`, `-bad` or `-primary`), `dot`, and `chosen` for the one picked out of several. `tinted`
+  beside one of those badge colours, or a category's, colours a whole box, such as a product or a table.
 
 `npm run check:design` reads the source for anything that breaks this. `npm run check:touch` opens the app on a
 sample shop at 1024 × 768 and measures every screen, in Arabic and English, light and dark. On Linux without a

@@ -7,6 +7,7 @@ import { safeImageUrl } from '../../lib/imageUrl';
 import { useMoney } from '../../lib/useMoney';
 import { showDateTime } from '../../lib/formatDate';
 import { paymentLabelKey } from '../../lib/paymentLabel';
+import { receiptNumber } from '../../lib/saleLabel';
 
 interface ReceiptPreviewProps {
   receipt: SaleTransaction;
@@ -71,8 +72,8 @@ export function ReceiptPreview({
         {show.receiptNumber && (
           <div className="flex justify-between gap-3">
             <span>{t('register.receipt').toUpperCase()}:</span>
-            <span dir="ltr" className="min-w-0 break-all text-end">
-              {receipt.id}
+            <span dir="ltr" className="num min-w-0 break-all text-end font-semibold">
+              {receiptNumber(receipt)}
             </span>
           </div>
         )}
@@ -212,6 +213,11 @@ export function ReceiptPreview({
             {receipt.id}
           </span>
         </div>
+      )}
+      {!(show.barcode && showBarcode) && show.receiptNumber && receipt.saleNumber !== undefined && (
+        <p dir="ltr" className="text-center break-all text-muted-foreground">
+          {receipt.id}
+        </p>
       )}
     </div>
   );

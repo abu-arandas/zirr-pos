@@ -58,6 +58,7 @@ import { startFleetHeartbeat, stopFleetHeartbeat, fetchSuperadminOrg } from './l
 import NotificationCenter from './components/NotificationCenter';
 import DialogCenter from './components/DialogCenter';
 import { notify } from './lib/utils/ui';
+import { mayLeave } from './lib/unsavedWork';
 
 function ScreenLoader() {
   return (
@@ -100,6 +101,12 @@ function menuPrice(product: Product): { price: number; priceFrom?: boolean } {
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentScreen, setScreen] = useState<ScreenId>('register');
+  /** What the menu does: a screen with something unsaved is asked first. */
+  const goTo = async (screen: ScreenId) => {
+    if (await mayLeave()) setScreen(screen);
+  };
+  // A bill that Tables sends to the register to be paid, until the register has opened it.
+  const [billToPay, setBillToPay] = useState<string | null>(null);
 
   const { currentUser, setCurrentUser } = useAuthStore();
   const {
@@ -316,15 +323,16 @@ export default function App() {
   const renderActiveScreen = () => {
     switch (activeScreen) {
       case 'register':
-        return <Register />;
+        return <Register billToPay={billToPay} onBillOpened={() => setBillToPay(null)} />;
       case 'tables':
         return (
           <TableManagement
-            // Record which table the order belongs to before navigating. The
-            // handler used to discard its argument and only switch screens, so
-            // "open this table on the register" lost the table on the way.
-            onSelectTableForRegister={(table) => {
-              useTableStore.getState().setSelectedTableId(table.id);
+            onOrder={(table) => {
+              useTableStore.getState().serveTable(table.id);
+              setScreen('register');
+            }}
+            onPay={(tab) => {
+              setBillToPay(tab.id);
               setScreen('register');
             }}
           />
@@ -389,7 +397,7 @@ export default function App() {
         <NotificationCenter />
         <DialogCenter />
         <div id="desktop-sidebar-rail" className="hidden lg:block shrink-0">
-          <Sidebar currentScreen={activeScreen} setScreen={setScreen} isSuperadmin={isSuperadmin} />
+          <Sidebar currentScreen={activeScreen} setScreen={goTo} isSuperadmin={isSuperadmin} />
         </div>
 
         {/* Main column: mobile top bar (small screens only) plus the active screen.
@@ -457,7 +465,7 @@ export default function App() {
                     <button
                       key={item.id}
                       onClick={() => {
-                        setScreen(item.id);
+                        void goTo(item.id);
                         setMobileMenuOpen(false);
                       }}
                       aria-current={isSel ? 'page' : undefined}

@@ -41,6 +41,7 @@ import { useCustomerStore } from '../stores/customerStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
 import { useTabStore } from '../stores/tabStore';
+import { useTableStore } from '../stores/tableStore';
 import { calculateModifierPriceDelta } from '../lib/modifiers';
 import { isTabEmpty, tabTotal } from '../lib/tabs';
 import { useHeldOrderStore } from '../stores/heldOrderStore';
@@ -49,7 +50,7 @@ import { usePrintFailureStore, type Printout } from '../stores/printFailureStore
 import { useDialogStore } from '../stores/dialogStore';
 import { useShiftStore } from '../stores/shiftStore';
 import type { CheckoutRequest } from '../lib/checkout';
-import { commitSale, settleTab } from '../services';
+import { addRound, addToTable, commitSale, roundForPrinting, settleTab } from '../services';
 import {
   printReceipt,
   printKitchenTickets,
@@ -70,6 +71,7 @@ import { cartLineKey } from './register/useRegisterCart';
 import { useMoney } from '../lib/useMoney';
 import { isModuleEnabled } from '../lib/businessProfile';
 import { showTime } from '../lib/formatDate';
+import { saleLabel } from '../lib/saleLabel';
 /**
  * What one unit of a cart line costs the customer: the product's (or variant's)
  * price plus whatever the chosen modifiers add. This is the price the cart bills
@@ -79,19 +81,25 @@ const lineUnitPrice = (line: Pick<RegisterCartLine, 'product' | 'variant' | 'mod
   variantPrice(line.product, line.variant) + calculateModifierPriceDelta(line.modifiers);
 
 /** What the open sale is rebuilt from. Without the catalogue every one of its lines would look discontinued. */
-const SALE_STORES = [useSaleStore, useProductStore, useCustomerStore];
+const SALE_STORES = [useSaleStore, useProductStore, useCustomerStore, useTabStore, useTableStore];
+
+interface RegisterProps {
+  /** A table's bill to open the payment window on, as when Pay is pressed on the Tables screen. */
+  billToPay?: string | null;
+  onBillOpened?: () => void;
+}
 
 /** The register, once this terminal's saved data is here to rebuild an open sale from. */
-export default function Register() {
+export default function Register(props: RegisterProps) {
   const ready = useStoresReady(SALE_STORES);
-  return ready ? <RegisterScreen /> : null;
+  return ready ? <RegisterScreen {...props} /> : null;
 }
 
 /**
  * The register screen: product grid, cart, discounts, held orders, and the
  * checkout flow through payment to receipt. The app's primary screen.
  */
-function RegisterScreen() {
+function RegisterScreen({ billToPay, onBillOpened }: RegisterProps) {
   const { round: roundAmt, amount: fmtAmount, digits: moneyDigits } = useMoney();
 
   const { t } = useTranslation();
@@ -112,13 +120,24 @@ function RegisterScreen() {
   const tabs = useTabStore((s) => s.tabs);
   const removeHeldOrder = useHeldOrderStore((s) => s.removeHeldOrder);
   const currentShiftId = useShiftStore((s) => s.currentShiftId);
+  const tablesEnabled = useSettingsStore((s) => isModuleEnabled(s.businessProfile, 'tables'));
+  // The table this order is for: what is rung up goes on its bill rather than being paid here.
+  const servingTable = useTableStore((s) =>
+    tablesEnabled ? (s.tables.find((table) => table.id === s.servingTableId) ?? null) : null,
+  );
+  const serveTable = useTableStore((s) => s.serveTable);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   // The tab currently being paid for. When set, the payment modal is settling a
   // bill rather than ringing up the cart, and completion routes through
   // settleTab — which reads the tab's own lines, not the cart's.
-  const [settlingTab, setSettlingTab] = useState<Tab | null>(null);
+  const [settlingTab, setSettlingTab] = useState<Tab | null>(
+    () => tabs.find((tab) => tab.id === billToPay && tab.status === 'open') ?? null,
+  );
+  useEffect(() => {
+    if (billToPay) onBillOpened?.();
+  }, [billToPay, onBillOpened]);
   // What the payment modal has to cover when it is settling a tab: that tab's own
   // bill, not the cart (which may already hold the next table's order).
   const settlingTotal = settlingTab ? tabTotal(settlingTab, settings) : undefined;
@@ -153,7 +172,7 @@ function RegisterScreen() {
   } = useRegisterCart(settings, openedSale);
   // The one amount a payment must cover: the settled tab's bill, else the cart.
   const payableTotal = settlingTotal ?? totalAmount;
-  const [checkoutModalOpen, setCheckoutModalOpen] = useState<boolean>(false);
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState<boolean>(settlingTab !== null);
   const [addCustomerOpen, setAddCustomerOpen] = useState<boolean>(false);
   // The sale just made. It stands where the cart does until the next one begins, so the change is there to be
   // read for as long as it takes to count out.
@@ -293,7 +312,7 @@ function RegisterScreen() {
       paidAmount: finishedSale?.cashPaid,
       changeDue: finishedSale?.cashChange,
       paymentMethod: finishedSale?.paymentMethod ?? paymentMethod,
-      orderNumber: finishedSale?.id,
+      orderNumber: finishedSale ? saleLabel(finishedSale) : undefined,
     });
   }, [
     cart,
@@ -389,6 +408,7 @@ function RegisterScreen() {
       operatorName: currentUser?.name ?? null,
     });
     clearCart();
+    serveTable(null);
   }, [
     cart,
     selectedCustomerId,
@@ -398,6 +418,7 @@ function RegisterScreen() {
     currentUser,
     holdOrder,
     clearCart,
+    serveTable,
     t,
   ]);
 
@@ -458,51 +479,6 @@ function RegisterScreen() {
       setAddCustomerOpen(false);
     },
     [custName, custPhone, custEmail, handleAddCustomer, setSelectedCustomerId],
-  );
-
-  /** The cart as tab-round lines: the same snapshot shape a held order stores. */
-  const cartAsRoundItems = useCallback(
-    () =>
-      // A round is billed from what it stores, so its price includes the add-ons; a held cart adds them again.
-      snapshotCart(cart).map((item) => ({
-        ...item,
-        price: item.price + calculateModifierPriceDelta(item.modifiers),
-      })),
-    [cart],
-  );
-
-  /** Opens a new tab carrying whatever is in the cart as its first round. */
-  const handleOpenTab = useCallback(async () => {
-    if (cart.length === 0) return;
-    const label = (await askText(t('register.tabLabelPrompt'), showTime(new Date())))?.trim();
-    if (label === undefined || label === null) return; // cancelled
-    const store = useTabStore.getState();
-    const tab = store.openTab({
-      label: label || showTime(new Date()),
-      customerId: selectedCustomerId,
-      customerName: activeCustomer?.name ?? null,
-      openedBy: currentUser?.name ?? null,
-    });
-    store.addRound(tab.id, cartAsRoundItems(), currentUser?.name ?? null);
-    clearCart();
-    notify(t('register.tabOpened', { label: tab.label }));
-  }, [cart, selectedCustomerId, activeCustomer, currentUser, cartAsRoundItems, clearCart, t]);
-
-  /** Adds the cart to an existing tab as its next round. */
-  const handleAddRound = useCallback(
-    (tab: Tab) => {
-      if (cart.length === 0) return;
-      const updated = useTabStore
-        .getState()
-        .addRound(tab.id, cartAsRoundItems(), currentUser?.name ?? null);
-      if (!updated) {
-        notify(t('register.tabRoundRefused'), 'error');
-        return;
-      }
-      clearCart();
-      notify(t('register.tabRoundAdded', { label: tab.label }));
-    },
-    [cart, currentUser, cartAsRoundItems, clearCart, t],
   );
 
   /** Starts settlement: the payment modal now pays off this tab, not the cart. */
@@ -621,6 +597,82 @@ function RegisterScreen() {
     ],
   );
 
+  /** The cart as tab-round lines: the same snapshot shape a held order stores. */
+  const cartAsRoundItems = useCallback(
+    () =>
+      // A round is billed from what it stores, so its price includes the add-ons; a held cart adds them again.
+      snapshotCart(cart).map((item) => ({
+        ...item,
+        price: item.price + calculateModifierPriceDelta(item.modifiers),
+      })),
+    [cart],
+  );
+
+  /** The cart has become the newest round of a tab. The kitchen's paper goes out now, not when it is paid. */
+  const roundAdded = useCallback(
+    (tab: Tab, message: string) => {
+      clearCart();
+      serveTable(null);
+      notify(message);
+      if (kitchenEnabled && printerConfig.kitchenTicketOnCheckout) {
+        void printDocument(roundForPrinting(tab), 'kitchen');
+      }
+    },
+    [clearCart, serveTable, kitchenEnabled, printerConfig, printDocument],
+  );
+
+  /** Opens a new tab carrying whatever is in the cart as its first round. */
+  const handleOpenTab = useCallback(async () => {
+    if (cart.length === 0) return;
+    const label = (await askText(t('register.tabLabelPrompt'), showTime(new Date())))?.trim();
+    if (label === undefined || label === null) return; // cancelled
+    const { id } = useTabStore.getState().openTab({
+      label: label || showTime(new Date()),
+      customerId: selectedCustomerId,
+      customerName: activeCustomer?.name ?? null,
+      openedBy: currentUser?.name ?? null,
+    });
+    const tab = addRound(id, cartAsRoundItems(), currentUser?.name);
+    if (tab) roundAdded(tab, t('register.tabOpened', { label: tab.label }));
+  }, [cart, selectedCustomerId, activeCustomer, currentUser, cartAsRoundItems, roundAdded, t]);
+
+  /** Adds the cart to an existing tab as its next round. */
+  const handleAddRound = useCallback(
+    (tab: Tab) => {
+      if (cart.length === 0) return;
+      const updated = addRound(tab.id, cartAsRoundItems(), currentUser?.name);
+      if (!updated) {
+        notify(t('register.tabRoundRefused'), 'error');
+        return;
+      }
+      roundAdded(updated, t('register.tabRoundAdded', { label: tab.label }));
+    },
+    [cart, currentUser, cartAsRoundItems, roundAdded, t],
+  );
+
+  /** Puts the cart on the bill of the table it was rung up for. */
+  const handleAddToTable = useCallback(async () => {
+    if (!servingTable || cart.length === 0) return;
+    // A bill is paid at its full total, so a discount given here would be lost without a word.
+    if (discountType !== 'none' && !(await askConfirmation(t('register.billTakesNoDiscount')))) {
+      return;
+    }
+    const tab = addToTable(servingTable, cartAsRoundItems(), {
+      addedBy: currentUser?.name ?? null,
+      customer: activeCustomer,
+    });
+    if (tab) roundAdded(tab, t('register.addedToBill', { name: servingTable.name }));
+  }, [
+    servingTable,
+    cart,
+    discountType,
+    activeCustomer,
+    currentUser,
+    cartAsRoundItems,
+    roundAdded,
+    t,
+  ]);
+
   const handlePrintAgain = useCallback(async () => {
     if (!printFailure) return;
     clearPrintFailure();
@@ -703,7 +755,7 @@ function RegisterScreen() {
       return;
     }
 
-    const { transaction, isCashSale } = result.sale;
+    const { transaction, isCashSale, kitchenItems } = result.sale;
 
     playSuccessChime();
     if (!splitMode && transaction.paymentMethod === paymentMethod) {
@@ -714,7 +766,10 @@ function RegisterScreen() {
     // A settled tab took its lines from the tab, not the cart, so there is
     // nothing to clear — and clearing would throw away the next order the
     // operator may already have started ringing up.
-    if (!settlingTab) clearCart();
+    if (!settlingTab) {
+      clearCart();
+      serveTable(null);
+    }
 
     if (!printerConfig.autoPrintOnCheckout && isCashSale) openCashDrawer(printerConfig);
 
@@ -726,8 +781,13 @@ function RegisterScreen() {
       if (printerConfig.autoPrintOnCheckout) {
         await printDocument(transaction, 'receipt', isCashSale);
       }
-      if (kitchenEnabled && printerConfig.kitchenTicketOnCheckout) {
-        await printDocument(transaction, 'kitchen');
+      if (
+        kitchenEnabled &&
+        printerConfig.kitchenTicketOnCheckout &&
+        // Every round of a tab was printed when it was ordered.
+        kitchenItems.length > 0
+      ) {
+        await printDocument({ ...transaction, items: kitchenItems }, 'kitchen');
       }
     })();
   }, [
@@ -748,6 +808,7 @@ function RegisterScreen() {
     printerConfig,
     kitchenEnabled,
     clearCart,
+    serveTable,
     closePayment,
     printDocument,
     t,
@@ -897,10 +958,13 @@ function RegisterScreen() {
             setTabsNow(Date.now());
             setTabsModalOpen(true);
           }}
+          servingTable={servingTable?.name ?? null}
+          onAddToTable={() => void handleAddToTable()}
+          onStopServing={() => serveTable(null)}
           notice={
             printFailure && (
               <PrintFailedNote
-                message={`${printFailure.sale.id.slice(0, 11)}: ${printFailure.message}`}
+                message={`${saleLabel(printFailure.sale)}: ${printFailure.message}`}
                 onPrintAgain={handlePrintAgain}
                 onDismiss={clearPrintFailure}
                 className="mx-2.5 mb-2"

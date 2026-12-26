@@ -144,7 +144,10 @@ export interface RefundedItem {
 }
 
 export interface SaleTransaction {
-  id: string; // Receipt number (e.g., TX-10001)
+  /** The long code, unique across every till: what the barcode, the cloud and the records go by. */
+  id: string;
+  /** What people call the sale: 1001, 1002 and on. Missing on sales made before there were numbers. */
+  saleNumber?: number;
   date: string;
   items: OrderItem[];
   subtotal: number;
@@ -514,6 +517,8 @@ export interface TabRound {
   createdAt: string;
   /** Operator who rang this round up — rounds on one tab can differ. */
   addedBy?: string | null;
+  /** The kitchen was told when the round was added, so paying the bill does not send it there again. */
+  inKitchen?: boolean;
   /**
    * The lines as they were priced at the time. Same shape as a held order's,
    * and stored rather than referenced for the same reason: a tab open across a

@@ -3,6 +3,7 @@ import { DEFAULT_EMAIL_TEMPLATE } from './emailTemplate';
 import { showDateTime } from './formatDate';
 import { currencyDigits, formatMoney } from './money';
 import { paymentLabelKey } from './paymentLabel';
+import { receiptNumber } from './saleLabel';
 import {
   receiptIsRtl,
   receiptLanguage,
@@ -37,7 +38,7 @@ export function receiptPlainText(
     if (settings.storeAddress) lines.push(settings.storeAddress);
     if (settings.storePhone) lines.push(rtl ? `\u200E${settings.storePhone}` : settings.storePhone);
     lines.push('');
-    lines.push(pair('number', tx.id));
+    lines.push(pair('number', receiptNumber(tx)));
     lines.push(pair('date', showDateTime(tx.date, receiptLanguage())));
     if (tx.operatorName) lines.push(pair('servedBy', tx.operatorName));
     if (tx.customerName) lines.push(pair('customer', tx.customerName));
@@ -62,6 +63,8 @@ export function receiptPlainText(
     if (tx.refundedAmount) lines.push(pair('refunded', money(tx.refundedAmount)));
     lines.push('');
     lines.push(receiptT('receipt.defaultFooter'));
+    // The long code is what the store's records go by.
+    if (tx.saleNumber !== undefined) lines.push(rtl ? `\u200E${tx.id}` : tx.id);
     return lines.map(line).join('\n');
   });
 }
@@ -82,7 +85,7 @@ export async function shareReceipt(
   config?: ReceiptLanguageConfig,
 ): Promise<ShareOutcome> {
   const text = receiptPlainText(tx, settings, config);
-  const title = `${settings.storeName} — ${tx.id}`;
+  const title = `${settings.storeName} — ${receiptNumber(tx)}`;
   try {
     const nav = navigator as Navigator & {
       share?: (data: { title?: string; text?: string }) => Promise<void>;
@@ -116,7 +119,7 @@ export function renderEmailTemplate(
 ): string {
   const values: Record<string, string> = {
     storeName: settings.storeName,
-    receiptId: tx.id,
+    receiptId: receiptNumber(tx),
     date: showDateTime(tx.date, receiptLanguage()),
     total: formatMoney(tx.total, settings.currency, currencyDigits(settings)),
     customerName: tx.customerName || receiptT('receipt.emailNoName'),

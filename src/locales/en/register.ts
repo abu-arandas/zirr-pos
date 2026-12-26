@@ -145,4 +145,10 @@ export const register = {
   tabRounds_other: '{{count}} rounds',
   tabUnits_one: '{{count}} item',
   tabUnits_other: '{{count}} items',
+  servingTable: 'Order for {{name}}',
+  stopServing: 'Stop taking the order for {{name}}',
+  addToBill: 'Add to bill',
+  payNow: 'Pay now',
+  addedToBill: 'Added to the bill of {{name}}',
+  billTakesNoDiscount: 'A table’s bill carries no discount. Add this order at its full price?',
 };

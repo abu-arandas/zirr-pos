@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS transactions (
   refunded_amount NUMERIC,                 -- cumulative currency refunded
   refund_date TIMESTAMP WITH TIME ZONE,
   refund_authorized_by TEXT,               -- staff member who authorized the refund
-  shift_id TEXT                            -- the register shift this sale belongs to
+  shift_id TEXT,                           -- the register shift this sale belongs to
+  sale_number INTEGER                      -- what people call the sale; each till counts its own, so not unique
 );
 
 -- 6b. Upgrading an existing database? These add the columns introduced after
@@ -122,6 +123,8 @@ ALTER TABLE transactions ADD COLUMN IF NOT EXISTS shift_id TEXT;
 -- amount), and those receipts reprint without a percentage rather than with a
 -- guessed one.
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS tax_rate NUMERIC;
+-- Left NULL on existing rows as well: their receipts are out there with the long code on them.
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS sale_number INTEGER;
 -- Product variants. JSONB rather than two side tables: a variant is only ever
 -- read as part of its product (the register pulls the whole catalogue, the till
 -- works offline against a local copy), it is written whole by the product form,

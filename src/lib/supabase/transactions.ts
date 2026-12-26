@@ -11,6 +11,16 @@ function optionalNumber(value: unknown): number | undefined {
 }
 
 /**
+ * Columns that came after the first schema, and what is lost while a database does not have them yet. The app
+ * updates itself and the schema does not: until somebody runs src/db/schema.sql again, PostgREST refuses the
+ * whole row for the one column it does not know, and every sale would stop syncing over a label on a receipt.
+ */
+const LATER_COLUMNS = {
+  tax_rate: 'reprinted receipts can show the rate each sale was charged at',
+  sale_number: 'other tills show each sale by the number on its receipt',
+};
+
+/**
  * Push local transactions
  */
 export async function pushTransactions(
@@ -23,6 +33,7 @@ export async function pushTransactions(
     const records = stampStoreId(
       transactions.map((t) => ({
         id: t.id,
+        sale_number: t.saleNumber ?? null,
         date: t.date,
         items: t.items, // JSONB structure
         subtotal: t.subtotal,
@@ -50,25 +61,21 @@ export async function pushTransactions(
       })),
       storeId,
     );
-    const { error } = await client.from('transactions').upsert(records);
-    if (!error) return true;
-
-    // The app updates itself; the schema does not. Between an install picking
-    // up tax_rate and an operator running src/db/schema.sql, PostgREST rejects
-    // the whole row for the one column it does not know — so every sale would
-    // stop syncing, silently, over a field that is only a receipt label.
-    // Dropping it and retrying keeps the money flowing and leaves a warning
-    // pointing at the migration.
-    if (!isUnknownColumn(error, 'tax_rate')) throw error;
-    console.warn(
-      'transactions.tax_rate is missing in Supabase — pushing without it. ' +
-        'Run the ALTER TABLE in src/db/schema.sql so reprinted receipts can ' +
-        'show the rate each sale was charged at.',
-    );
-    const withoutRate = records.map(({ tax_rate: _rate, ...rest }) => rest);
-    const retry = await client.from('transactions').upsert(withoutRate);
-    if (retry.error) throw retry.error;
-    return true;
+    // A refusal names one column at a time, so there is one more try for each that may be missing.
+    const left = new Set(Object.keys(LATER_COLUMNS) as Array<keyof typeof LATER_COLUMNS>);
+    let rows: Array<Partial<(typeof records)[number]>> = records;
+    for (;;) {
+      const { error } = await client.from('transactions').upsert(rows);
+      if (!error) return true;
+      const missing = [...left].find((column) => isUnknownColumn(error, column));
+      if (!missing) throw error;
+      left.delete(missing);
+      console.warn(
+        `transactions.${missing} is missing in Supabase, so sales are pushed without it. ` +
+          `Run the ALTER TABLE in src/db/schema.sql so that ${LATER_COLUMNS[missing]}.`,
+      );
+      rows = rows.map(({ [missing]: _missing, ...rest }) => rest);
+    }
   } catch (err) {
     console.error('Failed pushing transactions:', err);
     return false;
@@ -96,6 +103,7 @@ export async function pullTransactions(
     data.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     return (data || []).map((r) => ({
       id: r.id,
+      saleNumber: optionalNumber(r.sale_number),
       date: r.date,
       items: r.items as OrderItem[],
       subtotal: Number(r.subtotal),

@@ -1,8 +1,59 @@
-import type { OrderItem, Payment, PaymentMethod, StoreSettings, Tab, UserAccount } from '../types';
+import type {
+  Customer,
+  DiningTable,
+  HeldOrderItem,
+  OrderItem,
+  Payment,
+  PaymentMethod,
+  StoreSettings,
+  Tab,
+  UserAccount,
+} from '../types';
+import { isModuleEnabled } from '../lib/businessProfile';
+import { useSettingsStore } from '../stores/settingsStore';
+import { asOrderItems, sendToKitchen } from './kitchenService';
 import { commitSale, type CommitSaleResult } from './saleService';
 import { useTabStore } from '../stores/tabStore';
 import { useTableStore } from '../stores/tableStore';
-import { tabItems, isTabEmpty } from '../lib/tabs';
+import { tabItems, isTabEmpty, tabOfTable } from '../lib/tabs';
+
+/**
+ * Adds an order to a tab as its next round, and gives it to the kitchen there and then: the guests are waiting
+ * for it, and the bill may not be paid for another hour. Null when the tab is not open any more.
+ */
+export function addRound(
+  tabId: string,
+  items: HeldOrderItem[],
+  addedBy: string | null = null,
+): Tab | null {
+  const hasKitchen = isModuleEnabled(useSettingsStore.getState().businessProfile, 'kitchen');
+  const tab = useTabStore.getState().addRound(tabId, items, addedBy, hasKitchen);
+  if (!tab) return null;
+  sendToKitchen({
+    orderNumber: tab.label,
+    items: asOrderItems(items),
+    customerName: tab.customerName,
+    serverName: addedBy,
+  });
+  return tab;
+}
+
+/** Puts an order on a table's bill, and begins the bill if this is its first. */
+export function addToTable(
+  table: Pick<DiningTable, 'id' | 'name'>,
+  items: HeldOrderItem[],
+  { addedBy, customer }: { addedBy: string | null; customer: Customer | null },
+): Tab | null {
+  if (items.length === 0) return null;
+  const store = useTabStore.getState();
+  const tab =
+    tabOfTable(store.tabs, table.id) ??
+    store.openTab({ label: table.name, tableId: table.id, openedBy: addedBy });
+  if (customer) store.setTabCustomer(tab.id, customer.id, customer.name);
+  // Also after the bill was asked for: a table that orders again is not leaving yet.
+  useTableStore.getState().occupyTable(table.id);
+  return addRound(tab.id, items, addedBy);
+}
 
 /**
  * Everything settlement needs that the tab does not already carry: how it is
@@ -81,20 +132,24 @@ export function settleTab(request: SettleTabRequest): SettleTabResult {
     quantity: item.quantity,
   }));
 
-  const outcome = commitSale({
-    cartItems,
-    discountType: 'none',
-    discountValue: 0,
-    paymentMethod: request.paymentMethod,
-    splitMode: request.splitMode,
-    splitPayments: request.splitPayments,
-    cashPaidText: request.cashPaidText,
-    selectedCustomerId: tab.customerId,
-    activeCustomerName: tab.customerName ?? null,
-    currentUser: request.currentUser,
-    currentShiftId: request.currentShiftId,
-    settings: request.settings,
-  });
+  const newToKitchen = tabItems({ rounds: tab.rounds.filter((round) => !round.inKitchen) });
+  const outcome = commitSale(
+    {
+      cartItems,
+      discountType: 'none',
+      discountValue: 0,
+      paymentMethod: request.paymentMethod,
+      splitMode: request.splitMode,
+      splitPayments: request.splitPayments,
+      cashPaidText: request.cashPaidText,
+      selectedCustomerId: tab.customerId,
+      activeCustomerName: tab.customerName ?? null,
+      currentUser: request.currentUser,
+      currentShiftId: request.currentShiftId,
+      settings: request.settings,
+    },
+    asOrderItems(newToKitchen),
+  );
 
   if (!outcome.success) return outcome;
 

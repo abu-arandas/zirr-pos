@@ -1,4 +1,4 @@
-import { CashMovement, RefundRecord, SaleTransaction } from '../types';
+import { CashMovement, RefundRecord, SaleTransaction, Shift } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, roundMoney } from './money';
 import { tenderBreakdown } from './payments';
 
@@ -183,4 +183,18 @@ export function summarizeShift(
         openingFloat + round(cashSales) - round(cashRefunds) + netCashMovements(movements, digits),
       ),
   };
+}
+
+/** The cash that should be in a shift's drawer right now. */
+export function drawerCash(
+  shift: Shift,
+  transactions: readonly SaleTransaction[],
+  refunds: readonly RefundRecord[],
+  movements: readonly CashMovement[],
+  digits: number = DEFAULT_CURRENCY_DIGITS,
+): number {
+  return summarizeShift(shiftActivity(shift.id, transactions, refunds), digits).expectedCash(
+    shift.openingFloat,
+    movements.filter((movement) => movement.shiftId === shift.id),
+  );
 }

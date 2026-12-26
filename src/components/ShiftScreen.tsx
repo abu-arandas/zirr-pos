@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Clock,
+  Coins,
   DollarSign,
   LockKeyhole,
   Unlock,
@@ -24,13 +25,16 @@ import { useShiftStore } from '../stores/shiftStore';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { shiftActivity, summarizeShift } from '../lib/shiftReport';
+import { drawerCash, shiftActivity, summarizeShift } from '../lib/shiftReport';
+import { cleanAmount } from '../lib/cashPad';
+import { denominationsFor, EMPTY_COUNT } from '../lib/denominations';
 import { pendingCloudWrites } from '../lib/sync';
 import { escapeHtml } from '../lib/utils/formatting';
 import { openDetachedPrintWindow } from '../lib/utils/dom';
 import { CashMovementType, Shift } from '../types';
 import { askConfirmation, notify } from '../lib/utils/ui';
 import { CashMovementModal } from './shift/CashMovementModal';
+import { CountDrawerModal } from './shift/CountDrawerModal';
 import { ModalShell } from './shared/ModalShell';
 import { useModalA11y } from '../lib/useModalA11y';
 import {
@@ -48,7 +52,7 @@ import { showDate, showDateTime, showTime } from '../lib/formatDate';
  * pay-ins and payouts, and produce the Z-report reconciling counted cash against expected.
  */
 export default function ShiftScreen() {
-  const { round: roundAmt, amount: fmtAmount, step: moneyStep, digits } = useMoney();
+  const { round: roundAmt, amount: fmtAmount, digits } = useMoney();
   // A drawer is balanced when it is off by less than half the smallest unit.
   const tolerance = moneyTolerance(digits);
 
@@ -62,6 +66,9 @@ export default function ShiftScreen() {
   const [openFloat, setOpenFloat] = useState('');
   const [countedCash, setCountedCash] = useState('');
   const [closeNote, setCloseNote] = useState('');
+  const denominations = denominationsFor(settings);
+  const [countOpen, setCountOpen] = useState(false);
+  const [drawerCount, setDrawerCount] = useState(EMPTY_COUNT);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   // Cash movement modal state
@@ -114,14 +121,14 @@ export default function ShiftScreen() {
       shifts
         .filter((shift) => shift.closedAt)
         .map((shift) => {
-          const report = summarizeShift(shiftActivity(shift.id, transactions, refunds), digits);
-          const expected = report.expectedCash(
-            shift.openingFloat,
-            cashMovements.filter((m) => m.shiftId === shift.id),
+          const { grossSales } = summarizeShift(
+            shiftActivity(shift.id, transactions, refunds),
+            digits,
           );
+          const expected = drawerCash(shift, transactions, refunds, cashMovements, digits);
           return {
             shift,
-            grossSales: report.grossSales,
+            grossSales,
             variance: roundAmt((shift.countedCash ?? 0) - expected),
           };
         }),
@@ -132,6 +139,7 @@ export default function ShiftScreen() {
     const float = parseFloat(openFloat) || 0;
     openShift(currentUser?.name ?? 'Unknown', float);
     setOpenFloat('');
+    setDrawerCount(EMPTY_COUNT);
   };
 
   const handleClose = async () => {
@@ -155,6 +163,7 @@ export default function ShiftScreen() {
 
     closeShift(currentShift.id, counted, closeNote, currentUser?.name ?? 'Unknown');
     setCountedCash('');
+    setDrawerCount(EMPTY_COUNT);
     setCloseNote('');
   };
 
@@ -240,6 +249,18 @@ export default function ShiftScreen() {
     return t('shift.duration', { hours: hrs, minutes: mins });
   };
 
+  const countButton = denominations && (
+    <button
+      id="count-drawer-btn"
+      type="button"
+      onClick={() => setCountOpen(true)}
+      className="btn-secondary w-full mt-2"
+    >
+      <Coins size={16} />
+      {t('shift.countDrawer')}
+    </button>
+  );
+
   return (
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-background p-6 text-foreground">
       <div className="mb-6 shrink-0 flex items-center justify-between">
@@ -273,15 +294,14 @@ export default function ShiftScreen() {
                   <span className="text-sm text-muted-foreground">{cur}</span>
                   <input
                     id="opening-float-input"
-                    type="number"
-                    step={moneyStep}
-                    min="0"
+                    inputMode="decimal"
                     value={openFloat}
-                    onChange={(e) => setOpenFloat(e.target.value)}
+                    onChange={(e) => setOpenFloat(cleanAmount(e.target.value, digits))}
                     placeholder={fmtAmount(0)}
-                    className="flex-1 bg-transparent border-none p-2 num text-xl font-semibold text-foreground focus:outline-none"
+                    className="flex-1 min-w-0 bg-transparent border-none p-2 num text-xl font-semibold text-foreground focus:outline-none"
                   />
                 </div>
+                {countButton}
               </div>
 
               <button
@@ -477,7 +497,9 @@ export default function ShiftScreen() {
                     </div>
                     <div className="flex justify-between items-center border-b border-dashed border-border pb-2">
                       <span className="text-muted-foreground">{t('shift.cashRefunds')}</span>
-                      <span className="num font-medium text-bad">
+                      <span
+                        className={`num font-medium ${summary.cashRefunds > 0 ? 'text-bad' : ''}`}
+                      >
                         -{cur}
                         {fmtAmount(summary.cashRefunds)}
                       </span>
@@ -511,20 +533,21 @@ export default function ShiftScreen() {
                     </div>
 
                     <div className="pt-1">
-                      <label className="label block mb-1.5">{t('shift.countedCash')}</label>
+                      <label htmlFor="counted-cash-input" className="label block mb-1.5">
+                        {t('shift.countedCash')}
+                      </label>
                       <div className="field flex items-center py-0">
                         <span className="text-xs text-muted-foreground">{cur}</span>
                         <input
                           id="counted-cash-input"
-                          type="number"
-                          step={moneyStep}
-                          min="0"
+                          inputMode="decimal"
                           value={countedCash}
-                          onChange={(e) => setCountedCash(e.target.value)}
+                          onChange={(e) => setCountedCash(cleanAmount(e.target.value, digits))}
                           placeholder={fmtAmount(0)}
                           className="min-w-0 flex-1 bg-transparent border-none p-2 num text-base font-semibold text-foreground focus:outline-none"
                         />
                       </div>
+                      {countButton}
                     </div>
 
                     {variance !== null && (
@@ -660,6 +683,21 @@ export default function ShiftScreen() {
             </div>
           </div>
         )}
+        <AnimatePresence>
+          {countOpen && denominations && (
+            <CountDrawerModal
+              denominations={denominations}
+              currency={cur}
+              initial={drawerCount}
+              onClose={() => setCountOpen(false)}
+              onDone={(count, total) => {
+                setDrawerCount(count);
+                (currentShift ? setCountedCash : setOpenFloat)(total.toFixed(digits));
+                setCountOpen(false);
+              }}
+            />
+          )}
+        </AnimatePresence>
         {/* Cash Movement (Pay-In / Pay-Out) Modal */}
         <AnimatePresence>
           {movementModalOpen && (

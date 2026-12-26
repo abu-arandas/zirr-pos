@@ -15,6 +15,7 @@ import {
 } from '../../types';
 import { receiptT, withReceiptLanguage } from './receiptLanguage';
 import { currencyDigits, formatMoney } from '../money';
+import { receiptNumber } from '../saleLabel';
 import { itemLabel, itemModifierNames } from './lineItem';
 import {
   formatDateTime,
@@ -136,7 +137,7 @@ function pushSaleMeta(rows: DocRow[], { tx, layout: L, date: d }: ReceiptContext
     rows.push({
       kind: 'pair',
       label: receiptT('history.receipt'),
-      value: tx.id,
+      value: receiptNumber(tx),
       style: 'bold',
     });
   if (S.operator && tx.operatorName)
@@ -318,7 +319,10 @@ function pushFooter(rows: DocRow[], { tx, layout: L }: ReceiptContext): void {
   if (L.footer) {
     rows.push({ kind: 'center', text: receiptFooter(L.footer), style: 'muted' });
   }
+  // The long code is what the books keep. The barcode already prints it; without one it gets a line of its own.
   if (L.show.barcode) rows.push({ kind: 'barcode', value: tx.id });
+  else if (L.show.receiptNumber && tx.saleNumber !== undefined)
+    rows.push({ kind: 'center', text: tx.id, style: 'muted' });
 }
 
 /**
@@ -400,7 +404,7 @@ export function buildKitchenDoc(
     rows.push({
       kind: 'pair',
       label: `${receiptT('receiptCfg.tg_receiptNumber').toUpperCase()}:`,
-      value: tx.id,
+      value: receiptNumber(tx),
       style: 'bold',
     });
   pushWhen(rows, L, d);

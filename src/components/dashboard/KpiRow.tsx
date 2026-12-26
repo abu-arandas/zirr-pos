@@ -1,19 +1,13 @@
 import type { ReactNode } from 'react';
-import {
-  DollarSign,
-  Percent,
-  ShoppingBag,
-  Package,
-  ArrowUpRight,
-  ArrowDownRight,
-  AlertTriangle,
-} from 'lucide-react';
+import { ArrowUpRight, Banknote, Inbox, Receipt, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { DashboardKpis } from '../../lib/dashboardMetrics';
-
+import { showTime } from '../../lib/formatDate';
 import { useMoney } from '../../lib/useMoney';
+
 interface KpiCardProps {
+  id: string;
   label: string;
   icon: ReactNode;
   /** The headline figure, already formatted. */
@@ -23,137 +17,152 @@ interface KpiCardProps {
   delay: number;
 }
 
-/**
- * One headline figure on the dashboard: its label, value and trailing note.
- */
-function KpiCard({ label, icon, value, footer, delay }: KpiCardProps) {
+/** One headline figure on the dashboard: its label, value and trailing note. */
+function KpiCard({ id, label, icon, value, footer, delay }: KpiCardProps) {
   return (
     <motion.div
+      id={id}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
-      className="bg-card border border-border rounded-card p-5 shadow-2xs flex flex-col justify-between relative transition-colors"
+      className="bg-card border border-border rounded-card p-4 shadow-2xs"
     >
-      <div className="flex justify-between items-start mb-3">
+      <div className="flex justify-between items-center gap-2 text-muted-foreground">
         <span className="label">{label}</span>
-        <div className="size-8 rounded-control bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
-          {icon}
-        </div>
+        {icon}
       </div>
-      <div>
-        <p className="num text-2xl font-semibold mb-1.5 whitespace-nowrap">{value}</p>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium">
-          {footer}
-        </div>
+      <p className="num text-3xl font-semibold my-1.5 whitespace-nowrap">{value}</p>
+      <div className="min-h-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        {footer}
       </div>
     </motion.div>
   );
 }
 
+/** The open drawer: the cash that should be in it, and since when it has been open. */
+export interface DrawerNow {
+  cash: number;
+  openedAt: string;
+}
+
 export interface KpiRowProps {
   kpis: DashboardKpis;
+  /** Null while no shift is open. */
+  drawer: DrawerNow | null;
   currency: string;
 }
 
-/** The four headline figures: revenue, profit, orders and stock warnings. */
-export function KpiRow({ kpis, currency }: KpiRowProps) {
-  const { amount: fmtAmount } = useMoney();
-
+/**
+ * What an owner asks first: today's sales, how many, how much each, and the
+ * cash in the drawer. Profit, discounts and stock follow in one quiet line.
+ */
+export function KpiRow({ kpis, drawer, currency }: KpiRowProps) {
+  const { amount } = useMoney();
   const { t } = useTranslation();
+  const money = (value: number) => `${currency}${amount(value)}`;
   const margin =
     kpis.revenueToday > 0 ? ((kpis.profitToday / kpis.revenueToday) * 100).toFixed(0) : 0;
+  const average = t('dashboard.vsAvg', { amount: money(kpis.avgDailyRevenue) });
 
   return (
-    <div id="kpi-row" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <KpiCard
-        label={t('dashboard.todaysRevenue')}
-        icon={<DollarSign size={16} />}
-        value={`${currency}${fmtAmount(kpis.revenueToday)}`}
-        delay={0.05}
-        footer={
-          <>
-            {kpis.revenueToday >= kpis.avgDailyRevenue ? (
-              <span className="badge badge-good">
-                <ArrowUpRight size={13} className="me-0.5" /> {t('dashboard.aboveAvg')}
-              </span>
+    <div id="kpi-row" className="space-y-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <KpiCard
+          id="kpi-sales"
+          label={t('dashboard.todaysRevenue')}
+          icon={<Banknote size={16} />}
+          value={money(kpis.revenueToday)}
+          delay={0.05}
+          footer={
+            // Only good news gets a colour: until the evening every day is below an ordinary one.
+            kpis.revenueToday > kpis.avgDailyRevenue ? (
+              <>
+                <span className="badge badge-good">
+                  <ArrowUpRight size={13} /> {t('dashboard.aboveAvg')}
+                </span>
+                {average}
+              </>
             ) : (
-              <span className="badge badge-bad">
-                <ArrowDownRight size={13} className="me-0.5" /> {t('dashboard.belowAvg')}
-              </span>
-            )}
-            <span className="text-muted-foreground text-xs whitespace-nowrap">
-              {t('dashboard.vsAvg', {
-                amount: `${currency}${fmtAmount(kpis.avgDailyRevenue)}`,
-              })}
-            </span>
-            {/* Revenue is already net of this, so without it a day that took
-                a large return is indistinguishable from a quiet one. */}
-            {kpis.returnedToday > 0 && (
-              <span className="badge badge-bad">
-                {t('dashboard.returned', {
-                  amount: `${currency}${fmtAmount(kpis.returnedToday)}`,
-                })}
-              </span>
-            )}
-          </>
-        }
-      />
+              average
+            )
+          }
+        />
+        <KpiCard
+          id="kpi-count"
+          label={t('dashboard.completedSales')}
+          icon={<ShoppingBag size={16} />}
+          value={`${kpis.ordersToday}`}
+          delay={0.1}
+          footer={t('dashboard.todaySoFar')}
+        />
+        <KpiCard
+          id="kpi-average"
+          label={t('dashboard.aov')}
+          icon={<Receipt size={16} />}
+          value={money(kpis.aovToday)}
+          delay={0.15}
+          footer={t('dashboard.perSale')}
+        />
+        <KpiCard
+          id="kpi-drawer"
+          label={t('dashboard.drawerCash')}
+          icon={<Inbox size={16} />}
+          value={drawer ? money(drawer.cash) : '–'}
+          delay={0.2}
+          footer={
+            drawer
+              ? t('dashboard.drawerSince', { time: showTime(drawer.openedAt) })
+              : t('dashboard.noShift')
+          }
+        />
+      </div>
 
-      <KpiCard
-        label={t('dashboard.netProfit')}
-        icon={<Percent size={16} />}
-        value={`${currency}${fmtAmount(kpis.profitToday)}`}
-        delay={0.1}
-        footer={
-          <>
-            <span className="badge badge-primary">
-              {t('dashboard.margin').replace(':', '')} {margin}%
-            </span>
-            <span className="text-muted-foreground text-xs">{t('dashboard.exclTax')}</span>
-            {/* The margin above is AFTER these came off. A thin day looks the
-                same whether it was quiet or busy and discounted to nothing;
-                this is the figure that tells the two apart. */}
-            {kpis.discountsToday > 0 && (
-              <span className="badge badge-warn">
-                {t('dashboard.discounted', {
-                  amount: `${currency}${fmtAmount(kpis.discountsToday)}`,
-                })}
-              </span>
-            )}
-          </>
-        }
-      />
-
-      <KpiCard
-        label={t('dashboard.completedSales')}
-        icon={<ShoppingBag size={16} />}
-        value={`${kpis.ordersToday}`}
-        delay={0.15}
-        footer={
-          <span className="badge">
-            {currency}
-            {fmtAmount(kpis.aovToday)} {t('dashboard.aov')}
+      <dl
+        id="kpi-details"
+        className="flex flex-wrap items-center gap-x-6 gap-y-1 bg-card border border-border rounded-card px-4 py-2.5 text-sm"
+      >
+        <Detail label={t('dashboard.netProfit')}>
+          {money(kpis.profitToday)}
+          <span className="ms-2 font-normal text-muted-foreground">
+            {t('dashboard.margin')} {margin}%
           </span>
-        }
-      />
-
-      <KpiCard
-        label={t('dashboard.stockWarnings')}
-        icon={<Package size={16} />}
-        value={`${kpis.lowStockItems}`}
-        delay={0.2}
-        footer={
-          kpis.lowStockItems > 0 ? (
-            <span className="badge badge-warn">
-              <AlertTriangle size={11} /> {t('dashboard.actionNeeded')}
-            </span>
+        </Detail>
+        {/* Profit is what is left after these came off. A thin day looks the same whether it was quiet or
+            busy and discounted to nothing; these two tell them apart. */}
+        {kpis.discountsToday > 0 && (
+          <Detail label={t('dashboard.discounted')}>{money(kpis.discountsToday)}</Detail>
+        )}
+        {kpis.returnedToday > 0 && (
+          <Detail label={t('dashboard.returned')}>{money(kpis.returnedToday)}</Detail>
+        )}
+        <Detail label={t('dashboard.stockWarnings')}>
+          {kpis.lowStockItems + kpis.outOfStockItems === 0 ? (
+            <span className="badge badge-good">{t('dashboard.allGood')}</span>
           ) : (
-            <span className="badge badge-good">
-              <span className="dot" /> {t('dashboard.allGood')}
+            <span className="flex flex-wrap gap-1.5">
+              {kpis.lowStockItems > 0 && (
+                <span className="badge badge-warn">
+                  {t('dashboard.runningLow', { count: kpis.lowStockItems })}
+                </span>
+              )}
+              {kpis.outOfStockItems > 0 && (
+                <span className="badge badge-bad">
+                  {t('dashboard.outOfStock', { count: kpis.outOfStockItems })}
+                </span>
+              )}
             </span>
-          )
-        }
-      />
+          )}
+        </Detail>
+      </dl>
+    </div>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 min-h-7">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="num font-semibold">{children}</dd>
     </div>
   );
 }
