@@ -6,7 +6,12 @@ import { tabItems, isTabEmpty } from '../lib/tabs';
 
 /**
  * Everything settlement needs that the tab does not already carry: how it is
- * being paid for, and the discount the operator agreed at the end.
+ * being paid for.
+ *
+ * Deliberately no discount. The payment screen shows the tab's full total and
+ * offers no way to take anything off it, and the only discount a caller has at
+ * hand is the cart's — which belongs to the order being rung up next. Accepting
+ * it here once charged a table one figure and recorded another.
  *
  * Deliberately no cart and no totals. The lines come from the tab and the money
  * is recomputed by buildSaleTransaction, for exactly the reason CheckoutRequest
@@ -15,8 +20,6 @@ import { tabItems, isTabEmpty } from '../lib/tabs';
  */
 export interface SettleTabRequest {
   tabId: string;
-  discountType: 'none' | 'fixed' | 'percentage' | 'loyalty';
-  discountValue: number;
   paymentMethod: PaymentMethod;
   splitMode: boolean;
   splitPayments: Payment[];
@@ -80,8 +83,8 @@ export function settleTab(request: SettleTabRequest): SettleTabResult {
 
   const outcome = commitSale({
     cartItems,
-    discountType: request.discountType,
-    discountValue: request.discountValue,
+    discountType: 'none',
+    discountValue: 0,
     paymentMethod: request.paymentMethod,
     splitMode: request.splitMode,
     splitPayments: request.splitPayments,

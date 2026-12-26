@@ -5,6 +5,7 @@ import { applyStockDelta, parseLineKey } from '../lib/variants';
 import { useProductStore } from '../stores/productStore';
 import { useCustomerStore } from '../stores/customerStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useShiftStore } from '../stores/shiftStore';
 import { RefundPatch, useTransactionStore } from '../stores/transactionStore';
 import { syncToCloudIfEnabled } from '../lib/sync';
 
@@ -100,6 +101,10 @@ export function commitRefund(
     authorizedBy,
   };
   transactionStore.applyRefund(transaction.id, patch);
+  // The money leaves the drawer that is open NOW. Counting it against the shift
+  // that rang up the sale would reopen a Z-report already counted and signed,
+  // and leave today's drawer short by the refund with nothing to explain it.
+  useShiftStore.getState().recordRefund(transaction.id, computation.refundAmount);
 
   const refunded: SaleTransaction = {
     ...transaction,

@@ -169,7 +169,12 @@ function appliedDiscountValue(
 ): number {
   switch (discountType) {
     case 'loyalty':
-      return loyaltyPointValue > 0 ? Math.round(discountAmount / loyaltyPointValue) : 0;
+      // Capped at the request: a point worth half a cent rounds up to a whole
+      // cent of discount, and converting that back would charge two points for
+      // the one the customer agreed to spend.
+      return loyaltyPointValue > 0
+        ? Math.min(nonNegative(requested), Math.round(discountAmount / loyaltyPointValue))
+        : 0;
     case 'percentage':
       return Math.min(100, nonNegative(requested));
     case 'fixed':

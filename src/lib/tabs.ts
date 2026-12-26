@@ -77,8 +77,8 @@ export function tabUnitCount(tab: Pick<Tab, 'rounds'>): number {
  * settlement will produce — tax and rounding included. A hand-rolled sum would
  * be right until the day a tax rate changed.
  *
- * No discount is applied: a discount is chosen at settlement, on the whole bill,
- * and a running total that quietly assumed one would be a figure nobody agreed.
+ * No discount is applied, and settlement applies none either, so what the
+ * operator is shown is what the sale records.
  */
 export function tabTotals(
   tab: Pick<Tab, 'rounds'>,

@@ -11,6 +11,8 @@ export const register = {
   removeCustomer: 'Remove customer',
   clearCart: 'Clear entire cart',
   insufficientCash: 'Insufficient cash paid!',
+  insufficientPoints:
+    'This customer no longer has enough points for the discount. Remove it, then try again.',
   invalidQuantity: 'Cart quantities must be positive whole numbers.',
   insufficientStock:
     'Not enough stock for {{items}} — another till may have sold them. Adjust the cart and try again.',
@@ -27,6 +29,7 @@ export const register = {
   resumeHeld: 'Resume parked order ({{count}})',
   resumeReplaceWarning: 'This replaces the current cart. Continue?',
   heldOrderAdjusted: 'Stock changed for: {{items}}. The cart was adjusted.',
+  heldPointsAdjusted: 'The customer spent points since. This order now uses {{points}}.',
   itemsLower: 'items',
   scanNotFound: 'No product with code {{code}}',
   cartEmpty: 'CART IS EMPTY',

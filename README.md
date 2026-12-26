@@ -494,7 +494,7 @@ nothing will now tell you when one breaks — so they are listed here rather tha
 Before opening a pull request:
 
 ```bash
-npm run lint && npm run format:check && npm run check:locales && npm run build && npm run perf:check
+npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run build && npm run perf:check
 ```
 
 CI runs exactly that on every pull request (the `verify` job), and a release
@@ -505,7 +505,13 @@ will not publish unless it passes.
 `npm run check:locales` fails when a key is in one language and not the other, or when a
 `t('…')` call names a key the English catalogue does not have. i18next does not throw on a
 missing key, it shows the key itself, so this is the only thing that catches one before a
-cashier does. There are no app tests.
+cashier does.
+
+### Money
+
+`npm run check:money` runs the app's own sale, refund, table-bill and shift code: random sales
+returned piece by piece, points spent twice, a refund made in a later shift. It needs nothing
+installed beyond the project, and it is the only app test there is.
 
 ---
 
@@ -519,6 +525,7 @@ cashier does. There are no app tests.
 | `portable`                | Single-file build to `portable/index.html`            |
 | `lint`                    | `tsc --noEmit && eslint .`                            |
 | `check:locales`           | English and Arabic keys match, and every key resolves |
+| `check:money`             | Sales, refunds, table bills and shifts always add up  |
 | `format` / `format:check` | Prettier                                              |
 | `perf:check`              | Assert the initial JS and CSS gzip budgets            |
 | `electron:dev`            | Vite + Electron together                              |

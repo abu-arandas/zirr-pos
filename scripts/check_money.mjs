@@ -1,0 +1,305 @@
+// Guards the money rules a till cannot get wrong, by running the app's own sale, refund, tab and shift code:
+//
+//   * a sale's lines, discount, tax, payments and change always agree with its total;
+//   * returning a sale piece by piece pays back exactly what was paid, points included;
+//   * a table's bill is recorded at the amount the operator was shown;
+//   * the same loyalty points cannot be spent twice;
+//   * a refund comes out of the shift that paid it, and a closed shift never changes.
+//
+// Run from the project root:   node scripts/check_money.mjs
+//
+// Vite loads the modules, so they resolve exactly as they do in the app and nothing extra is installed.
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, test } from 'node:test';
+import { createServer } from 'vite';
+
+// The stores persist to IndexedDB, which Node does not have. Reads find nothing and writes go nowhere.
+const request = () => {
+  const req = { result: undefined };
+  queueMicrotask(() => {
+    req.onsuccess?.();
+    req.oncomplete?.();
+  });
+  return req;
+};
+const objectStore = {
+  get: request,
+  put: request,
+  delete: request,
+  get transaction() {
+    return request();
+  },
+};
+globalThis.indexedDB = {
+  open: () => {
+    const req = request();
+    req.result = { transaction: () => ({ objectStore: () => objectStore }) };
+    return req;
+  },
+};
+
+let server;
+const app = {};
+
+before(async () => {
+  server = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    appType: 'custom',
+    logLevel: 'error',
+    optimizeDeps: { noDiscovery: true },
+  });
+  for (const file of [
+    'lib/checkout',
+    'lib/money',
+    'lib/payments',
+    'lib/refunds',
+    'lib/shiftReport',
+    'lib/tabs',
+    'services/refundService',
+    'services/saleService',
+    'services/tabService',
+    'stores/customerStore',
+    'stores/productStore',
+    'stores/settingsStore',
+    'stores/shiftStore',
+    'stores/tabStore',
+    'stores/transactionStore',
+  ]) {
+    Object.assign(app, await server.ssrLoadModule(`/src/${file}.ts`));
+  }
+});
+
+after(() => server.close());
+
+const settingsFor = (currencyCode, extra = {}) => ({
+  ...app.useSettingsStore.getState().settings,
+  currency: currencyCode,
+  currencyCode,
+  taxRate: 0,
+  loyaltyPointsRate: 0,
+  loyaltyPointValue: 0.01,
+  ...extra,
+});
+
+const coffee = { productId: 'a', productName: 'Coffee', price: 10, cost: 2 };
+
+const checkout = (extra = {}) => ({
+  cartItems: [{ ...coffee, quantity: 2 }],
+  discountType: 'none',
+  discountValue: 0,
+  paymentMethod: 'cash',
+  splitMode: false,
+  splitPayments: [],
+  cashPaidText: '20',
+  selectedCustomerId: null,
+  activeCustomerName: null,
+  currentUser: null,
+  currentShiftId: app.useShiftStore.getState().currentShiftId,
+  settings: settingsFor('JOD'),
+  ...extra,
+});
+
+const sell = (extra) => {
+  const result = app.commitSale(checkout(extra));
+  assert.equal(result.success, true, result.error);
+  return result.sale.transaction;
+};
+
+beforeEach(() => {
+  app.useSettingsStore.setState({ settings: settingsFor('JOD') });
+  app.useProductStore.setState({
+    products: [{ id: 'a', name: 'Coffee', price: 10, cost: 2, stock: 1000, category: 'c' }],
+  });
+  app.useCustomerStore.setState({ customers: [{ id: 'k', name: 'Sami', points: 100 }] });
+  app.useTransactionStore.setState({ transactions: [] });
+  app.useTabStore.setState({ tabs: [] });
+  app.useShiftStore.setState({ shifts: [], currentShiftId: null, cashMovements: [], refunds: [] });
+});
+
+const report = (shiftId) => {
+  const { shifts, cashMovements, refunds } = app.useShiftStore.getState();
+  const shift = shifts.find((s) => s.id === shiftId);
+  const { transactions } = app.useTransactionStore.getState();
+  const summary = app.summarizeShift(app.shiftActivity(shiftId, transactions, refunds), 3);
+  const { expectedCash, ...figures } = summary;
+  const movements = cashMovements.filter((m) => m.shiftId === shiftId);
+  return { ...figures, expected: expectedCash(shift.openingFloat, movements) };
+};
+
+const openShift = (float) => app.useShiftStore.getState().openShift('Ehab', float).id;
+
+test("a table's bill is recorded at the amount shown", () => {
+  const tab = app.useTabStore.getState().openTab({ label: 'Table 5', customerId: null });
+  app.useTabStore.getState().addRound(tab.id, [{ ...coffee, quantity: 2 }], null);
+  const live = app.useTabStore.getState().tabs.find((t) => t.id === tab.id);
+  // The register can have the next order in its cart by now, with a discount of its own.
+  const nextOrder = checkout({ discountType: 'percentage', discountValue: 50 });
+  const result = app.settleTab({ ...nextOrder, tabId: tab.id });
+  assert.equal(result.success, true);
+  assert.equal(result.sale.transaction.total, app.tabTotal(live, settingsFor('JOD')));
+  assert.equal(result.sale.transaction.cashChange, 0);
+});
+
+test('the same points cannot pay for two orders', () => {
+  const redeem = { discountType: 'loyalty', discountValue: 100, selectedCustomerId: 'k' };
+  assert.equal(sell(redeem).discount, 1);
+  const stock = app.useProductStore.getState().products[0].stock;
+  const again = app.commitSale(checkout(redeem));
+  assert.deepEqual(again, { success: false, error: 'insufficient-points' });
+  assert.equal(app.useProductStore.getState().products[0].stock, stock, 'a refusal writes nothing');
+  assert.equal(app.useTransactionStore.getState().transactions.length, 1);
+  assert.equal(app.useCustomerStore.getState().customers[0].points, 0);
+});
+
+test('points need a customer who still exists', () => {
+  const orphan = { discountType: 'loyalty', discountValue: 5, selectedCustomerId: 'gone' };
+  assert.equal(app.commitSale(checkout(orphan)).error, 'insufficient-points');
+});
+
+test('one point worth less than the smallest coin costs one point', () => {
+  app.useCustomerStore.setState({ customers: [{ id: 'k', name: 'Sami', points: 1 }] });
+  const settings = settingsFor('USD', { loyaltyPointValue: 0.005 });
+  const sale = sell({
+    discountType: 'loyalty',
+    discountValue: 1,
+    selectedCustomerId: 'k',
+    settings,
+  });
+  assert.equal(sale.discountValue, 1);
+});
+
+test("an older sale's refund comes out of today's drawer", () => {
+  const yesterday = openShift(100);
+  const sale = sell();
+  const card = sell({ paymentMethod: 'card', cashPaidText: '' });
+  app.useShiftStore.getState().closeShift(yesterday, 120, '', 'Ehab');
+  const closed = report(yesterday);
+  assert.equal(closed.expected, 120);
+
+  const today = openShift(50);
+  app.commitRefund(sale.id, { a: 1 }, 'Ehab', 0, 0);
+  app.commitRefund(sale.id, { a: 1 }, 'Ehab', 0, 0);
+  app.commitRefund(card.id, { a: 2 }, 'Ehab', 0, 0);
+
+  assert.deepEqual(report(yesterday), closed, 'a closed shift never changes');
+  const now = report(today);
+  assert.equal(now.cashRefunds, 20);
+  assert.equal(now.expected, 30, 'float less the cash paid back');
+  assert.equal(now.cardSales, -20, 'a card refund is not drawer cash');
+  assert.equal(now.grossSales, -40);
+});
+
+test('a refund in the same shift still nets to zero', () => {
+  const shift = openShift(100);
+  const sale = sell();
+  app.commitRefund(sale.id, { a: 2 }, 'Ehab', 0, 0);
+  const now = report(shift);
+  assert.equal(now.grossSales, 0);
+  assert.equal(now.cashSales, 20);
+  assert.equal(now.cashRefunds, 20);
+  assert.equal(now.expected, 100);
+});
+
+test('refunds made before they were recorded stay with their sale', () => {
+  const shift = openShift(100);
+  const sale = sell();
+  app.useTransactionStore.setState({
+    transactions: [{ ...sale, status: 'refunded', refundedAmount: undefined }],
+  });
+  assert.equal(report(shift).expected, 100);
+  app.useTransactionStore.setState({
+    transactions: [{ ...sale, status: 'partial', refundedAmount: 10 }],
+  });
+  assert.equal(report(shift).expected, 110);
+});
+
+test('random sales, payments and returns always add up', () => {
+  // Fixed seed: a failure here is the same failure on every machine.
+  let seed = 20261226;
+  const random = () => (seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32;
+  const int = (min, max) => min + Math.floor(random() * (max - min + 1));
+  const pick = (values) => values[int(0, values.length - 1)];
+
+  for (let run = 0; run < 40000; run += 1) {
+    const settings = settingsFor(pick(['JOD', 'USD', 'JPY']), {
+      taxRate: pick([0, 5, 8, 16, 16.5]),
+      loyaltyPointsRate: pick([0, 0.5, 1, 10]),
+      loyaltyPointValue: pick([0, 0.005, 0.01, 0.05]),
+    });
+    const digits = app.currencyDigits(settings);
+    const unit = 10 ** -digits;
+    const same = (a, b, what) =>
+      assert.ok(Math.abs(a - b) < unit * 0.4, `${what}: ${a} is not ${b} (run ${run})`);
+    const discountType = pick(['none', 'percentage', 'fixed', 'loyalty']);
+    const request = checkout({
+      cartItems: Array.from({ length: int(1, 5) }, (_, i) => ({
+        productId: `p${i}`,
+        productName: `P${i}`,
+        price: int(1, 60 / unit) * unit,
+        cost: 0,
+        quantity: int(1, 6),
+      })),
+      discountType,
+      discountValue: discountType === 'percentage' ? int(0, 130) : int(0, 5000),
+      paymentMethod: 'card',
+      selectedCustomerId: discountType === 'loyalty' ? 'k' : pick(['k', null]),
+      settings,
+    });
+    const built = app.buildSaleTransaction(request);
+    assert.equal(built.success, true);
+    const sale = built.transaction;
+    same(sale.subtotal - sale.discount + sale.tax, sale.total, 'total');
+    assert.ok(sale.total >= 0 && sale.discount <= sale.subtotal + unit * 0.4, `run ${run}`);
+
+    if (sale.total > 2 * unit) {
+      const card = app.roundMoney(sale.total / 3, digits);
+      const cash = app.roundMoney(sale.total - card, digits);
+      const pay = (amount) =>
+        app.buildSaleTransaction({
+          ...request,
+          splitMode: true,
+          splitPayments: [
+            { method: 'card', amount: card },
+            { method: 'cash', amount: app.roundMoney(amount, digits) },
+          ],
+        });
+      const split = pay(cash + int(0, 5));
+      assert.equal(split.success, true, `split payment refused (run ${run})`);
+      const taken = Object.values(app.tenderBreakdown(split.transaction, digits));
+      same(
+        taken.reduce((sum, amount) => sum + amount, 0),
+        sale.total,
+        'split payment',
+      );
+      assert.equal(pay(cash - unit).success, false, `short payment accepted (run ${run})`);
+    }
+
+    // Give the sale back in random pieces.
+    let current = sale;
+    let paidBack = 0;
+    let points = 0;
+    for (;;) {
+      const left = Object.entries(app.refundableQuantities(current)).filter(([, q]) => q > 0);
+      if (left.length === 0) break;
+      const [key, quantity] = pick(left);
+      const refund = app.computeRefund(
+        current,
+        { [key]: int(1, quantity) },
+        settings.loyaltyPointsRate,
+        settings.loyaltyPointValue,
+        digits,
+      );
+      assert.ok(refund && refund.refundAmount >= 0, `refund (run ${run})`);
+      paidBack += refund.refundAmount;
+      points += refund.pointsReversal;
+      current = {
+        ...current,
+        status: refund.status,
+        refundedItems: refund.refundedItems,
+        refundedAmount: refund.refundedAmount,
+      };
+    }
+    same(paidBack, sale.total, 'returned in pieces');
+    if (sale.customerId) assert.equal(points + built.pointsDelta, 0, `points (run ${run})`);
+  }
+});

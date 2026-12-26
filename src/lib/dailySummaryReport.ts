@@ -5,9 +5,9 @@
  * Plain text on purpose: the summary is read on a phone as often as on the
  * terminal, and it has to survive being pasted into a chat window unchanged.
  */
-import { SaleTransaction, Shift, CashMovement } from '../types';
+import { Shift, CashMovement } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, formatAmount, roundMoney } from './money';
-import { summarizeShift } from './shiftReport';
+import { ShiftActivity, summarizeShift } from './shiftReport';
 import i18n from './i18n';
 
 /** Everything the summary needs; `shift` and `cashMovements` are absent when
@@ -18,7 +18,7 @@ export interface DailySummaryData {
   /** Fractional digits of the store currency (lib/money.ts); two when omitted. */
   digits?: number;
   date: string;
-  transactions: SaleTransaction[];
+  activity: ShiftActivity;
   shift?: Shift | null;
   cashMovements?: CashMovement[];
 }
@@ -28,7 +28,8 @@ export interface DailySummaryData {
  * function behind the Z-report — so the two documents cannot disagree.
  */
 export function generateDailySummaryText(data: DailySummaryData): string {
-  const { storeName, currency, date, transactions, shift, cashMovements = [] } = data;
+  const { storeName, currency, date, activity, shift, cashMovements = [] } = data;
+  const transactions = activity.sales;
   const digits = data.digits ?? DEFAULT_CURRENCY_DIGITS;
   const amount = (n: number) => formatAmount(n, digits);
 
@@ -37,7 +38,7 @@ export function generateDailySummaryText(data: DailySummaryData): string {
   // `tx.total` for every sale whose dominant method was cash — which counted a
   // split sale's card half as drawer cash, ignored the change handed back, and
   // ignored refunds entirely. cashKept() inside summarizeShift is the rule.
-  const summary = summarizeShift(transactions, digits);
+  const summary = summarizeShift(activity, digits);
   const totalTax = transactions.reduce((s, tx) => s + (tx.tax || 0), 0);
   const totalDiscount = transactions.reduce((s, tx) => s + (tx.discount || 0), 0);
   const totalSales = summary.grossSales;
