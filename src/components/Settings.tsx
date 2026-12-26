@@ -745,7 +745,7 @@ export default function Settings() {
                 className={`relative flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive
                     ? tab.danger
-                      ? 'text-destructive font-semibold'
+                      ? 'text-bad font-semibold'
                       : 'text-foreground font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
@@ -755,7 +755,7 @@ export default function Settings() {
                   className={
                     isActive
                       ? tab.danger
-                        ? 'text-destructive'
+                        ? 'text-bad'
                         : 'text-foreground'
                       : 'text-muted-foreground'
                   }

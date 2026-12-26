@@ -53,7 +53,7 @@ function SplitAmountInput({
 
   return (
     <div className="flex-1 flex items-center px-3">
-      <span className="font-mono text-slate-500 font-bold text-sm">{currency}</span>
+      <span className="font-mono text-muted-foreground font-bold text-sm">{currency}</span>
       <input
         type="number"
         step={moneyStep}
@@ -65,7 +65,7 @@ function SplitAmountInput({
           onChange(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
         }}
         aria-label={label}
-        className="flex-1 bg-transparent text-slate-900 dark:text-white text-base font-mono font-bold px-2 py-2.5 focus:outline-none w-full"
+        className="flex-1 bg-transparent text-foreground text-base font-mono font-bold px-2 py-2.5 focus:outline-none w-full"
         placeholder={fmtAmount(0)}
       />
     </div>
@@ -236,7 +236,7 @@ export function PaymentModal({
                             onUpdateSplit(idx, { method: e.target.value as PaymentMethod })
                           }
                           aria-label={t('register.method')}
-                          className="field-shell-divider bg-transparent text-xs font-semibold ps-3 pe-7 py-3 text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer"
+                          className="field-shell-divider bg-transparent text-xs font-semibold ps-3 pe-7 py-3 text-muted-foreground focus:outline-none cursor-pointer"
                         >
                           <option value="cash">{t('register.payCash')}</option>
                           <option value="card">{t('register.payCard')}</option>
@@ -291,7 +291,7 @@ export function PaymentModal({
                     className="modal-divider-top space-y-4 pt-4 overflow-hidden"
                   >
                     <div>
-                      <label className="text-[11px] font-medium text-muted-foreground block mb-2 uppercase tracking-wider">
+                      <label className="text-xs font-medium text-muted-foreground block mb-2 uppercase tracking-wider">
                         {t('register.quickCashPay')}
                       </label>
                       <div className="flex flex-wrap gap-1.5">
@@ -300,7 +300,7 @@ export function PaymentModal({
                             key={val}
                             whileTap={{ scale: 0.94 }}
                             onClick={() => onCashPaidChange(fmtAmount(val))}
-                            className={`quick-cash-btn num min-h-[38px] font-mono text-xs font-semibold px-3 py-1.5 rounded-lg ${
+                            className={`quick-cash-btn num text-sm font-semibold px-3 rounded-lg ${
                               cashPaidText === fmtAmount(val) ? 'is-active' : ''
                             }`}
                           >
@@ -315,7 +315,7 @@ export function PaymentModal({
                       <div>
                         <label
                           htmlFor="cash-tendered-input"
-                          className="text-[11px] font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider"
+                          className="text-xs font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider"
                         >
                           {t('register.cashTendered')}
                         </label>
@@ -338,11 +338,11 @@ export function PaymentModal({
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider">
+                        <label className="text-xs font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider">
                           {t('register.changeDue')}
                         </label>
                         <div className="change-due-box rounded-xl px-3.5 flex items-center justify-between border border-border">
-                          <span className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                          <span className="text-muted-foreground text-xs font-medium uppercase tracking-wider">
                             {t('register.returnAmount')}
                           </span>
                           <span className="text-xl font-mono font-bold text-foreground num">
@@ -360,10 +360,10 @@ export function PaymentModal({
             <div className="modal-divider-top p-4 flex items-center gap-2.5">
               <button
                 onClick={() => onClose()}
-                className="btn-secondary px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5"
+                className="btn-secondary h-14 px-4 rounded-xl text-sm font-medium gap-1.5"
               >
                 {t('register.cancel')}
-                <span className="kbd text-[10px] opacity-60">Esc</span>
+                <span className="kbd text-xs">Esc</span>
               </button>
               <motion.button
                 whileTap={{ scale: 0.98 }}
@@ -375,9 +375,9 @@ export function PaymentModal({
                       totalAmount > 0 &&
                       (parseFloat(cashPaidText) || 0) < totalAmount
                 }
-                className="btn-primary flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-30 shadow-xs"
+                className="btn-primary btn-main flex-1 disabled:opacity-30"
               >
-                <Check size={15} strokeWidth={2.2} />
+                <Check size={18} strokeWidth={2.2} />
                 <span>{t('register.completeOrder')}</span>
               </motion.button>
             </div>

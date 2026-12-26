@@ -123,7 +123,7 @@ export function UserModal({
             type="checkbox"
             checked={userActive}
             onChange={(e) => onUserActiveChange(e.target.checked)}
-            className="size-4 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.statusActive')}</span>
         </label>

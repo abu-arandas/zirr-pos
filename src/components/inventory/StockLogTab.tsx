@@ -24,7 +24,7 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
-            <tr className="bg-muted/50 text-muted-foreground text-[11px] font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-sm">
+            <tr className="bg-muted/50 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-sm">
               <th className="py-3 px-4 text-start">{t('inventory.logWhen')}</th>
               <th className="py-3 px-4 text-start">{t('inventory.productDetails')}</th>
               <th className="py-3 px-4 text-center">{t('inventory.logReason')}</th>
@@ -54,7 +54,7 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
                       {a.variantName ? `${a.productName} — ${a.variantName}` : a.productName}
                     </span>
                     {a.supplierName && (
-                      <span className="text-[11px] text-muted-foreground font-mono mt-0.5 flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground font-mono mt-0.5 flex items-center gap-1">
                         <Truck size={12} /> {a.supplierName}
                       </span>
                     )}
@@ -75,7 +75,7 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
                     </span>
                   </td>
                   <td
-                    className={`py-3 px-4 text-end font-mono font-semibold text-sm ${a.delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}
+                    className={`py-3 px-4 text-end font-mono font-semibold text-sm ${a.delta >= 0 ? 'text-good' : 'text-bad'}`}
                   >
                     {a.delta >= 0 ? '+' : ''}
                     {a.delta}

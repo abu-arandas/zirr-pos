@@ -27,7 +27,7 @@ export function InventoryTable({ header, children }: InventoryTableProps) {
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
-            <tr className="bg-muted/70 text-muted-foreground text-[11px] font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-xs">
+            <tr className="bg-muted/70 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-xs">
               {header}
             </tr>
           </thead>

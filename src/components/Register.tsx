@@ -125,7 +125,7 @@ function RegisterScreen() {
   const [openedSale] = useState(readOpenSale);
   const {
     cart,
-    setCart,
+    replaceCart,
     selectedCustomerId,
     setSelectedCustomerId,
     discountType,
@@ -148,6 +148,9 @@ function RegisterScreen() {
     updateCartQty,
     removeFromCart,
     clearCart,
+    emptyCart,
+    removed,
+    undoRemove,
   } = useRegisterCart(settings, settlingTotal, openedSale);
   // The one amount a payment must cover: the settled tab's bill, else the cart.
   const payableTotal = settlingTotal ?? totalAmount;
@@ -385,7 +388,7 @@ function RegisterScreen() {
           text: t('register.heldOrderAdjusted', { items: adjustedItems.join(', ') }),
         });
       }
-      setCart(rebuilt);
+      replaceCart(rebuilt);
       const discount = restoreDiscount(order, useCustomerStore.getState().customers);
       if (discount.pointsReduced) {
         notify(
@@ -406,7 +409,7 @@ function RegisterScreen() {
       cart,
       removeHeldOrder,
       t,
-      setCart,
+      replaceCart,
       setSelectedCustomerId,
       setDiscountType,
       setDiscountInput,
@@ -835,7 +838,9 @@ function RegisterScreen() {
         cart={cart}
         updateCartQty={updateCartQty}
         removeFromCart={removeFromCart}
-        clearCart={clearCart}
+        emptyCart={emptyCart}
+        removed={removed}
+        undoRemove={undoRemove}
         activeCustomer={activeCustomer}
         selectedCustomerId={selectedCustomerId}
         setSelectedCustomerId={setSelectedCustomerId}

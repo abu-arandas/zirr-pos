@@ -168,11 +168,11 @@ export function KitchenPrinterPanel({
                   </button>
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block mb-2">
+                  <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block mb-2">
                     {t('settings.stationCategories')}
                   </span>
                   {station.categoryIds.length === 0 && (
-                    <p className="text-[11px] text-muted-foreground bg-secondary/30 border border-border rounded-md px-2.5 py-1.5 mb-2 leading-relaxed font-mono">
+                    <p className="text-xs text-muted-foreground bg-secondary/30 border border-border rounded-md px-2.5 py-1.5 mb-2 leading-relaxed font-mono">
                       {t('settings.stationCatchAll')}
                     </p>
                   )}

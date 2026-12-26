@@ -72,7 +72,7 @@ function TrendTooltip({
   if (!active || !payload || payload.length === 0) return null;
   return (
     <div className="bg-card/95 backdrop-blur-md border border-border rounded-xl px-3 py-2 shadow-md">
-      <p className="text-[11px] font-mono text-muted-foreground mb-0.5">{label}</p>
+      <p className="text-xs font-mono text-muted-foreground mb-0.5">{label}</p>
       <p className="text-sm font-mono num font-semibold text-foreground">
         {currency}
         {fmtAmount(Number(payload[0].value))}
@@ -199,7 +199,7 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                   period === p
                     ? 'bg-card text-foreground shadow-2xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -233,8 +233,8 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
               <KpiTile
                 label={t('fleetReport.totalRevenue')}
                 value={`${cur}${fmtAmount(totals.revenue)}`}
-                icon={<TrendingUp size={16} className="text-emerald-500" />}
-                accent="text-emerald-600 dark:text-emerald-400"
+                icon={<TrendingUp size={16} className="text-good" />}
+                accent="text-good"
               />
               <KpiTile
                 label={t('fleetReport.orders')}
@@ -261,7 +261,7 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
                   {t('fleetReport.revenueTrend')}
                 </h3>
                 {activeFilter && (
-                  <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border border-border bg-muted text-foreground">
+                  <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md border border-border bg-muted text-foreground">
                     {ranked.find((s) => s.storeId === activeFilter)?.storeName}
                   </span>
                 )}
@@ -317,7 +317,7 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
                 <h3 className="font-semibold text-foreground text-sm">
                   {t('fleetReport.revenueByStore')}
                 </h3>
-                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
                   {t('fleetReport.clickToDrill')}
                 </span>
               </div>
@@ -341,7 +341,7 @@ export default function FleetDashboard({ orgId }: FleetDashboardProps) {
                               {cur}
                               {fmtAmount(s.revenue)}
                             </span>
-                            <span className="font-mono num text-[11px] text-muted-foreground w-10 text-end">
+                            <span className="font-mono num text-xs text-muted-foreground w-10 text-end">
                               {(s.share * 100).toFixed(0)}%
                             </span>
                           </div>
@@ -386,7 +386,7 @@ function KpiTile({
   return (
     <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
       <div className="flex justify-between items-start mb-2">
-        <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
+        <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
           {label}
         </span>
         {icon}

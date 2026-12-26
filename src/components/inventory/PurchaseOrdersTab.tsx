@@ -59,12 +59,12 @@ export function InventoryPurchaseOrdersTab({
           <tr key={po.id} className="hover:bg-muted/40 transition-colors border-b border-border/50">
             <td className="py-3 px-4">
               <span className="font-mono font-medium text-foreground block text-xs">{po.id}</span>
-              <span className="text-[10px] text-muted-foreground font-mono mt-0.5 block">
+              <span className="text-xs text-muted-foreground font-mono mt-0.5 block">
                 {showDateTime(po.createdAt)}
                 {po.createdBy && <> · {po.createdBy}</>}
               </span>
               {po.note && (
-                <span className="text-[10px] text-muted-foreground mt-0.5 block truncate max-w-56">
+                <span className="text-xs text-muted-foreground mt-0.5 block truncate max-w-56">
                   {po.note}
                 </span>
               )}

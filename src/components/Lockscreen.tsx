@@ -16,19 +16,19 @@ const ROLE_CONFIG = {
   admin: {
     gradient: 'from-zinc-800 to-zinc-900',
     glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    badge: 'bg-foreground text-background border-foreground',
     dot: 'bg-white',
   },
   manager: {
     gradient: 'from-zinc-800 to-zinc-900',
     glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-zinc-800/80 text-zinc-300 border-zinc-700/80',
+    badge: 'bg-foreground/10 text-foreground border-foreground/20',
     dot: 'bg-zinc-200',
   },
   cashier: {
     gradient: 'from-zinc-800 to-zinc-900',
     glow: 'rgba(255, 255, 255, 0.05)',
-    badge: 'bg-zinc-800/60 text-zinc-400 border-zinc-700/60',
+    badge: 'bg-muted text-muted-foreground border-border',
     dot: 'bg-zinc-300',
   },
 } as const;
@@ -371,7 +371,7 @@ export default function Lockscreen() {
               autoComplete="new-password"
             />
             {setupError && (
-              <p className="mt-3 text-xs font-medium text-destructive" role="alert">
+              <p className="mt-3 text-xs font-medium text-bad" role="alert">
                 {setupError}
               </p>
             )}
@@ -423,7 +423,7 @@ export default function Lockscreen() {
                               {user.name}
                             </p>
                             <span
-                              className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-px rounded border ${cfg.badge} mt-1 inline-block`}
+                              className={`text-xs font-mono uppercase tracking-wider px-1.5 py-px rounded border ${cfg.badge} mt-1 inline-block`}
                             >
                               {t(`storeAdmin.role_${user.role}`)}
                             </span>
@@ -462,12 +462,12 @@ export default function Lockscreen() {
                     <div className="text-end">
                       <p className="text-foreground text-xs font-semibold">{selectedUser.name}</p>
                       <span
-                        className={`text-[9px] font-mono uppercase tracking-wider ${roleCfg.badge} px-1.5 py-px rounded border inline-block mt-0.5`}
+                        className={`text-xs font-mono uppercase tracking-wider ${roleCfg.badge} px-1.5 py-px rounded border inline-block mt-0.5`}
                       >
                         {t(`storeAdmin.role_${selectedUser.role}`)}
                       </span>
                     </div>
-                    <div className="size-7 rounded-md bg-foreground text-background flex items-center justify-center font-bold text-[11px] shrink-0">
+                    <div className="size-7 rounded-md bg-foreground text-background flex items-center justify-center font-bold text-xs shrink-0">
                       {getInitials(selectedUser.name)}
                     </div>
                   </div>
@@ -508,7 +508,7 @@ export default function Lockscreen() {
                       role="alert"
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-destructive text-xs font-medium font-mono tabular-nums text-center"
+                      className="text-bad text-xs font-medium font-mono tabular-nums text-center"
                     >
                       {t('lockscreen.lockedOut', {
                         time: formatRemaining(lockout.remainingMs),
@@ -520,13 +520,13 @@ export default function Lockscreen() {
                         <motion.span
                           initial={{ opacity: 0, y: 3 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-destructive text-xs font-medium"
+                          className="text-bad text-xs font-medium"
                         >
                           {t('lockscreen.incorrectPin')}
                         </motion.span>
                       )}
                       {!error && lockout.attemptsLeft <= 2 && lockout.attemptsLeft > 0 && (
-                        <span className="text-amber-500 dark:text-amber-400 text-xs font-medium">
+                        <span className="text-warn text-xs font-medium">
                           {t('lockscreen.attemptsLeft', { count: lockout.attemptsLeft })}
                         </span>
                       )}
@@ -553,7 +553,7 @@ export default function Lockscreen() {
                     onClick={handleClear}
                     disabled={lockout.locked}
                     whileTap={{ scale: 0.92 }}
-                    className="size-16 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 text-[11px] font-medium uppercase tracking-wider transition-colors disabled:opacity-30 flex items-center justify-center"
+                    className="size-16 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 text-xs font-medium uppercase tracking-wider transition-colors disabled:opacity-30 flex items-center justify-center"
                   >
                     {t('lockscreen.clear')}
                   </motion.button>

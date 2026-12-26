@@ -121,6 +121,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* Words and figures that carry a meaning. Each is dark enough to read on the
+     canvas, on a card and on its own pale tint, in both themes. */
+  --color-good: var(--text-good);
+  --color-warn: var(--text-warn);
+  --color-bad: var(--text-bad);
+  --color-info: var(--text-info);
+  --color-special: var(--text-special);
+
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
 }
@@ -185,8 +193,6 @@
   --color-warning-dim: var(--color-amber-dim);
   --color-error: var(--color-rose);
   --color-error-dim: var(--color-rose-dim);
-  --color-info: var(--color-blue);
-  --color-info-dim: var(--color-blue-dim);
 
   /* Sync / connectivity state badge tokens */
   --sync-online-bg: rgba(16, 185, 129, 0.12);
@@ -238,8 +244,14 @@
   --accent: #efece5;
   --accent-foreground: #18202e;
 
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #fafafa;
+
+  --text-good: #065f46;
+  --text-warn: #92400e;
+  --text-bad: #be123c;
+  --text-info: #1d4ed8;
+  --text-special: #7e22ce;
 
   --border: #e2ded4;
   --input: #e2ded4;
@@ -308,8 +320,14 @@
   --accent: #1e2737;
   --accent-foreground: #eef2fa;
 
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #fafafa;
+
+  --text-good: #34d399;
+  --text-warn: #fbbf24;
+  --text-bad: #fb7185;
+  --text-info: #60a5fa;
+  --text-special: #c084fc;
 
   --border: #2a3448;
   --input: #2a3448;
@@ -423,7 +441,7 @@ input[type='number'] {
   gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   font-family: 'JetBrains Mono', 'Rubik', monospace;
   text-transform: uppercase;
@@ -432,60 +450,38 @@ input[type='number'] {
 
 .badge-emerald {
   background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
+  color: var(--text-good);
   border: 1px solid rgba(16, 185, 129, 0.24);
 }
 
 .badge-rose {
   background: rgba(244, 63, 94, 0.14);
-  color: #fb7185;
+  color: var(--text-bad);
   border: 1px solid rgba(244, 63, 94, 0.24);
 }
 
 .badge-amber {
   background: rgba(245, 158, 11, 0.14);
-  color: #fbbf24;
+  color: var(--text-warn);
   border: 1px solid rgba(245, 158, 11, 0.24);
 }
 
 .badge-blue {
   background: rgba(59, 130, 246, 0.14);
-  color: #60a5fa;
+  color: var(--text-info);
   border: 1px solid rgba(59, 130, 246, 0.24);
 }
 
 .badge-slate {
   background: rgba(100, 116, 139, 0.14);
-  color: #94a3b8;
+  color: var(--muted-foreground);
   border: 1px solid rgba(100, 116, 139, 0.24);
 }
 
 .badge-purple {
   background: rgba(139, 92, 246, 0.14);
-  color: #a78bfa;
+  color: var(--text-special);
   border: 1px solid rgba(139, 92, 246, 0.24);
-}
-
-/* The badge text above is the 400 shade, made for the dark theme. On the light
-   theme it would fall well below the 4.5:1 contrast WCAG AA asks for, so the
-   light theme uses the 700 shade instead. */
-html:not(.dark) .badge-emerald {
-  color: #047857;
-}
-html:not(.dark) .badge-rose {
-  color: #be123c;
-}
-html:not(.dark) .badge-amber {
-  color: #b45309;
-}
-html:not(.dark) .badge-blue {
-  color: #1d4ed8;
-}
-html:not(.dark) .badge-slate {
-  color: #475569;
-}
-html:not(.dark) .badge-purple {
-  color: #6d28d9;
 }
 
 /* ─── Sync / connectivity state badges ────────────────────────────────────── */
@@ -497,7 +493,7 @@ html:not(.dark) .badge-purple {
   gap: 5px;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   border: 1px solid;
@@ -628,7 +624,7 @@ select {
   border: 1px solid var(--border-subtle);
   background: var(--surface-2);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: all 150ms ease;
@@ -733,7 +729,51 @@ select {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
 }
 
+/* ─── Sizes for fingers and eyes ──────────────────────────────────────────── */
+
+/* A till is worked with a finger, often without looking. Everything that can be
+   pressed is at least this big, whatever height it asks for: W3C's enhanced
+   target size is 44 pixels. It sits in the base layer so that a new button has it
+   without asking; `npm run check:touch` measures it on the running screens. */
+:root {
+  --touch: 2.75rem;
+}
+
 @layer base {
+  button,
+  [role='button'],
+  [role='tab'],
+  select,
+  summary,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='hidden']) {
+    min-height: var(--touch);
+  }
+  button,
+  [role='button'],
+  [role='tab'] {
+    min-width: var(--touch);
+  }
+  button:has(> svg:only-child) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* The words beside a tick box are part of it. */
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: var(--touch);
+  }
+  button > svg {
+    flex-shrink: 0;
+  }
+  ::placeholder {
+    color: var(--muted-foreground);
+  }
+  input:is([type='checkbox'], [type='radio']) {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
   /* The browser centres table headings; ours sit over the column they name. */
   th {
     text-align: start;
@@ -755,6 +795,31 @@ select {
     justify-content: center;
     border-radius: var(--radius-btn);
     white-space: nowrap;
+  }
+
+  /* The action a screen or window exists for: Checkout, Complete order, Close shift. */
+  .btn-main {
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* A button that is only an icon. */
+  .icon-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch);
+    height: var(--touch);
+    border-radius: 0.5rem;
+    color: var(--muted-foreground);
+    transition:
+      color 150ms,
+      background-color 150ms;
   }
 }
 
@@ -860,7 +925,7 @@ span.num {
   padding: 2px 6px;
   border-radius: 5px;
   font-family: 'JetBrains Mono', 'Rubik', monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--surface-2);

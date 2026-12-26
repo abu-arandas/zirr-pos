@@ -16,6 +16,7 @@ import {
   ShoppingCart,
   ChevronDown,
   Receipt,
+  Undo2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Customer } from '../types';
@@ -25,14 +26,16 @@ import { useTranslation } from 'react-i18next';
 import { safeImageUrl } from '../lib/imageUrl';
 import { availableStock, variantImage, variantLabel, variantPrice } from '../lib/variants';
 import { calculateModifierPriceDelta, formatModifierSummary } from '../lib/modifiers';
-import { cartLineKey, type RegisterCartLine } from './register/useRegisterCart';
+import { cartLineKey, type RegisterCartLine, type RemovedLines } from './register/useRegisterCart';
 
 import { useMoney } from '../lib/useMoney';
 interface CartPanelProps {
   cart: RegisterCartLine[];
   updateCartQty: (key: string, delta: number) => void;
   removeFromCart: (key: string) => void;
-  clearCart: () => void;
+  emptyCart: () => void;
+  removed: RemovedLines | null;
+  undoRemove: () => void;
   activeCustomer: Customer | null;
   selectedCustomerId: string | null;
   setSelectedCustomerId: (id: string | null) => void;
@@ -67,7 +70,9 @@ const CartPanel = ({
   cart,
   updateCartQty,
   removeFromCart,
-  clearCart,
+  emptyCart,
+  removed,
+  undoRemove,
   activeCustomer,
   selectedCustomerId,
   setSelectedCustomerId,
@@ -143,7 +148,7 @@ const CartPanel = ({
     <aside
       id="cart-section"
       aria-label={t('register.checkout')}
-      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 border-s border-border bg-card"
+      className="app-panel flex flex-col h-full shrink-0 relative z-10 w-72 xl:w-80 border-s border-border bg-card"
     >
       {/* ── Customer Header ── */}
       <div id="cart-customer-header" className="shrink-0 p-3 border-b border-border">
@@ -151,7 +156,7 @@ const CartPanel = ({
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 border border-border"
+            className="flex items-center justify-between ps-2.5 rounded-xl bg-muted/40 border border-border"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="size-7 rounded-lg bg-foreground text-background flex items-center justify-center font-bold text-xs shrink-0">
@@ -163,7 +168,7 @@ const CartPanel = ({
                 </p>
                 <div className="flex items-center gap-1 mt-0.5">
                   <Star size={9} className="text-muted-foreground fill-muted-foreground/30" />
-                  <span className="text-[10px] font-mono text-muted-foreground font-medium">
+                  <span className="text-xs font-mono text-muted-foreground font-medium">
                     {activeCustomer.points} {t('register.loyaltyPointsLabel')}
                   </span>
                 </div>
@@ -175,9 +180,9 @@ const CartPanel = ({
                 setDiscountType('none');
               }}
               aria-label={t('register.removeCustomer')}
-              className="p-1 text-muted-foreground hover:text-destructive rounded-md hover:bg-muted transition-colors shrink-0"
+              className="icon-btn hover:text-destructive hover:bg-muted"
             >
-              <X size={13} />
+              <X size={16} />
             </button>
           </motion.div>
         ) : (
@@ -204,9 +209,9 @@ const CartPanel = ({
             <button
               onClick={() => setAddCustomerOpen(true)}
               aria-label={t('register.newCustomer')}
-              className="p-1.5 rounded-lg shrink-0 transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+              className="icon-btn border border-border bg-card hover:text-foreground hover:bg-muted"
             >
-              <UserPlus size={14} />
+              <UserPlus size={16} />
             </button>
           </div>
         )}
@@ -226,7 +231,7 @@ const CartPanel = ({
                 <ShoppingCart size={20} className="text-muted-foreground" />
               </div>
               <p className="text-muted-foreground text-xs font-medium">{t('register.cartEmpty')}</p>
-              <p className="text-muted-foreground text-[11px] mt-0.5">{t('register.tapToAdd')}</p>
+              <p className="text-muted-foreground text-xs mt-0.5">{t('register.tapToAdd')}</p>
             </motion.div>
           ) : (
             cart.map((item) => {
@@ -246,70 +251,71 @@ const CartPanel = ({
                   animate={{ opacity: 1, x: 0, height: 'auto' }}
                   exit={{ opacity: 0, x: -12, height: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="flex items-center gap-2 p-2 rounded-lg group bg-card border border-border hover:border-foreground/20 transition-colors"
+                  className="p-2 ps-3 rounded-lg bg-card border border-border"
                 >
-                  {/* Product thumbnail */}
-                  {showProductImages && thumbnail && (
-                    <div className="size-8 rounded-md overflow-hidden shrink-0 bg-muted border border-border/50">
-                      <img src={thumbnail} alt={displayName} className="size-full object-cover" />
-                    </div>
-                  )}
+                  <div className="flex items-start gap-2">
+                    {/* Product thumbnail */}
+                    {showProductImages && thumbnail && (
+                      <div className="size-10 rounded-md overflow-hidden shrink-0 bg-muted border border-border/50">
+                        <img src={thumbnail} alt={displayName} className="size-full object-cover" />
+                      </div>
+                    )}
 
-                  {/* Name + price */}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-foreground text-xs font-medium truncate leading-tight">
-                      {item.product.name}
-                    </p>
-                    {label && (
-                      <p className="text-[10px] font-normal text-muted-foreground truncate leading-tight mt-0.5">
-                        {label}
+                    {/* Name + price */}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-foreground text-base font-medium line-clamp-2 leading-snug">
+                        {item.product.name}
                       </p>
-                    )}
-                    {modSummary && (
-                      <p className="text-[10px] font-mono text-muted-foreground truncate leading-tight mt-0.5">
-                        +{modSummary}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="font-mono num text-[10px] text-muted-foreground">
-                        {item.quantity} × {settings.currency}
-                        {fmtAmount(unitPrice)}
-                      </span>
-                      <span className="font-mono num text-[10px] font-semibold text-foreground">
-                        {settings.currency}
-                        {fmtAmount(unitPrice * item.quantity)}
-                      </span>
+                      {label && (
+                        <p className="text-xs font-normal text-muted-foreground truncate leading-tight mt-0.5">
+                          {label}
+                        </p>
+                      )}
+                      {modSummary && (
+                        <p className="text-xs font-mono text-muted-foreground truncate leading-tight mt-0.5">
+                          +{modSummary}
+                        </p>
+                      )}
                     </div>
+                    <span className="shrink-0 pe-1 num text-base font-semibold leading-snug whitespace-nowrap text-foreground">
+                      {settings.currency}
+                      {fmtAmount(unitPrice * item.quantity)}
+                    </span>
                   </div>
 
-                  {/* Qty controls */}
-                  <div className="flex items-center shrink-0">
-                    <div className="flex items-center rounded-md overflow-hidden border border-border bg-background">
+                  {/* Quantity at the start and Remove at the far end, so that neither is hit for the other. */}
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center rounded-lg overflow-hidden border border-border bg-background">
                       <button
                         onClick={() => updateCartQty(key, -1)}
                         aria-label={`${t('register.decreaseQty')} — ${displayName}`}
-                        className="size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        className="icon-btn rounded-none text-foreground hover:bg-muted"
                       >
-                        <Minus size={10} />
+                        <Minus size={16} />
                       </button>
-                      <span className="font-mono text-xs font-medium text-foreground px-1.5 min-w-[1.25rem] text-center bg-muted/20">
+                      <span className="num text-base font-semibold text-foreground min-w-8 text-center">
                         {item.quantity}
                       </span>
                       <button
                         onClick={() => updateCartQty(key, 1)}
                         disabled={item.quantity >= lineStock}
                         aria-label={`${t('register.increaseQty')} — ${displayName}`}
-                        className="size-6 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-25 transition-colors"
+                        className="icon-btn rounded-none text-foreground hover:bg-muted disabled:opacity-25"
                       >
-                        <Plus size={10} />
+                        <Plus size={16} />
                       </button>
                     </div>
+                    {item.quantity > 1 && (
+                      <span className="num text-xs text-muted-foreground whitespace-nowrap">
+                        × {fmtAmount(unitPrice)}
+                      </span>
+                    )}
                     <button
                       onClick={() => removeFromCart(key)}
                       aria-label={`${t('register.removeFromCart')} — ${displayName}`}
-                      className="ms-1 size-5 flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
+                      className="icon-btn ms-auto hover:text-destructive hover:bg-destructive/10"
                     >
-                      <Trash2 size={11} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </motion.div>
@@ -318,6 +324,28 @@ const CartPanel = ({
           )}
         </AnimatePresence>
       </div>
+
+      {/* A slip of the finger is taken back here, next to where it happened. The buttons below stay put. */}
+      {removed && (
+        <div
+          role="status"
+          className="shrink-0 mx-2.5 mb-2 flex items-center justify-between gap-2 ps-3 rounded-lg bg-foreground text-background text-sm"
+        >
+          <span className="min-w-0 truncate">
+            {removed.sale
+              ? t('register.cartCleared')
+              : t('register.lineRemoved', { name: removed.lines[0].product.name })}
+          </span>
+          <button
+            id="undo-remove-btn"
+            onClick={undoRemove}
+            className="shrink-0 flex items-center gap-1.5 px-3 rounded-lg font-semibold hover:bg-background/15"
+          >
+            <Undo2 size={16} className="rtl:-scale-x-100" />
+            {t('register.undo')}
+          </button>
+        </div>
+      )}
 
       {/* ── Discount Section ── */}
       <div id="cart-promos-box" className="shrink-0 px-3 py-2 space-y-1.5 border-t border-border">
@@ -337,10 +365,10 @@ const CartPanel = ({
                   className="text-muted-foreground shrink-0 fill-muted-foreground/30"
                 />
                 <div className="min-w-0">
-                  <p className="text-foreground text-[11px] font-medium leading-tight">
+                  <p className="text-foreground text-xs font-medium leading-tight">
                     {t('register.loyaltyPointsAvail')}
                   </p>
-                  <p className="text-muted-foreground text-[10px]">
+                  <p className="text-muted-foreground text-xs">
                     {t('register.save')} {settings.currency}
                     {fmtAmount(loyaltySavings)}
                   </p>
@@ -348,7 +376,7 @@ const CartPanel = ({
               </div>
               <button
                 onClick={applyLoyaltyPoints}
-                className="text-[10px] font-semibold px-2 py-1 rounded-md shrink-0 transition-colors bg-foreground text-background"
+                className="text-xs font-semibold px-3 rounded-lg shrink-0 transition-colors bg-foreground text-background"
               >
                 {t('register.apply')}
               </button>
@@ -360,7 +388,7 @@ const CartPanel = ({
           <motion.div
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-muted/60 border border-border"
+            className="flex items-center justify-between ps-2.5 rounded-lg bg-muted/60 border border-border"
           >
             <span className="text-foreground text-xs font-medium flex items-center gap-1.5">
               <Tag size={11} className="text-muted-foreground" />
@@ -380,9 +408,9 @@ const CartPanel = ({
                 setLoyaltyPointsToUse(0);
               }}
               aria-label={t('register.removeDiscount')}
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="icon-btn hover:text-foreground"
             >
-              <X size={12} />
+              <X size={16} />
             </button>
           </motion.div>
         )}
@@ -426,12 +454,12 @@ const CartPanel = ({
                   value={discountInput}
                   onChange={(e) => setDiscountInput(e.target.value)}
                   aria-label={t('register.discount').replace(':', '')}
-                  className="flex-1 text-xs bg-transparent px-2 focus:outline-none text-foreground placeholder:text-muted-foreground"
+                  className="min-w-0 flex-1 text-base bg-transparent px-2 focus:outline-none text-foreground placeholder:text-muted-foreground"
                   autoFocus
                 />
                 <button
                   onClick={handleApplyPromoCode}
-                  className="text-[10px] font-semibold px-2.5 py-1 rounded-md transition-colors shrink-0 bg-foreground text-background"
+                  className="text-xs font-semibold px-2.5 py-1 rounded-md transition-colors shrink-0 bg-foreground text-background"
                 >
                   {t('register.apply')}
                 </button>
@@ -441,9 +469,9 @@ const CartPanel = ({
                     setShowPromoInput(false);
                   }}
                   aria-label={t('register.cancelDiscount')}
-                  className="p-1 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                  className="icon-btn hover:text-foreground"
                 >
-                  <X size={12} />
+                  <X size={16} />
                 </button>
               </motion.div>
             )}
@@ -468,7 +496,7 @@ const CartPanel = ({
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
-              className="flex justify-between text-amber-600 dark:text-amber-400 text-xs font-medium"
+              className="flex justify-between text-warn text-xs font-medium"
             >
               <span>{t('register.discount').replace(':', '')}</span>
               <span className="font-mono num">
@@ -510,30 +538,30 @@ const CartPanel = ({
         {/* Action buttons */}
         <div className="flex items-center gap-1.5">
           <button
-            onClick={clearCart}
+            onClick={emptyCart}
             disabled={cart.length === 0}
             aria-label={t('register.clearCart')}
-            className="p-2.5 rounded-xl transition-colors disabled:opacity-30 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-destructive"
+            className="icon-btn h-14 rounded-xl disabled:opacity-30 border border-border bg-card hover:bg-muted hover:text-destructive"
           >
-            <Trash2 size={14} />
+            <Trash2 size={18} />
           </button>
           <button
             id="hold-order-btn"
             onClick={onHoldOrder}
             disabled={cart.length === 0}
             aria-label={t('register.holdOrder')}
-            className="p-2.5 rounded-xl transition-colors disabled:opacity-30 flex items-center gap-1 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="h-14 px-2.5 rounded-xl transition-colors disabled:opacity-30 flex items-center gap-1.5 border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <PauseCircle size={14} />
-            <span className="text-xs font-medium hidden sm:inline">{t('register.hold')}</span>
+            <PauseCircle size={18} />
+            <span className="text-sm font-medium hidden sm:inline">{t('register.hold')}</span>
           </button>
           <motion.button
             whileTap={{ scale: 0.98 }}
             onClick={handleCheckoutClick}
             disabled={cart.length === 0}
-            className="btn-primary flex-1 py-2.5 rounded-xl font-semibold text-xs transition-all disabled:opacity-30 flex items-center justify-center gap-2 shadow-xs"
+            className="btn-primary btn-main flex-1 disabled:opacity-30"
           >
-            <CreditCard size={14} />
+            <CreditCard size={18} />
             <span>{t('register.checkout')}</span>
           </motion.button>
         </div>
@@ -541,32 +569,34 @@ const CartPanel = ({
         {/* Open tabs. Unlike held orders this is shown even at zero, because
             it is also how a tab is STARTED — and a control that only appears
             once one exists is a feature nobody discovers. */}
-        <motion.button
-          id="open-tabs-btn"
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          onClick={onOpenTabs}
-          className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
-        >
-          <Receipt size={12} />
-          {openTabCount > 0
-            ? t('register.openTabsCount', { count: openTabCount })
-            : t('register.openTabs')}
-        </motion.button>
-
-        {/* Held orders */}
-        {heldCount > 0 && (
+        <div className="flex gap-1.5">
           <motion.button
-            id="open-held-orders-btn"
+            id="open-tabs-btn"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            onClick={onOpenHeldOrders}
-            className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+            onClick={onOpenTabs}
+            className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
           >
-            <Clock size={12} />
-            {t('register.resumeHeld', { count: heldCount })}
+            <Receipt size={12} />
+            {openTabCount > 0
+              ? t('register.openTabsCount', { count: openTabCount })
+              : t('register.openTabs')}
           </motion.button>
-        )}
+
+          {/* Held orders */}
+          {heldCount > 0 && (
+            <motion.button
+              id="open-held-orders-btn"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              onClick={onOpenHeldOrders}
+              className="flex-1 flex items-center justify-center gap-1.5 px-1 text-xs font-medium rounded-lg transition-colors border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+            >
+              <Clock size={12} />
+              {t('register.resumeHeld', { count: heldCount })}
+            </motion.button>
+          )}
+        </div>
       </div>
     </aside>
   );

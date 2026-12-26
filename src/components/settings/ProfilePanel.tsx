@@ -188,13 +188,13 @@ export function ProfilePanel({
                 type="checkbox"
                 checked={showProductImages}
                 onChange={(e) => onShowProductImagesChange(e.target.checked)}
-                className="size-4 mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
+                className="mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
               />
               <span>
                 <span className="block text-xs font-semibold text-foreground">
                   {t('settings.showProductImages')}
                 </span>
-                <span className="block text-[11px] text-muted-foreground mt-0.5">
+                <span className="block text-xs text-muted-foreground mt-0.5">
                   {t('settings.showProductImagesHint')}
                 </span>
               </span>
@@ -208,13 +208,13 @@ export function ProfilePanel({
                 type="checkbox"
                 checked={soundEffects}
                 onChange={(e) => onSoundEffectsChange(e.target.checked)}
-                className="size-4 mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
+                className="mt-0.5 rounded border-border text-foreground focus:ring-foreground shrink-0 accent-foreground"
               />
               <span>
                 <span className="block text-xs font-semibold text-foreground">
                   {t('settings.soundEffects')}
                 </span>
-                <span className="block text-[11px] text-muted-foreground mt-0.5">
+                <span className="block text-xs text-muted-foreground mt-0.5">
                   {t('settings.soundEffectsHint')}
                 </span>
               </span>
@@ -232,7 +232,7 @@ export function ProfilePanel({
                 <span className="block text-xs font-semibold text-foreground">
                   {t('settings.customerDisplay')}
                 </span>
-                <span className="block text-[11px] text-muted-foreground mt-0.5">
+                <span className="block text-xs text-muted-foreground mt-0.5">
                   {t('settings.customerDisplayHint')}
                 </span>
               </span>
@@ -293,7 +293,7 @@ export function ProfilePanel({
                 aria-describedby="set-currency-code-hint"
                 className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors font-mono"
               />
-              <p id="set-currency-code-hint" className="text-[11px] text-muted-foreground mt-1.5">
+              <p id="set-currency-code-hint" className="text-xs text-muted-foreground mt-1.5">
                 {t('settings.currencyCodeHint', { digits: currencyDigits(settings) })}
               </p>
             </div>

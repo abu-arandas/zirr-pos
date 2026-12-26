@@ -61,7 +61,7 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
                         }
                       />
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                    <span className="text-xs font-mono text-muted-foreground shrink-0">
                       {op.orders} {t('dashboard.ordersLabel')}
                     </span>
                   </div>

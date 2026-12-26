@@ -49,6 +49,43 @@ export function cartLineKey(
   return mod ? `${base}#${mod}` : base;
 }
 
+/**
+ * Lines the cashier has just taken off the sale, and where the first of them stood. Kept for a few seconds so
+ * that a slip of the finger can be taken back.
+ */
+export interface RemovedLines {
+  lines: RegisterCartLine[];
+  index: number;
+  /** Set when the whole sale was cleared: the customer and discount that went with it. */
+  sale?: Omit<RegisterCartStart, 'cart'>;
+}
+
+/** How long Undo stays in the cart. */
+const UNDO_MS = 8_000;
+
+/**
+ * The cart with the removed lines back where they were. A line that has been rung up again in the meantime
+ * grows by what was removed, up to what is in stock.
+ */
+export function putBack(
+  cart: RegisterCartLine[],
+  { lines, index }: Pick<RemovedLines, 'lines' | 'index'>,
+): RegisterCartLine[] {
+  const next = [...cart];
+  lines.forEach((line, offset) => {
+    const key = cartLineKey(line);
+    const position = next.findIndex((item) => cartLineKey(item) === key);
+    if (position < 0) {
+      next.splice(index + offset, 0, line);
+      return;
+    }
+    const stock = availableStock(line.product, line.variant?.id);
+    const quantity = Math.min(next[position].quantity + line.quantity, stock);
+    next[position] = { ...next[position], quantity };
+  });
+  return next;
+}
+
 /** What the cart opens with: the sale this terminal still had under way. */
 export interface RegisterCartStart {
   cart: RegisterCartLine[];
@@ -60,7 +97,8 @@ export interface RegisterCartStart {
 
 export interface RegisterCartResult {
   cart: RegisterCartLine[];
-  setCart: React.Dispatch<React.SetStateAction<RegisterCartLine[]>>;
+  /** Replaces the whole sale, as when a held order is resumed. */
+  replaceCart(lines: RegisterCartLine[]): void;
   selectedCustomerId: string | null;
   setSelectedCustomerId: React.Dispatch<React.SetStateAction<string | null>>;
   discountType: RegisterDiscountType;
@@ -82,7 +120,13 @@ export interface RegisterCartResult {
   addToCart(product: Product, variant?: ProductVariant, modifiers?: SelectedModifier[]): void;
   updateCartQty(key: string, delta: number): void;
   removeFromCart(key: string): void;
+  /** Ends the sale: it was paid for or parked. */
   clearCart(): void;
+  /** Empties the sale because the cashier asked to, and lets them take it back. */
+  emptyCart(): void;
+  /** What Undo would bring back, for as long as it is offered. */
+  removed: RemovedLines | null;
+  undoRemove(): void;
 }
 
 /**
@@ -106,6 +150,13 @@ export function useRegisterCart(
   const [discountInput, setDiscountInput] = useState(start.discountInput);
   const [loyaltyPointsToUse, setLoyaltyPointsToUse] = useState(start.loyaltyPointsToUse);
   const [showPromoInput, setShowPromoInput] = useState(false);
+  const [lastRemoved, setLastRemoved] = useState<RemovedLines | null>(null);
+
+  useEffect(() => {
+    if (!lastRemoved) return;
+    const timer = window.setTimeout(() => setLastRemoved(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [lastRemoved]);
 
   useEffect(() => {
     const { currentUser } = useAuthStore.getState();
@@ -202,23 +253,33 @@ export function useRegisterCart(
     [],
   );
 
-  const updateCartQty = useCallback((key: string, delta: number) => {
-    setCart((previous) =>
-      previous
-        .map((item) => {
+  const removeFromCart = useCallback(
+    (key: string) => {
+      const index = cart.findIndex((item) => cartLineKey(item) === key);
+      if (index < 0) return;
+      setLastRemoved({ lines: [cart[index]], index });
+      setCart((previous) => previous.filter((item) => cartLineKey(item) !== key));
+    },
+    [cart],
+  );
+
+  const updateCartQty = useCallback(
+    (key: string, delta: number) => {
+      const line = cart.find((item) => cartLineKey(item) === key);
+      if (line && line.quantity + delta <= 0) {
+        removeFromCart(key);
+        return;
+      }
+      setCart((previous) =>
+        previous.map((item) => {
           if (cartLineKey(item) !== key) return item;
-          const quantity = item.quantity + delta;
-          if (quantity <= 0) return null;
+          const quantity = Math.max(1, item.quantity + delta);
           if (quantity > availableStock(item.product, item.variant?.id)) return item;
           return { ...item, quantity };
-        })
-        .filter((item): item is RegisterCartLine => item !== null),
-    );
-  }, []);
-
-  const removeFromCart = useCallback(
-    (key: string) => setCart((previous) => previous.filter((item) => cartLineKey(item) !== key)),
-    [],
+        }),
+      );
+    },
+    [cart, removeFromCart],
   );
 
   const clearCart = useCallback(() => {
@@ -226,6 +287,7 @@ export function useRegisterCart(
     // a power cut in between must not bring it back.
     useSaleStore.getState().clearSale();
     setCart([]);
+    setLastRemoved(null);
     setSelectedCustomerId(null);
     setDiscountType('none');
     setDiscountInput('');
@@ -233,9 +295,40 @@ export function useRegisterCart(
     setShowPromoInput(false);
   }, []);
 
+  const emptyCart = useCallback(() => {
+    const sale = {
+      customerId: selectedCustomerId,
+      discountType,
+      discountInput,
+      loyaltyPointsToUse,
+    };
+    clearCart();
+    if (cart.length > 0) setLastRemoved({ lines: cart, index: 0, sale });
+  }, [cart, selectedCustomerId, discountType, discountInput, loyaltyPointsToUse, clearCart]);
+
+  const replaceCart = useCallback((lines: RegisterCartLine[]) => {
+    setLastRemoved(null);
+    setCart(lines);
+  }, []);
+
+  // A cleared sale is only offered back while the next one has not begun.
+  const nextSaleBegan = cart.length > 0 || selectedCustomerId !== null || discountType !== 'none';
+  const removed = lastRemoved?.sale && nextSaleBegan ? null : lastRemoved;
+
+  const undoRemove = useCallback(() => {
+    if (!removed) return;
+    setLastRemoved(null);
+    setCart((previous) => putBack(previous, removed));
+    if (!removed.sale) return;
+    setSelectedCustomerId(removed.sale.customerId);
+    setDiscountType(removed.sale.discountType);
+    setDiscountInput(removed.sale.discountInput);
+    setLoyaltyPointsToUse(removed.sale.loyaltyPointsToUse);
+  }, [removed]);
+
   return {
     cart,
-    setCart,
+    replaceCart,
     selectedCustomerId,
     setSelectedCustomerId,
     discountType,
@@ -258,5 +351,8 @@ export function useRegisterCart(
     updateCartQty,
     removeFromCart,
     clearCart,
+    emptyCart,
+    removed,
+    undoRemove,
   };
 }

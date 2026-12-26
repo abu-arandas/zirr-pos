@@ -141,14 +141,14 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
           </div>
           <div className="hidden xl:block min-w-0">
             <h1
-              className="font-sans font-bold text-zinc-950 dark:text-zinc-100 text-[13px] truncate tracking-tight leading-tight"
+              className="font-sans font-bold text-zinc-950 dark:text-zinc-100 text-sm truncate tracking-tight leading-tight"
               title={settings.storeName}
             >
               {settings.storeName || 'POS'}
             </h1>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="size-1.5 bg-emerald-500 rounded-full" />
-              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+              <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 {t('sidebar.posTerminal')}
               </span>
             </div>
@@ -178,20 +178,20 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
               id={`nav-btn-${item.id}`}
               onClick={() => setScreen(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex items-center justify-center xl:justify-between w-full px-1 xl:px-3 py-2 xl:py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${
+              className={`relative flex items-center justify-center xl:justify-between w-full px-0 xl:px-3 py-1.5 xl:py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${
                 isActive
                   ? 'text-white bg-zinc-900 dark:text-zinc-950 dark:bg-zinc-100 shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-900/80'
               }`}
             >
-              <div className="flex flex-col xl:flex-row items-center gap-1 xl:gap-2.5 min-w-0 z-10">
+              <div className="flex flex-col xl:flex-row items-center gap-0.5 xl:gap-2.5 min-w-0 max-w-full z-10">
                 <Icon
-                  size={16}
+                  size={18}
                   strokeWidth={isActive ? 2.2 : 1.8}
                   className={`transition-colors duration-150 ${
                     isActive
                       ? 'text-white dark:text-zinc-950'
-                      : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'
                   }`}
                 />
                 <span className="tracking-normal max-w-full truncate">{t(item.labelKey)}</span>
@@ -200,10 +200,10 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
               {badge !== undefined && (
                 <span
                   id={`nav-badge-${item.id}`}
-                  className={`absolute top-1 inset-e-1 xl:static flex items-center gap-1 px-1 xl:px-1.5 py-0.5 rounded-full font-mono text-[9px] font-semibold border ${
+                  className={`absolute top-1 inset-e-1 xl:static flex items-center gap-1 px-1 xl:px-1.5 py-0.5 rounded-full font-mono text-xs font-semibold border ${
                     isActive
-                      ? 'bg-amber-400/20 text-amber-200 border-amber-300/40 dark:bg-amber-500/20 dark:text-amber-700 dark:border-amber-500/40'
-                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-400'
+                      ? 'bg-amber-400/20 text-amber-200 border-amber-300/40 dark:bg-amber-500/20 dark:text-amber-800 dark:border-amber-500/40'
+                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-warn'
                   }`}
                 >
                   <AlertTriangle size={8} className="hidden xl:block" />
@@ -216,53 +216,54 @@ export default function Sidebar({ currentScreen, setScreen, isSuperadmin }: Side
       </nav>
 
       {/* ── Bottom Controls ── */}
-      <div className="px-1.5 xl:px-3 pb-3 pt-2 space-y-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
-        <div className="px-1 flex flex-col xl:flex-row items-center justify-center xl:justify-between gap-1">
+      <div className="px-1 xl:px-3 pb-2 xl:pb-3 pt-2 space-y-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+        <div className="flex justify-center xl:justify-start empty:hidden">
           <SyncBadge />
-          {/* Dark mode toggle */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-            aria-label={darkMode ? t('sidebar.lightMode') : t('sidebar.darkMode')}
-          >
-            {darkMode ? (
-              <Sun size={14} className="text-zinc-300" />
-            ) : (
-              <Moon size={14} className="text-zinc-600" />
-            )}
-          </button>
         </div>
 
-        {/* User card */}
-        {currentUser && (
-          <div
-            id="sidebar-user-card"
-            className="flex flex-col xl:flex-row items-center justify-between gap-1.5 p-1.5 xl:p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800"
-          >
+        {/* User card. On the rail its two buttons stand side by side under the name, without a frame that
+            would leave them no room. */}
+        <div
+          id="sidebar-user-card"
+          className="flex flex-col xl:flex-row items-center justify-between gap-1 xl:p-1.5 xl:ps-2.5 rounded-lg xl:bg-zinc-50 xl:dark:bg-zinc-900/60 xl:border border-zinc-200/80 dark:border-zinc-800"
+        >
+          {currentUser && (
             <div className="flex flex-col xl:flex-row items-center gap-1 xl:gap-2.5 min-w-0 max-w-full">
-              <div className="size-7 rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center font-bold text-[10px] shrink-0">
+              <div className="size-7 rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center font-bold text-xs shrink-0">
                 {getInitials(currentUser.name)}
               </div>
               <div className="min-w-0 max-w-full text-center xl:text-start">
                 <p className="text-zinc-900 dark:text-zinc-100 text-xs font-semibold truncate leading-tight">
                   {currentUser.name.split(' ')[0]}
                 </p>
-                <span className="text-[9px] font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wide hidden xl:inline-block">
+                <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wide hidden xl:inline-block">
                   {t(`storeAdmin.role_${currentUser.role}`)}
                 </span>
               </div>
             </div>
+          )}
 
+          <div className="flex shrink-0">
+            {/* Dark mode toggle */}
             <button
-              onClick={() => setCurrentUser(null)}
-              title={t('sidebar.lockTerminal')}
-              aria-label={t('sidebar.lockTerminal')}
-              className="p-1 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded transition-colors shrink-0"
+              onClick={() => setDarkMode(!darkMode)}
+              className="icon-btn hover:text-foreground hover:bg-muted"
+              aria-label={darkMode ? t('sidebar.lightMode') : t('sidebar.darkMode')}
             >
-              <LogOut size={13} />
+              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
             </button>
+            {currentUser && (
+              <button
+                onClick={() => setCurrentUser(null)}
+                title={t('sidebar.lockTerminal')}
+                aria-label={t('sidebar.lockTerminal')}
+                className="icon-btn hover:text-destructive hover:bg-destructive/10"
+              >
+                <LogOut size={16} />
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </aside>
   );

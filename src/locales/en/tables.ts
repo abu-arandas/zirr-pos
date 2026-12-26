@@ -31,6 +31,8 @@ export const tables = {
   seatAndOrder: 'Seat & order',
   requestBill: 'Bill',
   deleteTable: 'Delete table',
+  editTables: 'Edit tables',
+  doneEditing: 'Done',
   deleteConfirm: 'Delete {{name}}?',
   nameLabel: 'Table name or number *',
   namePlaceholder: 'e.g. Table 12 or Patio 4',

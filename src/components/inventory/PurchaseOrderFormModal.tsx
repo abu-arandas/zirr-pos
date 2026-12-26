@@ -59,7 +59,7 @@ export function PurchaseOrderFormModal({
     <ModalShell
       modalRef={modalRef}
       titleId="po-form-title"
-      className="max-w-2xl w-full flex flex-col max-h-[90vh] rounded-2xl border border-border bg-card shadow-lg"
+      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
     >
       <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between">
         <h3

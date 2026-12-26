@@ -126,7 +126,7 @@ export function ModifierPickerModal({
           <h3 id="modifier-picker-title" className="font-semibold text-foreground text-sm truncate">
             {product.name}
           </h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{t('register.customizeItem')}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t('register.customizeItem')}</p>
         </div>
         <button
           onClick={onClose}
@@ -147,17 +147,17 @@ export function ModifierPickerModal({
                 <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   {group.name}
                   {group.minSelections && group.minSelections > 0 ? (
-                    <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <span className="text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-warn border border-amber-500/20">
                       {t('common.required')}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {t('common.optional')}
                     </span>
                   )}
                 </span>
                 {group.maxSelections && group.maxSelections > 1 && (
-                  <span className="text-[10px] font-mono text-muted-foreground">
+                  <span className="text-xs font-mono text-muted-foreground">
                     {t('register.maxCount', { count: group.maxSelections })}
                   </span>
                 )}
@@ -190,7 +190,7 @@ export function ModifierPickerModal({
                         <span className="truncate">{opt.name}</span>
                         {selected && <Check size={12} className="shrink-0" />}
                       </div>
-                      <span className="text-[11px] font-mono num opacity-80">
+                      <span className="text-xs font-mono num">
                         {opt.priceDelta > 0
                           ? `+${settings.currency}${fmtAmount(opt.priceDelta)}`
                           : opt.priceDelta < 0
@@ -208,7 +208,7 @@ export function ModifierPickerModal({
         {/* Footer with total and actions */}
         <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">
               {t('register.total')}
             </span>
             <span className="text-lg font-mono num font-semibold text-foreground">

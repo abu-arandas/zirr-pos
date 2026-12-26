@@ -213,7 +213,7 @@ export function CustomerDisplay() {
                       <span className="text-xs font-semibold text-zinc-200 block">
                         {t('cfd.contactlessTitle')}
                       </span>
-                      <span className="text-[11px] text-zinc-500 font-mono">
+                      <span className="text-xs text-zinc-500 font-mono">
                         {t('cfd.contactlessBody')}
                       </span>
                     </div>
@@ -286,7 +286,7 @@ export function CustomerDisplay() {
                               {item.modifiers.map((m, idx) => (
                                 <span
                                   key={idx}
-                                  className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/60"
+                                  className="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/60"
                                 >
                                   +{m}
                                 </span>
@@ -302,7 +302,7 @@ export function CustomerDisplay() {
                           {fmtAmount(item.totalPrice)}
                         </span>
                         {item.quantity > 1 && (
-                          <span className="font-mono text-[11px] text-zinc-500">
+                          <span className="font-mono text-xs text-zinc-500">
                             @{cfdData.currency}
                             {fmtAmount(item.unitPrice)}
                           </span>
@@ -371,7 +371,7 @@ export function CustomerDisplay() {
                         <span className="text-xs font-semibold text-zinc-100 block">
                           {t('cfd.payPromptTitle')}
                         </span>
-                        <span className="text-[11px] text-zinc-400">{t('cfd.payPromptBody')}</span>
+                        <span className="text-xs text-zinc-400">{t('cfd.payPromptBody')}</span>
                       </div>
                     </motion.div>
                   )}

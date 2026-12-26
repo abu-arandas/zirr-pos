@@ -193,7 +193,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                 <div>
                   <label
                     htmlFor="catalog-push-source"
-                    className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground"
+                    className="text-xs font-mono uppercase tracking-wider text-muted-foreground"
                   >
                     {t('catalogPush.source')}
                   </label>
@@ -223,12 +223,12 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
 
                 {/* Targets */}
                 <div>
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                     {t('catalogPush.targets')}
                   </span>
                   <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {targets.length === 0 ? (
-                      <p className="text-[11px] font-mono text-muted-foreground">
+                      <p className="text-xs font-mono text-muted-foreground">
                         {t('catalogPush.pickSourceFirst')}
                       </p>
                     ) : (
@@ -276,7 +276,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                         setOptions((o) => ({ ...o, [k]: e.target.checked }));
                         setPreview(null);
                       }}
-                      className="accent-foreground size-4 rounded"
+                      className="accent-foreground rounded"
                     />
                     <span className="text-xs font-medium text-foreground">
                       {t(`catalogPush.${label}`)}
@@ -318,7 +318,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-[10px] font-mono uppercase text-muted-foreground border-b border-border bg-muted/30">
+                      <tr className="text-xs font-mono uppercase text-muted-foreground border-b border-border bg-muted/30">
                         <th className="text-start px-5 py-2 font-medium">
                           {t('catalogPush.store')}
                         </th>
@@ -343,7 +343,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                       {preview.map((r) => (
                         <tr key={r.storeId} className="hover:bg-secondary/40 transition-colors">
                           <td className="px-5 py-3 font-semibold text-foreground">{r.storeName}</td>
-                          <td className="px-4 py-3 text-end font-mono num font-semibold text-emerald-600 dark:text-emerald-400">
+                          <td className="px-4 py-3 text-end font-mono num font-semibold text-good">
                             +{r.summary.productsAdded}
                           </td>
                           <td className="px-4 py-3 text-end font-mono num font-semibold text-foreground">
@@ -363,7 +363,7 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                     </tbody>
                   </table>
                 </div>
-                <p className="px-5 py-3 text-[11px] font-mono text-muted-foreground border-t border-border bg-muted/10">
+                <p className="px-5 py-3 text-xs font-mono text-muted-foreground border-t border-border bg-muted/10">
                   {t('catalogPush.previewHint')}
                 </p>
               </div>
@@ -382,11 +382,11 @@ export default function CatalogPush({ orgId }: CatalogPushProps) {
                     <li key={r.storeId} className="px-5 py-3 flex items-center justify-between">
                       <span className="text-sm font-semibold text-foreground">{r.storeName}</span>
                       {r.ok ? (
-                        <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20 flex items-center gap-1">
+                        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md border text-good bg-emerald-500/10 border-emerald-500/20 flex items-center gap-1">
                           <Check size={11} /> {t('catalogPush.pushed')}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border text-destructive bg-destructive/10 border-destructive/20 flex items-center gap-1">
+                        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md border text-bad bg-destructive/10 border-destructive/20 flex items-center gap-1">
                           <AlertTriangle size={11} /> {t('catalogPush.failed')}
                         </span>
                       )}

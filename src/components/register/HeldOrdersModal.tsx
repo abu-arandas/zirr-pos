@@ -60,7 +60,7 @@ export function HeldOrdersModal({
                   <Clock size={15} />
                 </div>
                 {t('register.heldOrders')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-[10px] ms-1">
+                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-xs ms-1">
                   {heldOrders.length}
                 </span>
               </h3>
@@ -91,14 +91,13 @@ export function HeldOrdersModal({
                         <p className="font-medium text-foreground text-xs truncate">
                           {order.label}
                         </p>
-                        <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
-                          {itemCount} {t('register.itemsLower')}{' '}
-                          <span className="mx-1 opacity-40">•</span>
+                        <p className="text-xs font-mono text-muted-foreground mt-0.5">
+                          {itemCount} {t('register.itemsLower')} <span className="mx-1">•</span>
                           {currency}
                           {fmtAmount(orderTotal)}
                           {order.operatorName && (
                             <>
-                              <span className="mx-1 opacity-40">•</span>
+                              <span className="mx-1">•</span>
                               {order.operatorName}
                             </>
                           )}

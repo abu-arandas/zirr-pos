@@ -155,7 +155,7 @@ export function VariantsEditor({
       <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-2 border-b border-border/60 pb-2">
         <Layers size={14} className="text-muted-foreground" /> {t('inventory.sectionVariants')}
       </h4>
-      <p className="text-[11px] text-muted-foreground mb-3">
+      <p className="text-xs text-muted-foreground mb-3">
         {variants.length > 0 ? t('inventory.variantStockHint') : t('inventory.variantsHint')}
       </p>
 
@@ -209,7 +209,7 @@ export function VariantsEditor({
               <button
                 type="button"
                 onClick={() => addOption(type.id)}
-                className="btn-secondary text-[11px] h-6 px-2 rounded-md inline-flex items-center gap-1"
+                className="btn-secondary text-xs h-6 px-2 rounded-md inline-flex items-center gap-1"
               >
                 <Plus size={10} /> {t('inventory.addVariantOption')}
               </button>
@@ -231,7 +231,7 @@ export function VariantsEditor({
       {variants.length > 0 && (
         <div className="mt-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {t('inventory.variantCombinations', { count: variants.length })}
             </p>
             <p className="text-xs font-mono font-medium text-foreground">
@@ -239,14 +239,14 @@ export function VariantsEditor({
             </p>
           </div>
           {atLimit && (
-            <p className="text-[11px] text-amber-500 mb-2">
+            <p className="text-xs text-warn mb-2">
               {t('inventory.variantLimitReached', { count: MAX_VARIANTS_PER_PRODUCT })}
             </p>
           )}
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-xs">
               <thead className="bg-muted/50 border-b border-border">
-                <tr className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
+                <tr className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
                   <th className="text-start font-medium px-3 py-2">
                     {t('inventory.productDetails')}
                   </th>

@@ -65,7 +65,7 @@ export function PrinterPanel({
         renderRowActions={(p) => (
           <>
             {p.isDefault && (
-              <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border bg-secondary text-foreground border-border">
+              <span className="text-xs uppercase font-semibold px-1.5 py-0.5 rounded border bg-secondary text-foreground border-border">
                 {t('settings.printerDefault')}
               </span>
             )}
@@ -102,7 +102,7 @@ export function PrinterPanel({
                 type="checkbox"
                 checked={autoScanPrinters}
                 onChange={(e) => onAutoScanPrintersChange(e.target.checked)}
-                className="size-3.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+                className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
               />
               {t('settings.autoScanPrinters')}
             </label>
@@ -198,7 +198,7 @@ export function PrinterPanel({
           </select>
           <p
             id="set-receipt-language-hint"
-            className="mt-1.5 text-[11px] text-muted-foreground leading-relaxed"
+            className="mt-1.5 text-xs text-muted-foreground leading-relaxed"
           >
             {t('settings.receiptLanguageHint')}
           </p>
@@ -275,7 +275,7 @@ export function PrinterPanel({
       </div>
 
       {(printerForm.type === 'windows' || printerForm.type === 'system') && (
-        <p className="text-[11px] text-muted-foreground -mt-1 leading-relaxed">
+        <p className="text-xs text-muted-foreground -mt-1 leading-relaxed">
           {printerForm.type === 'windows'
             ? t('settings.printerWindowsHint')
             : t('settings.printerSystemHint')}
@@ -288,7 +288,7 @@ export function PrinterPanel({
             type="checkbox"
             checked={printerForm.showBarcode}
             onChange={(e) => onPrinterFormChange({ ...printerForm, showBarcode: e.target.checked })}
-            className="size-4 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.showBarcode')}</span>
         </label>
@@ -300,7 +300,7 @@ export function PrinterPanel({
             onChange={(e) =>
               onPrinterFormChange({ ...printerForm, autoPrintOnCheckout: e.target.checked })
             }
-            className="size-4 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.autoPrint')}</span>
         </label>
@@ -316,7 +316,7 @@ export function PrinterPanel({
                   kitchenTicketOnCheckout: e.target.checked,
                 })
               }
-              className="size-4 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+              className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
             />
             <span className="text-xs font-medium text-foreground">
               {t('settings.autoPrintKitchen')}
@@ -326,7 +326,7 @@ export function PrinterPanel({
       </div>
 
       <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
-        <p className="me-auto text-[11px] text-muted-foreground leading-relaxed">
+        <p className="me-auto text-xs text-muted-foreground leading-relaxed">
           {t('settings.testPrintHint')}
         </p>
         <button

@@ -5,7 +5,8 @@
 //   * a table's bill is recorded at the amount the operator was shown;
 //   * the same loyalty points cannot be spent twice;
 //   * a refund comes out of the shift that paid it, and a closed shift never changes;
-//   * a sale that is brought back is the same sale, at today's prices and stock.
+//   * a sale that is brought back is the same sale, at today's prices and stock;
+//   * Undo puts back exactly what was taken off, and never more than there is.
 //
 // Run from the project root:   node scripts/check_money.mjs
 //
@@ -52,6 +53,7 @@ before(async () => {
   for (const file of [
     'components/register/openSale',
     'components/register/restoreSale',
+    'components/register/useRegisterCart',
     'lib/checkout',
     'lib/money',
     'lib/payments',
@@ -409,6 +411,32 @@ test('a product split into variants since is not brought back without one', () =
   const { cart, changed } = app.readOpenSale();
   assert.equal(cart.length, 0);
   assert.deepEqual(changed, ['Coffee']);
+});
+
+test('Undo puts a line back where it was, and adds to one rung up since', () => {
+  const line = (id, quantity, stock = 5) => ({
+    product: { id, name: id, price: 10, cost: 2, stock, category: 'c' },
+    quantity,
+  });
+  const lines = (cart) => cart.map((item) => [item.product.id, item.quantity]);
+  const [a, b, c] = [line('a', 1), line('b', 2), line('c', 3)];
+
+  assert.deepEqual(lines(app.putBack([a, c], { lines: [b], index: 1 })), [
+    ['a', 1],
+    ['b', 2],
+    ['c', 3],
+  ]);
+  // The cart has shrunk since: the line goes to the end rather than nowhere.
+  assert.deepEqual(lines(app.putBack([], { lines: [c], index: 2 })), [['c', 3]]);
+  // Rung up again since, and there are five.
+  assert.deepEqual(lines(app.putBack([line('c', 1)], { lines: [c], index: 0 })), [['c', 4]]);
+  assert.deepEqual(lines(app.putBack([line('c', 4)], { lines: [c], index: 0 })), [['c', 5]]);
+  // The whole sale at once.
+  assert.deepEqual(lines(app.putBack([], { lines: [a, b, c], index: 0 })), [
+    ['a', 1],
+    ['b', 2],
+    ['c', 3],
+  ]);
 });
 
 test('a sale that is brought back spends only the points the customer still has', () => {

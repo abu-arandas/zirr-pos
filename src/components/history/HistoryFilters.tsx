@@ -76,7 +76,7 @@ export function HistoryFilters({
               <button
                 key={opt.id}
                 onClick={() => onDateChange(opt.id)}
-                className={`px-3 py-1 rounded-md text-[11px] font-medium transition-all shrink-0 ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-all shrink-0 ${
                   dateFilter === opt.id
                     ? 'bg-card text-foreground font-semibold shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -92,7 +92,7 @@ export function HistoryFilters({
       <div className="flex items-center gap-2.5 pt-0.5">
         <div className="flex items-center gap-1.5">
           <Filter size={12} className="text-muted-foreground" />
-          <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
             {t('history.paymentFilter')}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function HistoryFilters({
               }`}
             >
               <PaymentIcon method={method} />{' '}
-              <span className="uppercase text-[11px]">{t(paymentLabelKey(method))}</span>
+              <span className="uppercase text-xs">{t(paymentLabelKey(method))}</span>
             </button>
           ))}
         </div>

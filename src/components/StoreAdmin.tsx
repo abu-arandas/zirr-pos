@@ -338,16 +338,16 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                         {s.name}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border ${
+                        className={`text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${
                           s.status === 'active'
-                            ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                            ? 'text-good bg-emerald-500/10 border-emerald-500/20'
                             : 'text-muted-foreground bg-secondary/60 border-border'
                         }`}
                       >
                         {t(`storeAdmin.status_${s.status}`)}
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {s.currency} · {s.timezone} · {roster.length} {t('storeAdmin.membersLabel')}
                     </span>
                   </div>
@@ -389,7 +389,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                 {expanded && (
                   <div className="border-t border-border px-5 py-3.5 bg-muted/20">
                     {roster.length === 0 ? (
-                      <p className="text-[11px] font-mono text-muted-foreground mb-3">
+                      <p className="text-xs font-mono text-muted-foreground mb-3">
                         {t('storeAdmin.noMembers')}
                       </p>
                     ) : (
@@ -397,7 +397,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                         {roster.map((m) => (
                           <li key={m.userId} className="flex items-center justify-between gap-3">
                             <span
-                              className="text-[11px] font-mono text-foreground truncate"
+                              className="text-xs font-mono text-foreground truncate"
                               title={m.userId}
                             >
                               {m.userId.slice(0, 12)}…
@@ -408,7 +408,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                                 value={m.role}
                                 onChange={(e) => changeRole(m, e.target.value as Role)}
                                 disabled={busy}
-                                className="bg-background border border-input text-foreground text-[11px] font-medium px-2 py-1 rounded-md focus:outline-none focus:ring-1 focus:ring-ring"
+                                className="bg-background border border-input text-foreground text-xs font-medium px-2 py-1 rounded-md focus:outline-none focus:ring-1 focus:ring-ring"
                               >
                                 {ASSIGNABLE_ROLES.map((r) => (
                                   <option key={r} value={r}>
@@ -435,13 +435,13 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                         onChange={(e) => setMemberUserId(e.target.value)}
                         aria-label={t('storeAdmin.userIdPlaceholder')}
                         placeholder={t('storeAdmin.userIdPlaceholder')}
-                        className={`${FLD} flex-1 min-w-45 font-mono text-[11px] py-1.5`}
+                        className={`${FLD} flex-1 min-w-45 font-mono text-xs py-1.5`}
                       />
                       <select
                         aria-label={t('storeAdmin.roleLabel')}
                         value={memberRole}
                         onChange={(e) => setMemberRole(e.target.value as Role)}
-                        className="bg-background border border-input text-foreground text-[11px] font-medium px-2 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-ring"
+                        className="bg-background border border-input text-foreground text-xs font-medium px-2 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-ring"
                       >
                         {ASSIGNABLE_ROLES.map((r) => (
                           <option key={r} value={r}>
@@ -457,7 +457,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                         <Plus size={13} /> {t('storeAdmin.addMember')}
                       </button>
                     </div>
-                    <p className="text-[10px] font-mono text-muted-foreground mt-2 flex items-center gap-1.5">
+                    <p className="text-xs font-mono text-muted-foreground mt-2 flex items-center gap-1.5">
                       <ShieldCheck size={12} className="text-muted-foreground" />
                       {t('storeAdmin.memberHint')}
                     </p>
@@ -475,7 +475,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
             {t('storeAdmin.rlsBody')}{' '}
-            <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded text-[11px]">
+            <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">
               src/db/multi-store-rls-enforce.sql
             </code>
           </p>
@@ -499,11 +499,11 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
       <div className="mt-1">{children}</div>
-      {error && <span className="text-[11px] font-mono text-destructive mt-1 block">{error}</span>}
+      {error && <span className="text-xs font-mono text-bad mt-1 block">{error}</span>}
     </label>
   );
 }

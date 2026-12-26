@@ -25,19 +25,16 @@ export function ModalFooter({
   confirmDisabled = false,
 }: ModalFooterProps) {
   return (
-    <div className="px-8 py-5 border-t border-slate-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/80 flex justify-end gap-3">
-      <button
-        onClick={onCancel}
-        className="px-6 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-xl font-bold transition-colors"
-      >
+    <div className="modal-divider-top px-6 py-4 flex justify-end gap-2">
+      <button onClick={onCancel} className="btn-secondary px-4 rounded-xl text-sm font-medium">
         {cancelLabel}
       </button>
       <button
         onClick={onConfirm}
         disabled={confirmDisabled}
-        className="px-6 py-3 font-bold bg-primary hover:bg-primary/90 disabled:opacity-40 text-primary-foreground rounded-xl flex items-center gap-2 shadow-lg shadow-primary/20 transition-all active:scale-95"
+        className="btn-primary px-4 rounded-xl text-sm font-semibold gap-1.5"
       >
-        <Check size={20} /> {confirmLabel}
+        <Check size={16} /> {confirmLabel}
       </button>
     </div>
   );

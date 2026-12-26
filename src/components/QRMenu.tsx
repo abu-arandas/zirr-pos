@@ -103,7 +103,7 @@ export default function QRMenu() {
           {!menuHost.running && (
             <p
               role="alert"
-              className="text-xs rounded-lg px-3 py-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 max-w-sm mb-6 leading-relaxed text-center"
+              className="text-xs rounded-lg px-3 py-2 bg-amber-500/10 text-warn border border-amber-500/20 max-w-sm mb-6 leading-relaxed text-center"
             >
               {t('qrmenu.serverDown')}
             </p>

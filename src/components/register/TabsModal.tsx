@@ -88,7 +88,7 @@ export function TabsModal({
                   <Receipt size={15} />
                 </div>
                 {t('register.openTabs')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-[10px] ms-1">
+                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-xs ms-1">
                   {live.length}
                 </span>
               </h3>
@@ -111,7 +111,7 @@ export function TabsModal({
                 {t('register.openTabFromCart', { count: cartCount })}
               </button>
               {cartCount === 0 && (
-                <p className="text-[11px] text-muted-foreground mt-2 text-center">
+                <p className="text-xs text-muted-foreground mt-2 text-center">
                   {t('register.openTabNeedsCart')}
                 </p>
               )}
@@ -139,7 +139,7 @@ export function TabsModal({
                           <p className="font-semibold text-sm text-foreground truncate">
                             {tab.label}
                           </p>
-                          <div className="flex items-center gap-2.5 mt-1 text-[11px] text-muted-foreground font-mono">
+                          <div className="flex items-center gap-2.5 mt-1 text-xs text-muted-foreground font-mono">
                             <span className="flex items-center gap-1">
                               <Clock3 size={10} />
                               {t('register.tabAge', { count: age })}
@@ -148,7 +148,7 @@ export function TabsModal({
                             <span>{t('register.tabUnits', { count: units })}</span>
                           </div>
                           {tab.customerName && (
-                            <p className="flex items-center gap-1 mt-1 text-[11px] text-muted-foreground">
+                            <p className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
                               <Users size={10} />
                               {tab.customerName}
                             </p>
@@ -167,7 +167,7 @@ export function TabsModal({
                           {tabItems(tab).map((line, index) => (
                             <li
                               key={`${line.productId}-${line.variantId ?? ''}-${index}`}
-                              className="flex justify-between gap-2 text-[11px] text-muted-foreground"
+                              className="flex justify-between gap-2 text-xs text-muted-foreground"
                             >
                               <span className="truncate">
                                 {line.quantity}x{' '}
@@ -188,7 +188,7 @@ export function TabsModal({
                         <button
                           onClick={() => onAddRound(tab)}
                           disabled={cartCount === 0}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-semibold border border-border text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold border border-border text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           <Plus size={12} />
                           {t('register.addRound')}
@@ -196,7 +196,7 @@ export function TabsModal({
                         <button
                           onClick={() => onSettle(tab)}
                           disabled={empty}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
                         >
                           <CreditCard size={12} />
                           {t('register.settleTab')}

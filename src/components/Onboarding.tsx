@@ -151,11 +151,7 @@ export default function Onboarding() {
               className={inputClass}
             />
             {error && (
-              <p
-                id="onboarding-error"
-                className="mt-2 text-xs font-medium text-destructive"
-                role="alert"
-              >
+              <p id="onboarding-error" className="mt-2 text-xs font-medium text-bad" role="alert">
                 {error}
               </p>
             )}
@@ -250,7 +246,7 @@ export default function Onboarding() {
                 </option>
               ))}
             </select>
-            <p id="onboarding-currency-hint" className="mt-1.5 text-[11px] text-muted-foreground">
+            <p id="onboarding-currency-hint" className="mt-1.5 text-xs text-muted-foreground">
               {t('onboarding.currencyDigits', { digits: currencyDigits(currencyCode) })}
             </p>
           </div>
@@ -277,7 +273,7 @@ export default function Onboarding() {
                 aria-describedby="onboarding-tax-hint"
                 className={`${inputClass} font-mono`}
               />
-              <p id="onboarding-tax-hint" className="mt-1.5 text-[11px] text-muted-foreground">
+              <p id="onboarding-tax-hint" className="mt-1.5 text-xs text-muted-foreground">
                 {t('onboarding.taxRateHint')}
               </p>
             </div>
@@ -302,9 +298,7 @@ export default function Onboarding() {
           >
             {t('onboarding.finish')}
           </button>
-          <p className="text-center text-[11px] text-muted-foreground">
-            {t('onboarding.nextStep')}
-          </p>
+          <p className="text-center text-xs text-muted-foreground">{t('onboarding.nextStep')}</p>
         </div>
       </motion.form>
     </div>
