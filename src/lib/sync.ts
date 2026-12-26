@@ -458,6 +458,7 @@ export const pullAllFromCloud = async (
     return 'no-access';
   }
   if (access === 'unknown') return null;
+  useCloudHealthStore.getState().setProblem(null);
   return { categories, products, customers, users, transactions };
 };
 

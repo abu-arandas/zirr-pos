@@ -16,30 +16,47 @@ const CHECK_INTERVAL_MS = 30_000;
 /** The longest wait between two tries, for a problem that somebody has to solve. */
 const MAX_WAIT_MS = 5 * 60_000;
 
-/** True when the terminal is connected again. */
+/**
+ * True when the terminal is connected again.
+ *
+ * An admin can change the project, the key, the login or the store, or switch sync off, during any wait in here. What
+ * was found out then belongs to the old settings, so nothing is written and the next look starts from the new ones.
+ */
 async function reconnect(): Promise<boolean> {
-  const { supabaseConfig, cloudAdoptedFor } = useSettingsStore.getState();
+  let looked = useSettingsStore.getState();
+  const unchanged = (): boolean => {
+    const { supabaseConfig, cloudAdoptedFor, storeId } = useSettingsStore.getState();
+    return (
+      supabaseConfig === looked.supabaseConfig &&
+      cloudAdoptedFor === looked.cloudAdoptedFor &&
+      storeId === looked.storeId
+    );
+  };
+
+  const { supabaseConfig, cloudAdoptedFor, setSupabaseConfig } = looked;
   const url = supabaseConfig.url.trim();
   if (!supabaseConfig.enabled || !supabaseConfig.anonKey || cloudAdoptedFor !== url) return false;
 
   if (deviceLoginMissing(supabaseConfig)) {
     const login = await keptDeviceLogin(url);
+    if (!unchanged()) return false;
     if (!login) {
       useCloudHealthStore.getState().setProblem('signin');
       return false;
     }
-    const { supabaseConfig: current, setSupabaseConfig } = useSettingsStore.getState();
-    setSupabaseConfig({ ...current, authEmail: login.email, authPassword: login.password });
+    setSupabaseConfig({
+      ...supabaseConfig,
+      authEmail: login.email,
+      authPassword: login.password,
+    });
+    looked = useSettingsStore.getState();
     // It has its login. Without a connection that is all there is to know, and nobody has to sign in for it.
     useCloudHealthStore.getState().setProblem(null);
   }
 
-  if ((await testCloudConnection(url, supabaseConfig.anonKey)) !== 'ok') return false;
-
-  // Read again: an admin may have changed the project, or switched sync off, while the check ran.
-  const { supabaseConfig: current, setSupabaseConfig } = useSettingsStore.getState();
-  if (!current.enabled || current.url.trim() !== url) return false;
-  setSupabaseConfig({ ...current, status: 'connected' });
+  if ((await testCloudConnection(url, supabaseConfig.anonKey)) !== 'ok' || !unchanged())
+    return false;
+  setSupabaseConfig({ ...looked.supabaseConfig, status: 'connected' });
   return true;
 }
 

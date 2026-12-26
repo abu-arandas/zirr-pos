@@ -288,6 +288,7 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
   let blocked = false;
 
   for (;;) {
+    const retriesBefore = retryRequests;
     const head = await exclusive(async () => {
       const first = (await readEntries())[0] ?? null;
       if (first && first.nextAttemptAt <= now) sendingId = first.id;
@@ -319,7 +320,8 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
         entries[0] = {
           ...head,
           attempts: head.attempts + 1,
-          nextAttemptAt: now + backoffFor(head.attempts + 1),
+          // Asked to try again while this attempt was under way, which began before the reason to do so.
+          nextAttemptAt: retryRequests === retriesBefore ? now + backoffFor(head.attempts + 1) : 0,
           lastError: failure ?? 'rejected by the server',
         };
 
@@ -337,11 +339,15 @@ async function drainOnce(send: OperationSender, at?: number): Promise<FlushSumma
   return { sent, pending: await pendingOperationCount(), blocked };
 }
 
+/** How often `retryOutboxNow` was called, so that an attempt under way can tell it happened meanwhile. */
+let retryRequests = 0;
+
 /**
  * Lets the queue be tried again at once. The backoff is for a server that keeps failing; once the till has a
  * connection or a login again, waiting out the half hour it had reached would only keep sales off the cloud.
  */
 export async function retryOutboxNow(): Promise<void> {
+  retryRequests += 1;
   return exclusive(async () => {
     const entries = await readEntries();
     if (!entries.some((entry) => entry.nextAttemptAt > 0)) return;

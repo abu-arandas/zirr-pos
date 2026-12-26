@@ -78,6 +78,8 @@ const resetCloud = () =>
     tables: { products: {}, categories: {}, customers: {}, transactions: {}, user_accounts: {} },
     unsignedWrites: 0,
     signIns: 0,
+    /** Runs at every request: what happens at the till while one is under way. */
+    onRequest: null,
   });
 
 const reply = (status, body) =>
@@ -87,6 +89,7 @@ const reply = (status, body) =>
   });
 
 globalThis.fetch = async (input, init = {}) => {
+  cloud.onRequest?.();
   if (!cloud.online) throw new TypeError('fetch failed');
   const url = new URL(typeof input === 'string' ? input : input.url);
   const headers = new Headers(init.headers);
@@ -379,6 +382,14 @@ test('a till that lost its access keeps everything, and carries on when it is ba
   assert.equal(await app.pullAllFromCloud(app.ZIRR_CLOUD.url, app.ZIRR_CLOUD.anonKey), 'no-access');
 
   cloud.open = true;
+  const pulled = await app.pullAllFromCloud(app.ZIRR_CLOUD.url, app.ZIRR_CLOUD.anonKey);
+  assert.deepEqual(
+    pulled.transactions.map((sale) => sale.id),
+    ['s1'],
+  );
+  assert.equal(problem(), null, 'a pull that worked clears the warning');
+
+  app.useCloudHealthStore.setState({ problem: 'access' });
   await app.checkCloudLink({ now: true });
   assert.equal(problem(), null);
   assert.deepEqual(salesInCloud(), ['s1', 's2']);
@@ -419,6 +430,35 @@ test('without internet it does not ask for a login it already has', async () => 
   cloud.online = false;
   await app.checkCloudLink({ now: true });
   assert.equal(problem(), null);
+});
+
+test('settings changed during a check are not called connected by it', async () => {
+  configure({ status: 'error' });
+  cloud.onRequest = () => {
+    cloud.onRequest = null;
+    configure({ anonKey: 'another-key' });
+  };
+  await app.checkCloudLink({ now: true });
+  assert.equal(settings().supabaseConfig.anonKey, 'another-key');
+  assert.equal(settings().supabaseConfig.status, 'error');
+});
+
+test('a connection that comes back during a failing try is used at once', async () => {
+  configure({ enabled: false });
+  await sell('s1');
+  let fail;
+  const drained = app.flushOutbox(() => new Promise((resolve) => (fail = () => resolve(false))));
+  await until('the try to begin', () => Boolean(fail));
+  await app.retryOutboxNow();
+  fail();
+  await drained;
+  assert.equal((await app.peekOutbox())[0].nextAttemptAt, 0);
+
+  await app.flushOutbox(async () => false);
+  assert.ok(
+    (await app.peekOutbox())[0].nextAttemptAt > Date.now(),
+    'an ordinary failure still waits',
+  );
 });
 
 test('a login kept for another project is never used', async () => {

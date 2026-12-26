@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { zirrCloudGap } from '../lib/supabase/zirrCloud';
 import { startZirrShop } from '../lib/supabase/startShop';
 import { AnimatePresence } from 'motion/react';
@@ -260,15 +260,23 @@ export default function Settings() {
   const [sbAuthPassword, setSbAuthPassword] = useState(supabaseConfig.authPassword ?? '');
   // The kept login, for a form that opens before the terminal has loaded it, or with sync switched off. Saving a
   // form that came up blank would sign the terminal out.
-  const [keptFor] = useState(supabaseConfig.authEmail ? '' : supabaseConfig.url);
+  const [formOpenedWith] = useState(supabaseConfig);
+  const loginRemoved = useRef(false);
   useEffect(() => {
-    if (!keptFor) return;
-    void keptDeviceLogin(keptFor).then((login) => {
-      if (!login) return;
+    const { url, authEmail, authPassword } = formOpenedWith;
+    if (!url || authPassword) return;
+    void keptDeviceLogin(url).then((login) => {
+      // Not over another account's address, and not after somebody has just taken the login out.
+      if (!login || loginRemoved.current || (authEmail && authEmail !== login.email)) return;
       setSbAuthEmail((typed) => typed || login.email);
       setSbAuthPassword((typed) => typed || login.password);
     });
-  }, [keptFor]);
+  }, [formOpenedWith]);
+
+  const removeKeptLogin = () => {
+    loginRemoved.current = true;
+    void forgetDeviceLogin();
+  };
   const [sbEnabled, setSbEnabled] = useState(supabaseConfig.enabled);
   const [sbStoreId, setSbStoreId] = useState(storeId);
   const [busy, setBusy] = useState<null | 'test' | 'link' | 'push' | 'pull' | 'start'>(null);
@@ -518,7 +526,7 @@ export default function Settings() {
   const handleSaveConfig = async () => {
     persistConfig(supabaseConfig.status);
     // Saving the form with the login taken out is how a terminal is signed out for good.
-    if (!sbAuthEmail.trim() && !sbAuthPassword) void forgetDeviceLogin();
+    if (!sbAuthEmail.trim() && !sbAuthPassword) removeKeptLogin();
     // The store scope is what stamps store_id on every synced row. Without a
     // way to set it, multi-store mode was documented but unreachable, and
     // running multi-store-rls-enforce.sql would have locked terminals out of
@@ -708,7 +716,7 @@ export default function Settings() {
       // re-linking the same project would skip the merge and go straight to
       // live sync, leaving whatever is local to be pushed up piecemeal.
       resetCloudAdoption();
-      void forgetDeviceLogin();
+      removeKeptLogin();
       notify(t('settings.defaultsReset'));
     }
   };
