@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { QrCode, Wifi, Printer, Copy, Check, RefreshCw } from 'lucide-react';
+import { Wifi, Printer, Copy, Check, RefreshCw } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
 
@@ -72,18 +72,11 @@ export default function QRMenu() {
     <div className="flex-1 min-w-0 h-full flex flex-col bg-background text-foreground overflow-y-auto p-6">
       <div className="shrink-0 flex items-center justify-between mb-8">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <QrCode className="size-5 text-muted-foreground" />
-            {t('qrmenu.title')}
-          </h2>
+          <h2 className="page-title">{t('qrmenu.title')}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">{t('qrmenu.subtitle')}</p>
         </div>
 
-        <button
-          onClick={fetchMenuInfo}
-          disabled={isRefreshing}
-          className="btn-secondary h-8 px-3 text-xs gap-1.5"
-        >
+        <button onClick={fetchMenuInfo} disabled={isRefreshing} className="btn-secondary">
           <RefreshCw size={13} className={isRefreshing ? 'animate-spin' : ''} />
           {t('common.refresh')}
         </button>
@@ -93,50 +86,46 @@ export default function QRMenu() {
         {/* Main QR Card */}
         <div
           id="print-area"
-          className="bg-card border border-border rounded-xl p-8 flex flex-col items-center text-center w-full shadow-2xs mb-6 relative"
+          className="bg-card border border-border rounded-card p-8 flex flex-col items-center text-center w-full shadow-2xs mb-6 relative"
         >
-          <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-1">
-            {t('qrmenu.scanToOrder')}
-          </h3>
+          <h3 className="section-title mb-1">{t('qrmenu.scanToOrder')}</h3>
           <p className="text-muted-foreground text-xs mb-6">{t('qrmenu.scanHint')}</p>
 
           {!menuHost.running && (
             <p
               role="alert"
-              className="text-xs rounded-lg px-3 py-2 bg-amber-500/10 text-warn border border-amber-500/20 max-w-sm mb-6 leading-relaxed text-center"
+              className="text-xs rounded-control px-3 py-2 bg-warn/10 text-warn border border-warn/20 max-w-sm mb-6 leading-relaxed text-center"
             >
               {t('qrmenu.serverDown')}
             </p>
           )}
 
-          <div className="bg-white p-5 rounded-2xl shadow-2xs border border-border mb-6">
+          <div className="bg-white p-5 rounded-window shadow-2xs border border-border mb-6">
             <QRCodeSVG
               value={menuUrl}
               title={t('qrmenu.scanToOrder')}
               size={220}
               level="H"
               includeMargin={false}
-              fgColor="#09090b"
+              fgColor="black"
             />
           </div>
 
           <div className="flex flex-col items-center gap-3 w-full">
             {/* Pill Badge for URL */}
-            <div className="flex items-center gap-2 bg-secondary/40 border border-border rounded-lg ps-3 pe-1.5 py-1 w-full max-w-xs">
-              <span className="flex-1 font-mono text-xs text-foreground truncate text-start">
-                {menuUrl}
-              </span>
+            <div className="flex items-center gap-2 bg-secondary/40 border border-border rounded-control ps-3 pe-1.5 py-1 w-full max-w-xs">
+              <span className="flex-1 text-xs text-foreground truncate text-start">{menuUrl}</span>
               <button
                 onClick={copyToClipboard}
                 aria-label={t('qrmenu.copyLink')}
-                className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shrink-0"
+                className="icon-btn hover:text-foreground hover:bg-secondary"
               >
                 {copied ? <Check size={14} className="text-foreground" /> : <Copy size={14} />}
               </button>
             </div>
 
             {/* Network Info */}
-            <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs bg-secondary/30 border border-border px-3 py-1 rounded-md">
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs bg-secondary/30 border border-border px-3 py-1 rounded-control">
               <Wifi size={13} className="text-muted-foreground" />
               <span>
                 {menuHost.ip}:{menuHost.port}
@@ -146,10 +135,7 @@ export default function QRMenu() {
         </div>
 
         {/* Print Button */}
-        <button
-          onClick={printQR}
-          className="btn-primary h-10 px-6 text-xs font-medium w-full max-w-xs justify-center gap-2"
-        >
+        <button onClick={printQR} className="btn-primary w-full max-w-xs">
           <Printer size={15} />
           {t('qrmenu.printDisplay')}
         </button>

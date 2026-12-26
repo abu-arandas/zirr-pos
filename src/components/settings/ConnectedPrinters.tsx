@@ -11,11 +11,10 @@ import type { DetectedPrinter } from '../../lib/printing/printerDiscovery';
 
 /** Shared styling for the small toolbar buttons above the printer list. */
 export const printerToolbarButtonClass =
-  'h-8 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/50 hover:bg-secondary border border-border disabled:opacity-40 rounded-lg flex items-center gap-1.5 transition-colors';
+  'h-8 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/50 hover:bg-secondary border border-border disabled:opacity-40 rounded-control flex items-center gap-1.5 transition-colors';
 
 /** Shared styling for the per-row action buttons on the right of each entry. */
-export const printerRowActionClass =
-  'text-xs font-medium px-2.5 py-1 rounded-md bg-secondary text-foreground hover:bg-foreground hover:text-background border border-border transition-colors';
+export const printerRowActionClass = 'btn-secondary px-2.5';
 
 export interface ScanNetworkButtonProps {
   t: TFunction;
@@ -90,9 +89,7 @@ export function ConnectedPrinters({
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
-          {t('settings.connectedPrinters')}
-        </h3>
+        <h3 className="section-title">{t('settings.connectedPrinters')}</h3>
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
           {serialSupported() && (
             <button type="button" onClick={onPairSerial} className={printerToolbarButtonClass}>
@@ -119,7 +116,7 @@ export function ConnectedPrinters({
         </div>
       </div>
       {detectedPrinters.length === 0 ? (
-        <p className="text-xs text-muted-foreground bg-secondary/20 border border-dashed border-border rounded-lg p-3 leading-relaxed">
+        <p className="text-xs text-muted-foreground bg-secondary/20 border border-dashed border-border rounded-control p-3 leading-relaxed">
           {printersLoading ? '…' : t('settings.noPrintersFound')}
         </p>
       ) : (
@@ -127,10 +124,10 @@ export function ConnectedPrinters({
           {detectedPrinters.map((p) => (
             <li
               key={p.id}
-              className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/30 border border-border"
+              className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-control bg-secondary/30 border border-border"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="size-7 rounded bg-secondary border border-border text-muted-foreground flex items-center justify-center shrink-0">
+                <div className="size-7 rounded-control bg-secondary border border-border text-muted-foreground flex items-center justify-center shrink-0">
                   {p.kind === 'system' ? (
                     <Monitor size={14} />
                   ) : p.kind === 'network' ? (
@@ -144,9 +141,7 @@ export function ConnectedPrinters({
                     {p.name}
                   </span>
                   {p.detail && (
-                    <span className="text-xs text-muted-foreground block truncate font-mono">
-                      {p.detail}
-                    </span>
+                    <span className="text-xs text-muted-foreground block truncate">{p.detail}</span>
                   )}
                 </div>
               </div>

@@ -62,7 +62,7 @@ import { notify } from './lib/utils/ui';
 function ScreenLoader() {
   return (
     <div className="flex-1 flex items-center justify-center">
-      <Loader2 className="animate-spin text-zinc-400 dark:text-zinc-500" size={24} />
+      <Loader2 className="animate-spin text-muted-foreground" size={24} />
     </div>
   );
 }
@@ -401,37 +401,32 @@ export default function App() {
         >
           <header className="app-panel lg:hidden px-4 py-2.5 flex items-center justify-between shrink-0 border-b border-border bg-card">
             <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
-              <div className="size-7 rounded-lg bg-foreground text-background flex items-center justify-center font-bold text-xs tracking-tight">
+              <div className="size-7 rounded-control bg-secondary text-foreground flex items-center justify-center font-semibold text-xs">
                 <ShoppingBag size={14} className="stroke-[2.2]" />
               </div>
-              <h1
-                className="font-medium tracking-tight text-foreground text-sm truncate max-w-[130px]"
-                title={settings.storeName}
-              >
+              <h1 className="section-title truncate max-w-[130px]" title={settings.storeName}>
                 {settings.storeName}
               </h1>
-              <span className="text-xs uppercase font-mono font-medium bg-muted px-1.5 py-0.5 rounded text-muted-foreground border border-border">
-                {t(`storeAdmin.role_${currentUser.role}`)}
-              </span>
+              <span className="badge">{t(`storeAdmin.role_${currentUser.role}`)}</span>
             </div>
 
             <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
               <button
                 onClick={() => setDarkMode(!darkMode)}
                 aria-label={darkMode ? t('sidebar.lightMode') : t('sidebar.darkMode')}
-                className="p-2 rounded-lg transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="icon-btn hover:text-foreground hover:bg-muted"
               >
                 {darkMode ? (
-                  <Sun size={15} className="text-zinc-300" aria-hidden="true" />
+                  <Sun size={15} aria-hidden="true" />
                 ) : (
-                  <Moon size={15} className="text-zinc-600" aria-hidden="true" />
+                  <Moon size={15} aria-hidden="true" />
                 )}
               </button>
               <button
                 onClick={() => setCurrentUser(null)}
                 title={t('sidebar.lockTerminal')}
                 aria-label={t('sidebar.lockTerminal')}
-                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                className="icon-btn hover:text-bad hover:bg-bad/10"
               >
                 <XIcon size={15} />
               </button>
@@ -439,7 +434,7 @@ export default function App() {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={t('sidebar.menu')}
                 aria-expanded={mobileMenuOpen}
-                className="p-2 text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="p-2 text-foreground hover:bg-muted rounded-control transition-colors"
               >
                 <Menu size={18} />
               </button>
@@ -466,27 +461,18 @@ export default function App() {
                         setMobileMenuOpen(false);
                       }}
                       aria-current={isSel ? 'page' : undefined}
-                      className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      className={`flex items-center justify-between w-full px-3 py-2 rounded-control text-xs font-medium transition-colors ${
                         isSel
-                          ? 'bg-foreground text-background font-semibold shadow-xs'
+                          ? 'chosen'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
-                        <Icon
-                          size={15}
-                          className={isSel ? 'text-background' : 'text-muted-foreground'}
-                        />
+                        <Icon size={15} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span
-                          className={`font-mono text-xs px-1.5 py-px rounded-full font-medium ${
-                            isSel
-                              ? 'bg-background/20 text-background'
-                              : 'bg-muted text-muted-foreground border border-border'
-                          }`}
-                        >
+                        <span className={`badge ${isSel ? 'badge-primary' : ''}`}>
                           {item.badge}
                         </span>
                       )}

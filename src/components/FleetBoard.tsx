@@ -12,16 +12,10 @@ interface FleetBoardProps {
   orgId: string;
 }
 
-const PRESENCE_DOT: Record<StorePresence, string> = {
-  online: 'bg-emerald-500',
-  stale: 'bg-amber-500',
-  offline: 'bg-muted-foreground/40',
-};
-
 const PRESENCE_BADGE: Record<StorePresence, string> = {
-  online: 'text-good bg-emerald-500/10 border-emerald-500/20',
-  stale: 'text-warn bg-amber-500/10 border-amber-500/20',
-  offline: 'text-muted-foreground bg-secondary/60 border-border',
+  online: 'badge-good',
+  stale: 'badge-warn',
+  offline: '',
 };
 
 /**
@@ -80,16 +74,10 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
     <div id="fleet-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex items-center justify-between">
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-          <h2 className="font-semibold tracking-tight text-foreground text-lg sm:text-xl flex items-center gap-2">
-            <Building2 className="text-foreground" size={20} /> {t('fleet.title')}
-          </h2>
+          <h2 className="page-title">{t('fleet.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('fleet.subtitle')}</p>
         </motion.div>
-        <button
-          onClick={load}
-          disabled={loading}
-          className="btn-secondary h-8 px-3 text-xs flex items-center gap-1.5"
-        >
+        <button onClick={load} disabled={loading} className="btn-secondary">
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           {t('fleet.refresh')}
         </button>
@@ -98,14 +86,12 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
       <div className="flex-1 overflow-y-auto space-y-5 pe-1 pb-6">
         {/* Fleet KPI row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+          <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
-                {t('fleet.storesOnline')}
-              </span>
+              <span className="label">{t('fleet.storesOnline')}</span>
               <Radio size={16} className="text-good" />
             </div>
-            <p className="font-mono num font-semibold text-foreground text-2xl">
+            <p className="num font-semibold text-foreground text-2xl">
               {summary.onlineCount}
               <span className="text-muted-foreground text-base font-normal">
                 {' '}
@@ -113,40 +99,34 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
               </span>
             </p>
           </div>
-          <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+          <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
-                {t('fleet.revenueToday')}
-              </span>
+              <span className="label">{t('fleet.revenueToday')}</span>
               <TrendingUp size={16} className="text-good" />
             </div>
-            <p className="font-mono num font-semibold text-good text-2xl">
+            <p className="num font-semibold text-good text-2xl">
               {cur}
               {fmtAmount(summary.totalRevenue)}
             </p>
           </div>
-          <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
+          <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
-                {t('fleet.ordersToday')}
-              </span>
+              <span className="label">{t('fleet.ordersToday')}</span>
               <StoreIcon size={16} className="text-foreground" />
             </div>
-            <p className="font-mono num font-semibold text-foreground text-2xl">
-              {summary.totalOrders}
-            </p>
+            <p className="num font-semibold text-foreground text-2xl">{summary.totalOrders}</p>
           </div>
         </div>
 
         {/* Store list */}
-        <div className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden">
+        <div className="bg-card border border-border rounded-card shadow-2xs overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border bg-muted/20">
-            <h3 className="font-semibold text-foreground text-sm">{t('fleet.stores')}</h3>
+            <h3 className="section-title">{t('fleet.stores')}</h3>
           </div>
           {summary.stores.length === 0 ? (
             <div className="py-16 flex flex-col items-center justify-center text-muted-foreground gap-3">
               <Building2 size={36} className="opacity-20" />
-              <p className="font-mono text-xs max-w-sm text-center px-6">
+              <p className="text-xs max-w-sm text-center px-6">
                 {loadedOnce ? t('fleet.noStores') : t('fleet.loading')}
               </p>
             </div>
@@ -158,12 +138,11 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
                   className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-secondary/40 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className={`size-2 rounded-full shrink-0 ${PRESENCE_DOT[s.presence]}`} />
                     <div className="min-w-0">
                       <span className="text-sm font-semibold text-foreground block truncate">
                         {s.storeName}
                       </span>
-                      <span className="text-xs font-mono text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {s.lastSeenAt
                           ? `${t('fleet.lastSeen')} ${showDateTime(s.lastSeenAt)}`
                           : t('fleet.neverSeen')}
@@ -172,17 +151,16 @@ export default function FleetBoard({ orgId }: FleetBoardProps) {
                   </div>
                   <div className="flex items-center gap-5 shrink-0">
                     <div className="text-end hidden sm:block">
-                      <span className="font-mono num font-semibold text-foreground text-sm block">
+                      <span className="num font-semibold text-foreground text-sm block">
                         {cur}
                         {fmtAmount(s.revenue)}
                       </span>
-                      <span className="text-xs font-mono text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {s.orders} {t('fleet.ordersLabel')}
                       </span>
                     </div>
-                    <span
-                      className={`text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${PRESENCE_BADGE[s.presence]}`}
-                    >
+                    <span className={`badge ${PRESENCE_BADGE[s.presence]}`}>
+                      <span className="dot" />
                       {t(`fleet.presence_${s.presence}`)}
                     </span>
                   </div>

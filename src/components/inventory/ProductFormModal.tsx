@@ -1,7 +1,7 @@
 import type { FormEvent, Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import type { TFunction } from 'i18next';
-import { Check, Edit2, Image as ImageIcon, Layers, PackagePlus, Plus, X } from 'lucide-react';
+import { Check, Image as ImageIcon, Layers, PackagePlus, X } from 'lucide-react';
 import type {
   Category,
   ModifierGroup,
@@ -92,24 +92,16 @@ export function ProductFormModal({
       id="product-form-modal"
       modalRef={modalRef}
       titleId="product-form-title"
-      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
+      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-window border border-border bg-card shadow-lg"
     >
       <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-card">
-        <h3
-          id="product-form-title"
-          className="font-sans font-semibold text-foreground text-base flex items-center gap-2.5"
-        >
-          {editingProduct ? (
-            <Edit2 size={16} className="text-muted-foreground" />
-          ) : (
-            <Plus size={16} className="text-muted-foreground" />
-          )}
+        <h3 id="product-form-title" className="page-title">
           {editingProduct ? t('inventory.editCatalogProduct') : t('inventory.addNewProduct')}
         </h3>
         <button
           onClick={onClose}
           aria-label={t('inventory.cancel')}
-          className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
+          className="icon-btn hover:text-foreground hover:bg-secondary"
         >
           <X size={16} />
         </button>
@@ -119,15 +111,12 @@ export function ProductFormModal({
         <div className="p-6 space-y-6 overflow-y-auto">
           {/* Basic information */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
+            <h4 className="section-title mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
               <Layers size={14} className="text-muted-foreground" /> {t('inventory.sectionBasics')}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label
-                  htmlFor="form-prod-name"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-name" className="label block mb-1.5">
                   {t('inventory.productName')}
                 </label>
                 <input
@@ -137,15 +126,12 @@ export function ProductFormModal({
                   placeholder={t('inventory.productNamePlaceholder')}
                   value={prodName}
                   onChange={(e) => onNameChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="form-prod-sku"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-sku" className="label block mb-1.5">
                   {t('inventory.skuCode')}
                 </label>
                 <input
@@ -155,22 +141,19 @@ export function ProductFormModal({
                   placeholder={t('inventory.skuPlaceholder')}
                   value={prodSku}
                   onChange={(e) => onSkuChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="form-prod-category"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-category" className="label block mb-1.5">
                   {t('inventory.category').replace(':', ' *')}
                 </label>
                 <select
                   id="form-prod-category"
                   value={prodCategory}
                   onChange={(e) => onCategoryChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-medium focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -184,16 +167,13 @@ export function ProductFormModal({
 
           {/* Financials & Stock */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
+            <h4 className="section-title mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
               <PackagePlus size={14} className="text-muted-foreground" />{' '}
               {t('inventory.sectionFinancials')}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="form-prod-price"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-price" className="label block mb-1.5">
                   {t('inventory.sellPrice')} ({settings.currency.trim()}) *
                 </label>
                 <input
@@ -205,15 +185,12 @@ export function ProductFormModal({
                   placeholder={fmtAmount(0)}
                   value={prodPrice}
                   onChange={(e) => onPriceChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="form-prod-cost"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-cost" className="label block mb-1.5">
                   {t('inventory.costPrice')} ({settings.currency.trim()}) *
                 </label>
                 <input
@@ -225,15 +202,12 @@ export function ProductFormModal({
                   placeholder={fmtAmount(0)}
                   value={prodCost}
                   onChange={(e) => onCostChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="form-prod-stock"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-stock" className="label block mb-1.5">
                   {t('inventory.inStockCount')}
                 </label>
                 <input
@@ -246,9 +220,7 @@ export function ProductFormModal({
                   readOnly={stockIsDerived}
                   aria-describedby={stockIsDerived ? 'form-prod-stock-derived' : undefined}
                   onChange={(e) => onStockChange(e.target.value)}
-                  className={`w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors ${
-                    stockIsDerived ? 'opacity-60 cursor-not-allowed' : ''
-                  }`}
+                  className={`field w-full${stockIsDerived ? 'opacity-60 cursor-not-allowed' : ''}`}
                 />
                 {stockIsDerived && (
                   <p id="form-prod-stock-derived" className="text-xs text-muted-foreground mt-1">
@@ -258,10 +230,7 @@ export function ProductFormModal({
               </div>
 
               <div>
-                <label
-                  htmlFor="form-prod-minstock"
-                  className="text-xs font-medium text-muted-foreground block mb-1.5"
-                >
+                <label htmlFor="form-prod-minstock" className="label block mb-1.5">
                   {t('inventory.lowStockAlert')}
                 </label>
                 <input
@@ -271,7 +240,7 @@ export function ProductFormModal({
                   placeholder="5"
                   value={prodMinStock}
                   onChange={(e) => onMinStockChange(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground transition-colors"
+                  className="field w-full"
                 />
               </div>
             </div>
@@ -297,18 +266,15 @@ export function ProductFormModal({
 
           {/* Asset settings */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
+            <h4 className="section-title mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
               <ImageIcon size={14} className="text-muted-foreground" />{' '}
               {t('inventory.sectionMedia')}
             </h4>
-            <label
-              htmlFor="form-prod-image"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="form-prod-image" className="label block mb-1.5">
               {t('inventory.productImageOptional')}
             </label>
             <div className="flex items-center gap-3">
-              <div className="size-16 rounded-xl bg-secondary border border-border flex items-center justify-center overflow-hidden shrink-0">
+              <div className="size-16 rounded-card bg-secondary border border-border flex items-center justify-center overflow-hidden shrink-0">
                 {productPreviewUrl ? (
                   <img
                     src={productPreviewUrl}
@@ -325,25 +291,17 @@ export function ProductFormModal({
                 placeholder={t('inventory.imageUrlPlaceholder')}
                 value={prodImage}
                 onChange={(e) => onImageChange(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground placeholder:text-muted-foreground"
+                className="field w-full"
               />
             </div>
           </div>
         </div>
 
         <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-secondary text-xs h-9 px-4 rounded-lg"
-          >
+          <button type="button" onClick={onClose} className="btn-secondary">
             {t('inventory.cancel')}
           </button>
-          <button
-            type="submit"
-            id="form-submit-prod-btn"
-            className="btn-primary text-xs h-9 px-4 rounded-lg flex items-center gap-1.5 active:scale-[0.98]"
-          >
+          <button type="submit" id="form-submit-prod-btn" className="btn-primary">
             <Check size={14} />
             <span>{t('inventory.saveCatalogItem')}</span>
           </button>

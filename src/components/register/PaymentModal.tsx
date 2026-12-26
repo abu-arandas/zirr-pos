@@ -17,7 +17,6 @@ export interface PaymentMethodOption {
   id: DirectPaymentMethod;
   label: string;
   icon: ComponentType<{ size?: number }>;
-  activeClass: string;
 }
 
 interface PaymentModalProps {
@@ -99,12 +98,12 @@ export function PaymentModal({
             className="modal-card max-w-3xl w-full max-h-full overflow-hidden flex flex-col"
           >
             <div className="modal-divider-bottom shrink-0 py-2 pe-2 ps-4 flex justify-between items-center gap-3">
-              <h3 id="payment-modal-title" className="font-semibold text-foreground text-lg">
+              <h3 id="payment-modal-title" className="page-title">
                 {t('register.selectPaymentMethod')}
               </h3>
               <p className="ms-auto flex items-baseline gap-2 text-sm text-muted-foreground">
                 {t('register.amountToPay')}
-                <span id="amount-to-pay" className="num text-2xl font-bold text-foreground">
+                <span id="amount-to-pay" className="num text-2xl font-semibold text-foreground">
                   {currency}
                   {fmtAmount(totalAmount)}
                 </span>
@@ -132,7 +131,7 @@ export function PaymentModal({
                       onClick={() => onSelectMethod(m.id)}
                       whileTap={{ scale: 0.96 }}
                       aria-pressed={isSelected}
-                      className={`${methodClass} ${isSelected ? m.activeClass : ''}`}
+                      className={`${methodClass} ${isSelected ? 'chosen' : ''}`}
                     >
                       <MIcon size={20} />
                       <span>{m.label}</span>
@@ -144,7 +143,7 @@ export function PaymentModal({
                   onClick={onSplit}
                   whileTap={{ scale: 0.96 }}
                   aria-pressed={splitMode}
-                  className={`${methodClass} ${splitMode ? 'active-split' : ''}`}
+                  className={`${methodClass} ${splitMode ? 'chosen' : ''}`}
                 >
                   <Split size={20} />
                   <span>{t('register.splitPayment')}</span>
@@ -168,11 +167,11 @@ export function PaymentModal({
                   />
                 ) : (
                   // What the cashier types into the card machine or reads out to the customer.
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-muted/40 p-4 text-center">
+                  <div className="flex flex-col items-center justify-center rounded-card border border-border bg-muted/40 p-4 text-center">
                     <span className="text-sm font-medium text-muted-foreground">
                       {t('register.amountToPay')}
                     </span>
-                    <span className="num text-5xl font-bold leading-tight tracking-tight text-foreground">
+                    <span className="num text-5xl font-semibold leading-tight text-foreground">
                       {fmtAmount(totalAmount)}
                     </span>
                     <span className="text-sm font-medium text-muted-foreground">{currency}</span>
@@ -182,10 +181,7 @@ export function PaymentModal({
             </div>
 
             <div className="modal-divider-top shrink-0 p-4 flex items-center gap-2.5">
-              <button
-                onClick={onClose}
-                className="btn-secondary h-14 px-4 rounded-xl text-sm font-medium gap-1.5"
-              >
+              <button onClick={onClose} className="btn-secondary h-main">
                 {t('register.cancel')}
                 <span className="kbd text-xs">Esc</span>
               </button>
@@ -194,7 +190,7 @@ export function PaymentModal({
                 whileTap={{ scale: 0.98 }}
                 onClick={onComplete}
                 disabled={!isCovered}
-                className="btn-primary btn-main flex-1 disabled:opacity-30"
+                className="btn-primary btn-main flex-1"
               >
                 <Check size={18} strokeWidth={2.2} />
                 <span>{t('register.completeOrder')}</span>

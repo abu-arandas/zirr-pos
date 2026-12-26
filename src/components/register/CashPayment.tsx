@@ -47,8 +47,8 @@ export function CashPayment({ totalAmount, cashText, onCashChange }: CashPayment
         whileTap={{ scale: 0.96 }}
         onClick={() => choose(amount)}
         aria-pressed={isReceived}
-        className={`quick-cash-btn h-16 rounded-xl px-1 text-lg font-semibold ${
-          isReceived ? 'is-active' : ''
+        className={`quick-cash-btn h-key rounded-control px-1 text-lg font-semibold ${
+          isReceived ? 'chosen' : ''
         }`}
       >
         {label && <span className="block text-sm leading-tight">{label}</span>}
@@ -65,7 +65,7 @@ export function CashPayment({ totalAmount, cashText, onCashChange }: CashPayment
           {likelyNotes(totalAmount, digits).map((amount) => noteButton(amount))}
         </div>
 
-        <label className="input-shell flex h-14 items-center justify-between gap-3 rounded-xl px-3">
+        <label className="input-shell flex h-14 items-center justify-between gap-3 rounded-card px-3">
           <span className="shrink-0 text-sm font-medium text-muted-foreground">
             {t('register.cashTendered')}
           </span>
@@ -90,13 +90,13 @@ export function CashPayment({ totalAmount, cashText, onCashChange }: CashPayment
         <div
           id="change-due"
           aria-live="polite"
-          className="flex flex-1 flex-col items-center justify-center rounded-xl border border-border bg-muted/40 p-3 text-center"
+          className="flex flex-1 flex-col items-center justify-center rounded-card border border-border bg-muted/40 p-3 text-center"
         >
           <span className="text-sm font-medium text-muted-foreground">
             {isShort ? t('register.stillDue') : t('register.changeDue')}
           </span>
           <span
-            className={`num text-5xl font-bold leading-tight tracking-tight ${isShort ? 'text-warn' : 'text-foreground'}`}
+            className={`num text-5xl font-semibold leading-tight ${isShort ? 'text-warn' : 'text-foreground'}`}
           >
             {fmtAmount(isShort ? -difference : Math.max(0, difference))}
           </span>
@@ -118,7 +118,7 @@ export function CashPayment({ totalAmount, cashText, onCashChange }: CashPayment
             // A currency without small change has no use for the point.
             disabled={key === '.' && digits === 0}
             aria-label={key === 'back' ? t('register.deleteDigit') : undefined}
-            className="pad-key quick-cash-btn num flex min-h-16 items-center justify-center rounded-xl text-2xl font-semibold disabled:opacity-30"
+            className="pad-key quick-cash-btn num flex min-h-key items-center justify-center rounded-control text-2xl font-semibold disabled:opacity-30"
           >
             {key === 'back' ? <Delete size={24} /> : key}
           </motion.button>

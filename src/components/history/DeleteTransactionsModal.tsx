@@ -31,23 +31,20 @@ export function DeleteTransactionsModal({
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-card border border-border max-w-sm w-full p-6 text-center rounded-2xl shadow-xl"
+        className="bg-card border border-border max-w-sm w-full p-6 text-center rounded-window shadow-xl"
       >
-        <div className="size-12 bg-destructive/10 text-bad rounded-full flex items-center justify-center mx-auto mb-3">
+        <div className="size-12 bg-bad/10 text-bad rounded-full flex items-center justify-center mx-auto mb-3">
           <AlertTriangle size={24} />
         </div>
-        <h3 id="delete-tx-title" className="text-base font-semibold text-foreground mb-1.5">
+        <h3 id="delete-tx-title" className="page-title mb-1.5">
           {t('history.deleteTitle')}
         </h3>
         <p className="text-xs text-muted-foreground mb-5">{t('history.deleteBody', { count })}</p>
         <div className="flex gap-2">
-          <button onClick={onCancel} className="btn-secondary flex-1 text-xs h-9 px-3 rounded-lg">
+          <button onClick={onCancel} className="btn-secondary flex-1">
             {t('history.cancel')}
           </button>
-          <button
-            onClick={onConfirm}
-            className="btn-destructive flex-1 text-xs h-9 px-3 rounded-lg"
-          >
+          <button onClick={onConfirm} className="btn-destructive flex-1">
             {t('history.delete')}
           </button>
         </div>

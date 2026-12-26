@@ -50,7 +50,7 @@ export function InventoryPurchaseOrdersTab({
           <td colSpan={6}>
             <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
               <ClipboardList size={40} className="opacity-20" />
-              <p className="font-mono text-xs">{t('inventory.noPurchaseOrders')}</p>
+              <p className="text-xs">{t('inventory.noPurchaseOrders')}</p>
             </div>
           </td>
         </tr>
@@ -58,8 +58,8 @@ export function InventoryPurchaseOrdersTab({
         purchaseOrders.map((po) => (
           <tr key={po.id} className="hover:bg-muted/40 transition-colors border-b border-border/50">
             <td className="py-3 px-4">
-              <span className="font-mono font-medium text-foreground block text-xs">{po.id}</span>
-              <span className="text-xs text-muted-foreground font-mono mt-0.5 block">
+              <span className="font-medium text-foreground block text-xs">{po.id}</span>
+              <span className="text-xs text-muted-foreground mt-0.5 block">
                 {showDateTime(po.createdAt)}
                 {po.createdBy && <> · {po.createdBy}</>}
               </span>
@@ -75,13 +75,13 @@ export function InventoryPurchaseOrdersTab({
                 {po.supplierName || '—'}
               </div>
             </td>
-            <td className="py-3 px-4 text-muted-foreground font-mono text-xs">
+            <td className="py-3 px-4 text-muted-foreground text-xs">
               {t('inventory.poLinesUnits', {
                 lines: po.lines.length,
                 units: poUnitCount(po),
               })}
             </td>
-            <td className="py-3 px-4 text-end font-mono font-semibold text-foreground text-sm">
+            <td className="py-3 px-4 text-end font-semibold text-foreground text-sm">
               {settings.currency}
               {fmtAmount(poTotal(po, digits))}
             </td>
@@ -94,7 +94,7 @@ export function InventoryPurchaseOrdersTab({
                   <>
                     <button
                       onClick={() => onSetStatus(po.id, 'ordered')}
-                      className="btn-secondary text-xs h-7 px-2.5 rounded-md flex items-center gap-1.5"
+                      className="btn-secondary px-2.5"
                     >
                       <Send size={11} /> {t('inventory.poMarkOrdered')}
                     </button>
@@ -104,7 +104,7 @@ export function InventoryPurchaseOrdersTab({
                           onDeleteOrder(po.id);
                       }}
                       aria-label={t('inventory.poDeleteDraft')}
-                      className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                      className="icon-btn hover:text-bad hover:bg-bad/10"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -112,10 +112,7 @@ export function InventoryPurchaseOrdersTab({
                 )}
                 {po.status === 'ordered' && (
                   <>
-                    <button
-                      onClick={() => onReceive(po)}
-                      className="btn-primary text-xs h-7 px-2.5 rounded-md flex items-center gap-1.5"
-                    >
+                    <button onClick={() => onReceive(po)} className="btn-primary px-2.5">
                       <PackagePlus size={11} /> {t('inventory.poReceive')}
                     </button>
                     <button
@@ -124,7 +121,7 @@ export function InventoryPurchaseOrdersTab({
                           onSetStatus(po.id, 'cancelled');
                       }}
                       aria-label={t('inventory.poCancelOrder')}
-                      className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                      className="icon-btn hover:text-bad hover:bg-bad/10"
                     >
                       <Ban size={13} />
                     </button>
@@ -137,7 +134,7 @@ export function InventoryPurchaseOrdersTab({
                         onDeleteOrder(po.id);
                     }}
                     aria-label={t('inventory.poDeleteDraft')}
-                    className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                    className="icon-btn hover:text-bad hover:bg-bad/10"
                   >
                     <Trash2 size={13} />
                   </button>

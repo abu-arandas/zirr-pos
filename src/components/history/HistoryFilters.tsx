@@ -35,10 +35,10 @@ export function HistoryFilters({
   return (
     <div
       id="history-filters"
-      className="bg-card border border-border rounded-xl p-3.5 mb-4 shadow-2xs shrink-0 space-y-3"
+      className="bg-card border border-border rounded-card p-3.5 mb-4 shadow-2xs shrink-0 space-y-3"
     >
       <div className="flex flex-col md:flex-row gap-2.5">
-        <div className="flex-1 flex items-center space-x-2 bg-background border border-border px-3 py-1.5 rounded-lg focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground transition-all">
+        <div className="field flex-1 flex items-center gap-2 py-0">
           <Search size={14} className="text-muted-foreground" />
           <input
             id="history-search-input"
@@ -47,7 +47,7 @@ export function HistoryFilters({
             placeholder={t('history.searchReceipts')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="flex-1 bg-transparent border-none text-foreground text-xs focus:outline-none placeholder:text-muted-foreground"
+            className="flex-1 bg-transparent border-none focus:outline-none placeholder:text-muted-foreground"
           />
         </div>
 
@@ -57,14 +57,14 @@ export function HistoryFilters({
             aria-label={t('history.status')}
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value as HistoryStatusFilter)}
-            className="bg-background border border-border rounded-lg text-xs font-medium px-3 py-1.5 text-foreground focus:outline-none focus:border-foreground cursor-pointer transition-colors"
+            className="field cursor-pointer"
           >
             <option value="all">{t('history.allStatuses')}</option>
             <option value="completed">{t('history.paidCompleted')}</option>
             <option value="refunded">{t('history.refundedReturned')}</option>
           </select>
 
-          <div className="flex bg-secondary border border-border p-1 rounded-lg shrink-0">
+          <div className="flex bg-secondary border border-border p-1 rounded-control shrink-0">
             {(
               [
                 { id: 'all', label: t('history.allDates') },
@@ -76,10 +76,8 @@ export function HistoryFilters({
               <button
                 key={opt.id}
                 onClick={() => onDateChange(opt.id)}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all shrink-0 ${
-                  dateFilter === opt.id
-                    ? 'bg-card text-foreground font-semibold shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                className={`px-3 py-1 rounded-control text-xs font-medium transition-all shrink-0 ${
+                  dateFilter === opt.id ? 'chosen' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {opt.label}
@@ -92,23 +90,21 @@ export function HistoryFilters({
       <div className="flex items-center gap-2.5 pt-0.5">
         <div className="flex items-center gap-1.5">
           <Filter size={12} className="text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            {t('history.paymentFilter')}
-          </span>
+          <span className="label">{t('history.paymentFilter')}</span>
         </div>
         <div className="flex gap-1.5 flex-wrap">
           {PAYMENT_METHODS.map((method) => (
             <button
               key={method}
               onClick={() => onTogglePayment(method)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all border flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-control text-xs font-medium transition-all border flex items-center gap-1.5 ${
                 paymentFilter.includes(method)
-                  ? 'bg-foreground text-background border-foreground font-semibold'
-                  : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-secondary'
+                  ? 'chosen'
+                  : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-secondary'
               }`}
             >
               <PaymentIcon method={method} />{' '}
-              <span className="uppercase text-xs">{t(paymentLabelKey(method))}</span>
+              <span className="text-xs">{t(paymentLabelKey(method))}</span>
             </button>
           ))}
         </div>

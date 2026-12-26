@@ -46,7 +46,7 @@ const EMPTY_DRAFT: Draft = { name: '', address: '', timezone: 'UTC', currency: '
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const FLD =
-  'w-full bg-background border border-input focus:ring-1 focus:ring-ring text-foreground text-sm px-3 py-2 rounded-lg focus:outline-none placeholder:text-muted-foreground transition-colors';
+  'w-full bg-background border border-input focus:ring-1 focus:ring-ring text-foreground text-sm px-3 py-2 rounded-control focus:outline-none placeholder:text-muted-foreground transition-colors';
 
 /**
  * Central store & staff management (Phase 3). A super-admin can create, rename,
@@ -220,9 +220,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
     <div id="store-admin-root" className="flex-1 flex flex-col min-h-0 overflow-hidden p-6">
       <div className="mb-5 shrink-0 flex flex-wrap items-center justify-between gap-3">
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-          <h2 className="font-semibold tracking-tight text-foreground text-lg sm:text-xl flex items-center gap-2">
-            <Building2 className="text-foreground" size={20} /> {t('storeAdmin.title')}
-          </h2>
+          <h2 className="page-title">{t('storeAdmin.title')}</h2>
           <p className="text-muted-foreground text-xs mt-0.5">{t('storeAdmin.subtitle')}</p>
         </motion.div>
         <div className="flex items-center gap-2">
@@ -230,7 +228,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
             onClick={reload}
             disabled={loading || busy}
             aria-label={t('fleet.refresh')}
-            className="btn-secondary h-8 px-2.5 rounded-lg"
+            className="btn-secondary px-2.5"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -239,7 +237,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
               setDraft(EMPTY_DRAFT);
               setErrors({});
             }}
-            className="btn-primary h-8 px-3 text-xs flex items-center gap-1.5"
+            className="btn-primary"
           >
             <Plus size={14} /> {t('storeAdmin.addStore')}
           </button>
@@ -249,8 +247,8 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
       <div className="flex-1 overflow-y-auto space-y-4 pe-1 pb-6">
         {/* New/edit store form */}
         {draft && (
-          <div className="bg-card border border-border rounded-xl p-5 shadow-2xs">
-            <h3 className="font-semibold text-foreground text-sm mb-4">
+          <div className="bg-card border border-border rounded-card p-5 shadow-2xs">
+            <h3 className="section-title mb-4">
               {draft.id ? t('storeAdmin.editStore') : t('storeAdmin.newStore')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -296,11 +294,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
               </Field>
             </div>
             <div className="flex items-center gap-2 mt-4">
-              <button
-                onClick={saveStore}
-                disabled={busy}
-                className="btn-primary h-8 px-3 text-xs flex items-center gap-1.5"
-              >
+              <button onClick={saveStore} disabled={busy} className="btn-primary">
                 <Save size={13} /> {t('storeAdmin.save')}
               </button>
               <button
@@ -308,7 +302,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                   setDraft(null);
                   setErrors({});
                 }}
-                className="btn-secondary h-8 px-3 text-xs flex items-center gap-1.5"
+                className="btn-secondary"
               >
                 <X size={13} /> {t('storeAdmin.cancel')}
               </button>
@@ -318,9 +312,9 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
 
         {/* Store list */}
         {stores.length === 0 && !loading ? (
-          <div className="bg-card border border-border rounded-xl py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
+          <div className="bg-card border border-border rounded-card py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
             <Building2 size={36} className="opacity-20" />
-            <p className="font-mono text-xs">{t('storeAdmin.noStores')}</p>
+            <p className="text-xs">{t('storeAdmin.noStores')}</p>
           </div>
         ) : (
           stores.map((s) => {
@@ -329,7 +323,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
             return (
               <div
                 key={s.id}
-                className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden"
+                className="bg-card border border-border rounded-card shadow-2xs overflow-hidden"
               >
                 <div className="px-5 py-3.5 flex items-center justify-between gap-4">
                   <div className="min-w-0">
@@ -337,17 +331,11 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                       <span className="text-sm font-semibold text-foreground truncate">
                         {s.name}
                       </span>
-                      <span
-                        className={`text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${
-                          s.status === 'active'
-                            ? 'text-good bg-emerald-500/10 border-emerald-500/20'
-                            : 'text-muted-foreground bg-secondary/60 border-border'
-                        }`}
-                      >
+                      <span className={`badge ${s.status === 'active' ? 'badge-good' : ''}`}>
                         {t(`storeAdmin.status_${s.status}`)}
                       </span>
                     </div>
-                    <span className="text-xs font-mono text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {s.currency} · {s.timezone} · {roster.length} {t('storeAdmin.membersLabel')}
                     </span>
                   </div>
@@ -389,17 +377,14 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                 {expanded && (
                   <div className="border-t border-border px-5 py-3.5 bg-muted/20">
                     {roster.length === 0 ? (
-                      <p className="text-xs font-mono text-muted-foreground mb-3">
+                      <p className="text-xs text-muted-foreground mb-3">
                         {t('storeAdmin.noMembers')}
                       </p>
                     ) : (
                       <ul className="space-y-2 mb-4">
                         {roster.map((m) => (
                           <li key={m.userId} className="flex items-center justify-between gap-3">
-                            <span
-                              className="text-xs font-mono text-foreground truncate"
-                              title={m.userId}
-                            >
+                            <span className="text-xs text-foreground truncate" title={m.userId}>
                               {m.userId.slice(0, 12)}…
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
@@ -408,7 +393,7 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                                 value={m.role}
                                 onChange={(e) => changeRole(m, e.target.value as Role)}
                                 disabled={busy}
-                                className="bg-background border border-input text-foreground text-xs font-medium px-2 py-1 rounded-md focus:outline-none focus:ring-1 focus:ring-ring"
+                                className="field"
                               >
                                 {ASSIGNABLE_ROLES.map((r) => (
                                   <option key={r} value={r}>
@@ -435,13 +420,13 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                         onChange={(e) => setMemberUserId(e.target.value)}
                         aria-label={t('storeAdmin.userIdPlaceholder')}
                         placeholder={t('storeAdmin.userIdPlaceholder')}
-                        className={`${FLD} flex-1 min-w-45 font-mono text-xs py-1.5`}
+                        className={`${FLD} flex-1 min-w-45 text-xs py-1.5`}
                       />
                       <select
                         aria-label={t('storeAdmin.roleLabel')}
                         value={memberRole}
                         onChange={(e) => setMemberRole(e.target.value as Role)}
-                        className="bg-background border border-input text-foreground text-xs font-medium px-2 py-1.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-ring"
+                        className="field"
                       >
                         {ASSIGNABLE_ROLES.map((r) => (
                           <option key={r} value={r}>
@@ -452,12 +437,12 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
                       <button
                         onClick={() => addMember(s.id)}
                         disabled={busy || !memberUserId.trim()}
-                        className="btn-primary h-8 px-3 text-xs flex items-center gap-1.5"
+                        className="btn-primary"
                       >
                         <Plus size={13} /> {t('storeAdmin.addMember')}
                       </button>
                     </div>
-                    <p className="text-xs font-mono text-muted-foreground mt-2 flex items-center gap-1.5">
+                    <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
                       <ShieldCheck size={12} className="text-muted-foreground" />
                       {t('storeAdmin.memberHint')}
                     </p>
@@ -469,13 +454,13 @@ export default function StoreAdmin({ orgId }: StoreAdminProps) {
         )}
 
         {/* RLS enforcement callout */}
-        <div className="bg-card border border-border rounded-xl p-4 shadow-2xs">
-          <h3 className="font-semibold text-foreground text-xs uppercase tracking-wider flex items-center gap-2 mb-1">
+        <div className="bg-card border border-border rounded-card p-4 shadow-2xs">
+          <h3 className="section-title flex items-center gap-2 mb-1">
             <ShieldCheck size={14} className="text-foreground" /> {t('storeAdmin.rlsTitle')}
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
             {t('storeAdmin.rlsBody')}{' '}
-            <code className="font-mono text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">
+            <code className="text-foreground bg-muted px-1.5 py-0.5 rounded-control text-xs">
               src/db/multi-store-rls-enforce.sql
             </code>
           </p>
@@ -499,11 +484,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+      <span className="label">{label}</span>
       <div className="mt-1">{children}</div>
-      {error && <span className="text-xs font-mono text-bad mt-1 block">{error}</span>}
+      {error && <span className="text-xs text-bad mt-1 block">{error}</span>}
     </label>
   );
 }
@@ -530,11 +513,11 @@ function IconBtn({
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`size-8 rounded-lg flex items-center justify-center transition-colors ${
+      className={`size-touch rounded-control flex items-center justify-center transition-colors ${
         active
-          ? 'bg-secondary text-foreground'
+          ? 'chosen'
           : danger
-            ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
+            ? 'text-muted-foreground hover:text-bad hover:bg-bad/10'
             : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
       }`}
     >

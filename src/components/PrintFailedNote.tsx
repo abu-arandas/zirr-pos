@@ -22,7 +22,7 @@ export function PrintFailedNote({
   return (
     <div
       role="alert"
-      className={`print-failed-note shrink-0 rounded-xl border border-bad/40 bg-card p-2 ps-3 ${className}`}
+      className={`print-failed-note shrink-0 rounded-card border border-bad/40 bg-card p-2 ps-3 ${className}`}
     >
       <div className="flex items-start gap-1">
         <p className="min-w-0 flex-1 pt-2 text-sm font-medium text-bad">{message}</p>
@@ -30,7 +30,7 @@ export function PrintFailedNote({
           <X size={16} />
         </button>
       </div>
-      <button onClick={onPrintAgain} className="btn-secondary mt-1 w-full gap-1.5 text-sm">
+      <button onClick={onPrintAgain} className="btn-secondary mt-1 w-full">
         <Printer size={16} />
         {t('print.again')}
       </button>

@@ -96,36 +96,31 @@ export function CashMovementModal({
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-2.5">
             <div
-              className={`size-8 rounded-lg flex items-center justify-center ${
-                isPayIn ? 'bg-emerald-500/10 text-good' : 'bg-amber-500/10 text-warn'
+              className={`size-8 rounded-control flex items-center justify-center ${
+                isPayIn ? 'bg-good/10 text-good' : 'bg-warn/10 text-warn'
               }`}
             >
               {isPayIn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
             </div>
             <div>
-              <h3 id="cash-movement-title" className="font-semibold text-foreground text-base">
+              <h3 id="cash-movement-title" className="page-title">
                 {t('shift.cashMovement')}
               </h3>
               <p className="text-xs text-muted-foreground">{t('shift.cashMovementHint')}</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg"
-          >
+          <button onClick={onClose} className="icon-btn hover:text-foreground">
             <X size={16} />
           </button>
         </div>
 
         {/* Type Toggle */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-secondary/80 rounded-xl my-4 border border-border">
+        <div className="grid grid-cols-2 gap-2 p-1 bg-secondary/80 rounded-card my-4 border border-border">
           <button
             type="button"
             onClick={() => setType('pay_in')}
-            className={`py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-              isPayIn
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+            className={`py-2 rounded-control text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              isPayIn ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <ArrowDownLeft size={14} />
@@ -134,10 +129,8 @@ export function CashMovementModal({
           <button
             type="button"
             onClick={() => setType('pay_out')}
-            className={`py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-              !isPayIn
-                ? 'bg-amber-700 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
+            className={`py-2 rounded-control text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              !isPayIn ? 'chosen' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <ArrowUpRight size={14} />
@@ -148,16 +141,11 @@ export function CashMovementModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Amount input */}
           <div>
-            <label
-              htmlFor="cash-movement-amount"
-              className="text-xs font-medium text-muted-foreground block mb-1"
-            >
+            <label htmlFor="cash-movement-amount" className="label block mb-1">
               {t('shift.amountLabel', { currency: settings.currency.trim() })}
             </label>
-            <div className="flex items-center gap-2 bg-background border border-border rounded-xl px-3.5 focus-within:border-foreground">
-              <span className="text-muted-foreground font-mono text-sm">
-                {settings.currency.trim()}
-              </span>
+            <div className="field flex items-center gap-2 py-0">
+              <span className="text-muted-foreground text-sm">{settings.currency.trim()}</span>
               <input
                 id="cash-movement-amount"
                 type="number"
@@ -168,7 +156,7 @@ export function CashMovementModal({
                 placeholder={fmtAmount(0)}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-mono font-bold text-foreground focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-semibold text-foreground focus:outline-none"
               />
             </div>
 
@@ -179,7 +167,7 @@ export function CashMovementModal({
                   key={amt}
                   type="button"
                   onClick={() => setAmount(String(amt))}
-                  className="flex-1 py-1 rounded-lg border border-border bg-secondary hover:bg-muted text-xs font-mono font-medium transition-colors"
+                  className="flex-1 py-1 rounded-control border border-border bg-secondary hover:bg-muted text-xs font-medium transition-colors"
                 >
                   <span className="num">
                     +{settings.currency}
@@ -192,10 +180,7 @@ export function CashMovementModal({
 
           {/* Reason input */}
           <div>
-            <label
-              htmlFor="cash-movement-reason"
-              className="text-xs font-medium text-muted-foreground block mb-1"
-            >
+            <label htmlFor="cash-movement-reason" className="label block mb-1">
               {t('shift.reasonLabel')}
             </label>
             <input
@@ -205,7 +190,7 @@ export function CashMovementModal({
               placeholder={t('shift.reasonPlaceholder')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none focus:border-foreground mb-2"
+              className="field w-full mb-2"
             />
 
             {/* Reason presets */}
@@ -215,7 +200,7 @@ export function CashMovementModal({
                   key={preset}
                   type="button"
                   onClick={() => setReason(t(`shift.reasons.${preset}`))}
-                  className="text-xs px-2 py-0.5 rounded-md border border-border/80 bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs px-2 py-0.5 rounded-control border border-border/80 bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {t(`shift.reasons.${preset}`)}
                 </button>
@@ -225,19 +210,10 @@ export function CashMovementModal({
 
           {/* Footer actions */}
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary h-9 px-4 rounded-xl text-xs font-medium"
-            >
+            <button type="button" onClick={onClose} className="btn-secondary">
               {t('common.cancel')}
             </button>
-            <button
-              type="submit"
-              className={`h-9 px-5 rounded-xl text-xs font-semibold flex items-center gap-1.5 active:scale-[0.98] text-white shadow-xs ${
-                isPayIn ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-amber-700 hover:bg-amber-800'
-              }`}
-            >
+            <button type="submit" className="btn-primary">
               <Check size={14} className="stroke-3" />
               <span>{isPayIn ? t('shift.confirmPayIn') : t('shift.confirmPayOut')}</span>
             </button>

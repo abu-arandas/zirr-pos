@@ -18,10 +18,10 @@ export function DangerZonePanel({
 }: DangerZonePanelProps) {
   return (
     <div className="max-w-4xl mx-auto space-y-4">
-      <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 relative overflow-hidden">
+      <div className="rounded-card border border-bad/30 bg-bad/5 p-5 relative overflow-hidden">
         <div className="relative z-10 space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-bad flex items-center gap-2 mb-1">
+            <h3 className="section-title text-bad flex items-center gap-2 mb-1">
               <AlertTriangle size={16} />
               {t('settings.dangerZone')}
             </h3>
@@ -29,37 +29,27 @@ export function DangerZonePanel({
           </div>
 
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between p-3.5 bg-card border border-border rounded-lg shadow-2xs">
+            <div className="flex items-center justify-between p-3.5 bg-card border border-border rounded-control shadow-2xs">
               <div>
-                <h4 className="text-xs font-semibold text-foreground">
-                  {t('settings.deleteAllTransactions')}
-                </h4>
+                <h4 className="section-title">{t('settings.deleteAllTransactions')}</h4>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {t('settings.deleteAllTransactionsHint')}
                 </p>
               </div>
-              <button
-                onClick={onDeleteAllTransactions}
-                className="btn-destructive h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-              >
+              <button onClick={onDeleteAllTransactions} className="btn-destructive shrink-0">
                 <Trash2 size={13} />
                 {t('settings.deleteNow')}
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-3.5 bg-card border border-border rounded-lg shadow-2xs">
+            <div className="flex items-center justify-between p-3.5 bg-card border border-border rounded-control shadow-2xs">
               <div>
-                <h4 className="text-xs font-semibold text-foreground">
-                  {t('settings.resetToDefaults')}
-                </h4>
+                <h4 className="section-title">{t('settings.resetToDefaults')}</h4>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {t('settings.resetToDefaultsHint')}
                 </p>
               </div>
-              <button
-                onClick={onResetDefaults}
-                className="btn-destructive h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-              >
+              <button onClick={onResetDefaults} className="btn-destructive shrink-0">
                 <RotateCcw size={13} />
                 {t('settings.resetNow')}
               </button>

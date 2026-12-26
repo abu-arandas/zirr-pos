@@ -25,11 +25,9 @@ export interface BusinessProfilePanelProps {
 export function BusinessProfilePanel({ t, profile, onChange }: BusinessProfilePanelProps) {
   const text = businessText(t);
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-4">
+    <div className="bg-card border border-border rounded-card p-5 shadow-2xs max-w-4xl mx-auto space-y-4">
       <div>
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
-          {t('business.panelTitle')}
-        </h3>
+        <h3 className="section-title">{t('business.panelTitle')}</h3>
         <p className="text-xs text-muted-foreground mt-1.5">{t('business.panelHint')}</p>
       </div>
 
@@ -47,10 +45,8 @@ export function BusinessProfilePanel({ t, profile, onChange }: BusinessProfilePa
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(profileFromTemplate(template))}
-              className={`text-start p-3 rounded-lg border transition-colors ${
-                selected
-                  ? 'border-foreground bg-secondary/40'
-                  : 'border-border bg-secondary/10 hover:bg-secondary/30'
+              className={`text-start p-3 rounded-control border transition-colors ${
+                selected ? 'chosen' : 'border-border bg-secondary/10 hover:bg-secondary/30'
               }`}
             >
               <span className="block text-xs font-semibold text-foreground">
@@ -65,17 +61,17 @@ export function BusinessProfilePanel({ t, profile, onChange }: BusinessProfilePa
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">{t('business.modules')}</p>
+        <p className="label">{t('business.modules')}</p>
         {MODULE_IDS.map((module) => (
           <label
             key={module}
-            className="flex items-start gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors"
+            className="flex items-start gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors"
           >
             <input
               type="checkbox"
               checked={isModuleEnabled(profile, module)}
               onChange={(e) => onChange(withModule(profile, module, e.target.checked))}
-              className="mt-0.5 rounded border-border text-foreground focus:ring-foreground accent-foreground"
+              className="mt-0.5"
             />
             <span>
               <span className="block text-xs font-medium text-foreground">

@@ -32,20 +32,16 @@ function KpiCard({ label, icon, value, footer, delay }: KpiCardProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
-      className="bg-card border border-border rounded-xl p-5 shadow-2xs flex flex-col justify-between relative transition-colors"
+      className="bg-card border border-border rounded-card p-5 shadow-2xs flex flex-col justify-between relative transition-colors"
     >
       <div className="flex justify-between items-start mb-3">
-        <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider font-mono">
-          {label}
-        </span>
-        <div className="size-8 rounded-lg bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
+        <span className="label">{label}</span>
+        <div className="size-8 rounded-control bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
           {icon}
         </div>
       </div>
       <div>
-        <h3 className="font-mono font-semibold num text-foreground text-2xl mb-1.5 whitespace-nowrap">
-          {value}
-        </h3>
+        <p className="num text-2xl font-semibold mb-1.5 whitespace-nowrap">{value}</p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium">
           {footer}
         </div>
@@ -77,15 +73,15 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
         footer={
           <>
             {kpis.revenueToday >= kpis.avgDailyRevenue ? (
-              <span className="badge badge-emerald flex items-center px-2 py-0.5">
+              <span className="badge badge-good">
                 <ArrowUpRight size={13} className="me-0.5" /> {t('dashboard.aboveAvg')}
               </span>
             ) : (
-              <span className="badge badge-rose flex items-center px-2 py-0.5">
+              <span className="badge badge-bad">
                 <ArrowDownRight size={13} className="me-0.5" /> {t('dashboard.belowAvg')}
               </span>
             )}
-            <span className="text-muted-foreground font-mono text-xs whitespace-nowrap">
+            <span className="text-muted-foreground text-xs whitespace-nowrap">
               {t('dashboard.vsAvg', {
                 amount: `${currency}${fmtAmount(kpis.avgDailyRevenue)}`,
               })}
@@ -93,7 +89,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
             {/* Revenue is already net of this, so without it a day that took
                 a large return is indistinguishable from a quiet one. */}
             {kpis.returnedToday > 0 && (
-              <span className="badge badge-rose px-2 py-0.5 font-mono">
+              <span className="badge badge-bad">
                 {t('dashboard.returned', {
                   amount: `${currency}${fmtAmount(kpis.returnedToday)}`,
                 })}
@@ -110,17 +106,15 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
         delay={0.1}
         footer={
           <>
-            <span className="badge badge-blue px-2 py-0.5">
+            <span className="badge badge-primary">
               {t('dashboard.margin').replace(':', '')} {margin}%
             </span>
-            <span className="text-muted-foreground font-mono text-xs">
-              {t('dashboard.exclTax')}
-            </span>
+            <span className="text-muted-foreground text-xs">{t('dashboard.exclTax')}</span>
             {/* The margin above is AFTER these came off. A thin day looks the
                 same whether it was quiet or busy and discounted to nothing;
                 this is the figure that tells the two apart. */}
             {kpis.discountsToday > 0 && (
-              <span className="badge badge-amber px-2 py-0.5 font-mono">
+              <span className="badge badge-warn">
                 {t('dashboard.discounted', {
                   amount: `${currency}${fmtAmount(kpis.discountsToday)}`,
                 })}
@@ -136,7 +130,7 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
         value={`${kpis.ordersToday}`}
         delay={0.15}
         footer={
-          <span className="badge badge-purple px-2 py-0.5 font-mono">
+          <span className="badge">
             {currency}
             {fmtAmount(kpis.aovToday)} {t('dashboard.aov')}
           </span>
@@ -150,12 +144,12 @@ export function KpiRow({ kpis, currency }: KpiRowProps) {
         delay={0.2}
         footer={
           kpis.lowStockItems > 0 ? (
-            <span className="badge badge-amber flex items-center gap-1 px-2 py-0.5">
+            <span className="badge badge-warn">
               <AlertTriangle size={11} /> {t('dashboard.actionNeeded')}
             </span>
           ) : (
-            <span className="badge badge-slate flex items-center gap-1.5 px-2 py-0.5">
-              <span className="size-1.5 bg-emerald-500 rounded-full" /> {t('dashboard.allGood')}
+            <span className="badge badge-good">
+              <span className="dot" /> {t('dashboard.allGood')}
             </span>
           )
         }

@@ -31,20 +31,20 @@ export function ReceiptPreview({
   return (
     <div
       id="thermal-receipt"
-      className="bg-white dark:bg-slate-950 border-x border-slate-200 dark:border-slate-800 border-y-[6px] border-dashed rounded-xl p-4 space-y-4 font-mono text-xs text-slate-700 dark:text-slate-300"
+      className="paper bg-card border-x border-y-[6px] border-dashed border-border rounded-card p-4 space-y-4 font-mono text-xs text-foreground"
     >
-      <div className="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-4">
+      <div className="text-center border-b border-dashed border-border pb-4">
         {show.logo && (
           <div className="flex justify-center mb-3">
             {safeImageUrl(settings.storeLogo) ? (
               <img
                 src={safeImageUrl(settings.storeLogo)}
                 alt={t('receiptCfg.tg_logo')}
-                className="h-8 w-auto object-contain grayscale opacity-80 dark:invert"
+                className="h-8 w-auto object-contain grayscale opacity-80"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <ShoppingBag size={28} className="text-slate-800 dark:text-slate-200" />
+              <ShoppingBag size={28} className="text-foreground" />
             )}
           </div>
         )}
@@ -61,7 +61,7 @@ export function ReceiptPreview({
         )}
       </div>
 
-      <div className="space-y-1.5 text-xs border-b border-dashed border-slate-300 dark:border-slate-700 pb-4">
+      <div className="space-y-1.5 text-xs border-b border-dashed border-border pb-4">
         {show.date && (
           <div className="flex justify-between">
             <span>{t('history.date')}</span>
@@ -90,7 +90,7 @@ export function ReceiptPreview({
         )}
       </div>
 
-      <div className="space-y-2 border-b border-dashed border-slate-300 dark:border-slate-700 pb-4">
+      <div className="space-y-2 border-b border-dashed border-border pb-4">
         {receipt.items.map((item, idx) => (
           <div key={idx}>
             <div className="flex justify-between items-start gap-4">
@@ -144,7 +144,7 @@ export function ReceiptPreview({
               {fmtAmount(receipt.tax)}
             </span>
           </div>
-          <div className="flex justify-between text-foreground font-bold pt-3 border-t border-slate-300 dark:border-slate-700 mt-2 text-sm">
+          <div className="flex justify-between text-foreground font-bold pt-3 border-t border-border mt-2 text-sm">
             <span>{t('register.totalPaid')}:</span>
             <span className="num">
               {settings.currency}
@@ -152,7 +152,7 @@ export function ReceiptPreview({
             </span>
           </div>
           {receipt.discount > 0 && (
-            <div className="text-center font-bold text-warn border border-dashed border-amber-400/50 rounded py-1 mt-2">
+            <div className="text-center font-bold text-warn border border-dashed border-warn/50 rounded-control py-1 mt-2">
               {t('register.youSaved')} {settings.currency}
               {fmtAmount(receipt.discount)}
             </div>
@@ -161,7 +161,7 @@ export function ReceiptPreview({
       )}
 
       {show.paymentDetails && (
-        <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-4 space-y-1.5 text-xs">
+        <div className="border-t border-dashed border-border pt-4 space-y-1.5 text-xs">
           <div className="flex justify-between">
             <span>{t('register.method')}:</span>
             <span className="uppercase font-bold">{t(paymentLabelKey(receipt.paymentMethod))}</span>
@@ -195,14 +195,14 @@ export function ReceiptPreview({
       )}
 
       {resolvedLayout.footer && (
-        <div className="text-center pt-5 border-t border-dashed border-slate-300 dark:border-slate-700 text-xs text-muted-foreground">
+        <div className="text-center pt-5 border-t border-dashed border-border text-xs text-muted-foreground">
           <p className="tracking-widest">{receiptFooter(resolvedLayout.footer)}</p>
         </div>
       )}
 
       {show.barcode && showBarcode && (
         <div className="pt-4 flex flex-col items-center gap-1">
-          <div className="bg-white rounded p-1">
+          <div className="bg-white rounded-control p-1">
             <BarcodeSvg data={receipt.id} options={{ height: 40, moduleWidth: 1.4 }} />
           </div>
           <span

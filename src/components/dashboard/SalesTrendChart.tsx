@@ -33,23 +33,23 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.25 }}
-      className="bg-card border border-border rounded-xl p-6 shadow-2xs"
+      className="bg-card border border-border rounded-card p-6 shadow-2xs"
     >
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="font-sans font-semibold text-foreground text-base flex items-center gap-2">
+          <h3 className="section-title flex items-center gap-2">
             <Activity size={16} className="text-muted-foreground" />
             {t('dashboard.salesTrend')}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">{t('dashboard.historicalPerf')}</p>
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono bg-secondary px-3 py-1.5 rounded-lg border border-border">
+        <div className="flex items-center gap-3 text-xs bg-secondary px-3 py-1.5 rounded-control border border-border">
           <span className="flex items-center gap-1.5 text-foreground">
-            <span className="size-2 rounded-full bg-emerald-500" />
+            <span className="dot text-good" />
             {t('dashboard.revenue')}
           </span>
           <span className="flex items-center gap-1.5 text-foreground">
-            <span className="size-2 rounded-full bg-blue-500" />
+            <span className="dot text-primary" />
             {t('dashboard.profit')}
           </span>
         </div>
@@ -59,12 +59,12 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
           <AreaChart data={data} margin={trendChartMargin}>
             <defs>
               <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--good)" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="var(--good)" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -84,18 +84,18 @@ export function SalesTrendChart({ data, currency }: SalesTrendChartProps) {
             <Area
               type="monotone"
               dataKey="revenue"
-              stroke="#10b981"
+              stroke="var(--good)"
               strokeWidth={2.5}
               fill="url(#colorRevenue)"
-              activeDot={{ r: 5, fill: '#10b981', stroke: 'var(--card)', strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: 'var(--good)', stroke: 'var(--card)', strokeWidth: 2 }}
             />
             <Area
               type="monotone"
               dataKey="profit"
-              stroke="#3b82f6"
+              stroke="var(--primary)"
               strokeWidth={2}
               fill="url(#colorProfit)"
-              activeDot={{ r: 4, fill: '#3b82f6', stroke: 'var(--card)', strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: 'var(--primary)', stroke: 'var(--card)', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

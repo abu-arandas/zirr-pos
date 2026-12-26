@@ -38,17 +38,15 @@ export function TopProductsChart({ data, currency }: TopProductsChartProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="bg-card border border-border rounded-xl p-6 shadow-2xs lg:col-span-2"
+      className="bg-card border border-border rounded-card p-6 shadow-2xs lg:col-span-2"
     >
       <div className="mb-6">
-        <h3 className="font-sans font-semibold text-foreground text-base">
-          {t('dashboard.bestSellers')}
-        </h3>
+        <h3 className="section-title">{t('dashboard.bestSellers')}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">{t('dashboard.topMenu')}</p>
       </div>
       <div className="h-64 w-full">
         {data.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-muted-foreground bg-secondary/30 rounded-xl border border-dashed border-border">
+          <div className="h-full flex flex-col items-center justify-center text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
             <Package size={28} className="mb-2 opacity-40" />
             <span className="text-xs">{t('dashboard.noSales')}</span>
           </div>
@@ -66,7 +64,11 @@ export function TopProductsChart({ data, currency }: TopProductsChartProps) {
                 {data.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={index === 0 ? 'var(--foreground)' : 'var(--muted-foreground)'}
+                    fill={
+                      index === 0
+                        ? 'var(--primary)'
+                        : 'color-mix(in srgb, var(--primary) 45%, var(--card))'
+                    }
                   />
                 ))}
               </Bar>

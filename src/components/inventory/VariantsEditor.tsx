@@ -152,7 +152,7 @@ export function VariantsEditor({
 
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-2 border-b border-border/60 pb-2">
+      <h4 className="section-title mb-1 flex items-center gap-2 border-b border-border/60 pb-2">
         <Layers size={14} className="text-muted-foreground" /> {t('inventory.sectionVariants')}
       </h4>
       <p className="text-xs text-muted-foreground mb-3">
@@ -162,7 +162,7 @@ export function VariantsEditor({
       {/* Option types */}
       <div className="space-y-3">
         {variantTypes.map((type) => (
-          <div key={type.id} className="rounded-xl border border-border p-3 bg-secondary/30">
+          <div key={type.id} className="rounded-card border border-border p-3 bg-secondary/30">
             <div className="flex items-center gap-2 mb-2.5">
               <input
                 type="text"
@@ -170,13 +170,13 @@ export function VariantsEditor({
                 placeholder={t('inventory.variantTypeNamePlaceholder')}
                 value={type.name}
                 onChange={(e) => renameType(type.id, e.target.value)}
-                className="flex-1 bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-medium text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground"
+                className="field flex-1"
               />
               <button
                 type="button"
                 onClick={() => removeType(type.id)}
                 aria-label={`${t('inventory.removeVariantType')} — ${type.name || t('inventory.variantTypeName')}`}
-                className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive rounded-md hover:bg-destructive/10 transition-colors shrink-0"
+                className="icon-btn hover:text-bad hover:bg-bad/10"
               >
                 <X size={14} />
               </button>
@@ -186,7 +186,7 @@ export function VariantsEditor({
               {type.options.map((option) => (
                 <div
                   key={option.id}
-                  className="flex items-center gap-1 bg-background rounded-md ps-2 pe-1 py-0.5 border border-border"
+                  className="flex items-center gap-1 bg-background rounded-control ps-2 pe-1 py-0.5 border border-border"
                 >
                   <input
                     type="text"
@@ -200,7 +200,7 @@ export function VariantsEditor({
                     type="button"
                     onClick={() => removeOption(type.id, option.id)}
                     aria-label={`${t('inventory.removeVariantOption')} — ${option.name || type.name}`}
-                    className="size-5 inline-flex items-center justify-center text-muted-foreground hover:text-destructive rounded transition-colors"
+                    className="icon-btn hover:text-bad"
                   >
                     <X size={10} />
                   </button>
@@ -209,7 +209,7 @@ export function VariantsEditor({
               <button
                 type="button"
                 onClick={() => addOption(type.id)}
-                className="btn-secondary text-xs h-6 px-2 rounded-md inline-flex items-center gap-1"
+                className="btn-secondary px-2"
               >
                 <Plus size={10} /> {t('inventory.addVariantOption')}
               </button>
@@ -222,7 +222,7 @@ export function VariantsEditor({
         type="button"
         id="add-variant-type-btn"
         onClick={addType}
-        className="mt-3 btn-secondary text-xs h-8 px-3 rounded-lg inline-flex items-center gap-1.5"
+        className="mt-3 btn-secondary"
       >
         <Plus size={13} /> {t('inventory.addVariantType')}
       </button>
@@ -231,10 +231,10 @@ export function VariantsEditor({
       {variants.length > 0 && (
         <div className="mt-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <p className="label">
               {t('inventory.variantCombinations', { count: variants.length })}
             </p>
-            <p className="text-xs font-mono font-medium text-foreground">
+            <p className="text-xs font-medium text-foreground">
               {t('inventory.variantTotalStock', { count: derivedTotal })}
             </p>
           </div>
@@ -243,10 +243,10 @@ export function VariantsEditor({
               {t('inventory.variantLimitReached', { count: MAX_VARIANTS_PER_PRODUCT })}
             </p>
           )}
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-card border border-border">
             <table className="w-full text-xs">
               <thead className="bg-muted/50 border-b border-border">
-                <tr className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
+                <tr className="label">
                   <th className="text-start font-medium px-3 py-2">
                     {t('inventory.productDetails')}
                   </th>
@@ -274,7 +274,7 @@ export function VariantsEditor({
                           aria-label={`${t('inventory.sku')} — ${label}`}
                           value={variant.sku}
                           onChange={(e) => updateVariant(variant.id, { sku: e.target.value })}
-                          className="w-28 bg-background border border-border rounded-md px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:border-foreground"
+                          className="field w-28"
                         />
                       </td>
                       <td className="px-3 py-1.5">
@@ -290,7 +290,7 @@ export function VariantsEditor({
                               price: e.target.value === '' ? undefined : Number(e.target.value),
                             })
                           }
-                          className="w-20 bg-background border border-border rounded-md px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:border-foreground"
+                          className="field w-20"
                         />
                       </td>
                       <td className="px-3 py-1.5">
@@ -306,7 +306,7 @@ export function VariantsEditor({
                               cost: e.target.value === '' ? undefined : Number(e.target.value),
                             })
                           }
-                          className="w-20 bg-background border border-border rounded-md px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:border-foreground"
+                          className="field w-20"
                         />
                       </td>
                       <td className="px-3 py-1.5">
@@ -320,7 +320,7 @@ export function VariantsEditor({
                               stock: Math.max(0, Math.trunc(Number(e.target.value) || 0)),
                             })
                           }
-                          className="w-16 bg-background border border-border rounded-md px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:border-foreground"
+                          className="field w-16"
                         />
                       </td>
                     </tr>

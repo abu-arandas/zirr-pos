@@ -1,5 +1,5 @@
 export const customers = {
-  customerLoyaltyCrm: 'إدارة ولاء العملاء',
+  customerLoyaltyCrm: 'العملاء',
   manageCustomerAccounts: 'أدِر حسابات العملاء، وتابع نقاط ولائهم، وكافئ من يعود للشراء.',
   newCustomer: 'عميل جديد',
   searchCrm: 'ابحث بالاسم أو رقم الهاتف أو البريد الإلكتروني…',

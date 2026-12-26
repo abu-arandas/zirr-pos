@@ -184,9 +184,7 @@ export default function ReceiptSettingsPanel({
 
         {/* Field toggles */}
         <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-            {t('receiptCfg.fields')}
-          </p>
+          <p className="label mb-2">{t('receiptCfg.fields')}</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             {TOGGLE_KEYS[kind].map((key) => (
               <label key={key} className="flex items-center gap-2 cursor-pointer group">
@@ -194,7 +192,7 @@ export default function ReceiptSettingsPanel({
                   type="checkbox"
                   checked={Boolean(layout.show[key])}
                   onChange={(e) => setToggle(key, e.target.checked)}
-                  className="accent-foreground shrink-0 rounded border-border"
+                  className="shrink-0"
                 />
                 <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate">
                   {t(`receiptCfg.tg_${key}`)}
@@ -207,10 +205,10 @@ export default function ReceiptSettingsPanel({
 
       {/* Live preview */}
       <div className="lg:sticky lg:top-0 self-start">
-        <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+        <p className="label mb-2 flex items-center gap-1.5">
           <Eye size={12} /> {t('receiptCfg.preview')}
         </p>
-        <div className="rounded-xl overflow-x-auto border border-border bg-white shadow-xs">
+        <div className="rounded-card overflow-x-auto border border-border bg-white shadow-xs">
           <iframe
             title={t('receiptCfg.preview')}
             srcDoc={previewDoc}
@@ -224,15 +222,12 @@ export default function ReceiptSettingsPanel({
   );
 }
 
-const INPUT =
-  'w-full bg-secondary/40 border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-foreground/50 transition-colors';
+const INPUT = 'field w-full';
 
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+      <span className="label">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

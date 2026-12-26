@@ -1,6 +1,6 @@
 import type { FormEvent, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { UserPlus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -58,19 +58,13 @@ export function AddCustomerModal({
             className="modal-card max-w-sm w-full p-6 space-y-5"
           >
             <div className="modal-divider-bottom flex justify-between items-center pb-3.5">
-              <h3
-                id="add-customer-title"
-                className="font-semibold text-foreground text-sm flex items-center gap-2"
-              >
-                <div className="p-1.5 bg-muted rounded-lg text-foreground">
-                  <UserPlus size={15} />
-                </div>
+              <h3 id="add-customer-title" className="page-title">
                 {t('register.newCustomer')}
               </h3>
               <button
                 onClick={onClose}
                 aria-label={t('register.close')}
-                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-muted"
               >
                 <X size={15} />
               </button>
@@ -79,10 +73,7 @@ export function AddCustomerModal({
             <form onSubmit={onSubmit} className="space-y-3.5">
               {fields.map(({ label, type, value, onChange, placeholder, required }) => (
                 <div key={label}>
-                  <label
-                    htmlFor={`customer-field-${label}`}
-                    className="text-xs font-medium text-muted-foreground uppercase tracking-wider block mb-1"
-                  >
+                  <label htmlFor={`customer-field-${label}`} className="label block mb-1">
                     {label}
                   </label>
                   <input
@@ -92,23 +83,16 @@ export function AddCustomerModal({
                     placeholder={placeholder}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className="input-shell w-full rounded-lg px-3 py-2 text-xs transition-all placeholder:text-muted-foreground"
+                    className="field w-full"
                   />
                 </div>
               ))}
 
               <div className="modal-divider-top flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="btn-secondary px-4 py-2 text-xs font-medium rounded-lg"
-                >
+                <button type="button" onClick={onClose} className="btn-secondary">
                   {t('register.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="btn-primary px-4 py-2 text-xs font-semibold rounded-lg"
-                >
+                <button type="submit" className="btn-primary">
                   {t('register.saveLink')}
                 </button>
               </div>

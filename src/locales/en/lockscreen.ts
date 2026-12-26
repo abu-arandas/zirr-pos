@@ -1,10 +1,10 @@
 export const lockscreen = {
   productName: 'Zirr POS',
-  subtitle: 'SECURE TERMINAL LOCK',
-  selectUser: 'Select Staff Profile',
+  subtitle: 'Enter your PIN',
+  selectUser: 'Select staff profile',
   selectUserSub: 'Choose your account to login to terminal',
   back: 'Back',
-  incorrectPin: 'INCORRECT PIN CODE',
+  incorrectPin: 'Wrong PIN',
   lockedOut: 'Too many attempts. Try again in {{time}}.',
   attemptsLeft_one: '{{count}} attempt left',
   attemptsLeft_other: '{{count}} attempts left',

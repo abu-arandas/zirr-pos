@@ -1,6 +1,6 @@
 export const lockscreen = {
   productName: 'زِرّ كاشير',
-  subtitle: 'قفل النظام الآمن',
+  subtitle: 'أدخل رمزك السري',
   selectUser: 'اختر ملف الموظف',
   selectUserSub: 'اختر حسابك لتسجيل الدخول إلى النظام',
   back: 'رجوع',

@@ -22,15 +22,15 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.45 }}
-      className="bg-card border border-border rounded-xl p-6 shadow-2xs"
+      className="bg-card border border-border rounded-card p-6 shadow-2xs"
     >
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-sans font-semibold text-foreground text-base flex items-center gap-2">
+        <h3 className="section-title flex items-center gap-2">
           <Users size={16} className="text-muted-foreground" /> {t('dashboard.byOperator')}
         </h3>
       </div>
       {rows.length === 0 ? (
-        <div className="w-full py-10 flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-xl border border-dashed border-border">
+        <div className="w-full py-10 flex items-center justify-center text-xs text-muted-foreground bg-secondary/30 rounded-card border border-dashed border-border">
           {t('dashboard.noSales')}
         </div>
       ) : (
@@ -45,7 +45,7 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-end mb-1">
                     <span className="text-xs font-medium text-foreground truncate">{op.name}</span>
-                    <span className="font-mono font-semibold text-xs text-foreground">
+                    <span className="font-semibold text-xs text-foreground">
                       {currency}
                       {fmtAmount(op.revenue)}
                     </span>
@@ -53,7 +53,7 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
                   <div className="flex items-center gap-2.5">
                     <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                       <div
-                        className="bar-fill h-full bg-foreground rounded-full"
+                        className="bar-fill h-full bg-primary rounded-full"
                         style={
                           {
                             '--bar-width': `${Math.max(2, (op.revenue / max) * 100)}%`,
@@ -61,7 +61,7 @@ export function OperatorPanel({ rows, currency }: OperatorPanelProps) {
                         }
                       />
                     </div>
-                    <span className="text-xs font-mono text-muted-foreground shrink-0">
+                    <span className="text-xs text-muted-foreground shrink-0">
                       {op.orders} {t('dashboard.ordersLabel')}
                     </span>
                   </div>

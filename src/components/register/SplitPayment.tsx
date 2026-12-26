@@ -52,7 +52,7 @@ function SplitAmountInput({
 
   return (
     <div className="flex-1 flex items-center px-3">
-      <span className="font-mono text-muted-foreground font-bold text-sm">{currency}</span>
+      <span className="text-muted-foreground font-semibold text-sm">{currency}</span>
       <input
         type="number"
         step={moneyStep}
@@ -64,7 +64,7 @@ function SplitAmountInput({
           onChange(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
         }}
         aria-label={label}
-        className="flex-1 bg-transparent text-foreground text-base font-mono font-bold px-2 py-2.5 focus:outline-none w-full"
+        className="flex-1 bg-transparent text-foreground text-base font-semibold px-2 py-2.5 focus:outline-none w-full"
         placeholder={fmtAmount(0)}
       />
     </div>
@@ -98,12 +98,12 @@ export function SplitPayment({
     <div className="space-y-2.5">
       {payments.map((payment, index) => (
         <div key={index} className="flex items-center gap-2">
-          <div className="field-shell flex-1 flex items-center rounded-xl overflow-hidden transition-all">
+          <div className="field-shell flex-1 flex items-center rounded-card overflow-hidden transition-all">
             <select
               value={payment.method}
               onChange={(e) => onUpdate(index, { method: e.target.value as PaymentMethod })}
               aria-label={t('register.method')}
-              className="field-shell-divider h-14 bg-transparent text-sm font-semibold ps-3 pe-7 text-foreground focus:outline-none cursor-pointer"
+              className="field-shell-divider h-main bg-transparent text-sm font-semibold ps-3 pe-7 text-foreground focus:outline-none cursor-pointer"
             >
               <option value="cash">{t('register.payCash')}</option>
               <option value="card">{t('register.payCard')}</option>
@@ -121,21 +121,24 @@ export function SplitPayment({
             onClick={() => onRemove(index)}
             disabled={payments.length <= 1}
             aria-label={t('register.removePayment')}
-            className="icon-btn size-14 rounded-xl hover:bg-muted hover:text-bad disabled:opacity-25"
+            className="icon-btn size-main rounded-control hover:bg-muted hover:text-bad disabled:opacity-25"
           >
             <X size={18} />
           </button>
         </div>
       ))}
       <div className="flex items-center justify-between gap-3 pt-1">
-        <button onClick={onAdd} className="btn-dashed-add text-sm font-semibold px-4 rounded-lg">
+        <button
+          onClick={onAdd}
+          className="btn-dashed-add text-sm font-semibold px-4 rounded-control"
+        >
           + {t('register.addPayment')}
         </button>
         <span
           id="split-remaining"
           aria-live="polite"
           className={`badge px-3 py-1.5 text-base font-semibold num ${
-            Math.abs(remaining) < tolerance ? 'badge-emerald' : 'badge-amber'
+            Math.abs(remaining) < tolerance ? 'badge-good' : 'badge-warn'
           }`}
         >
           {remaining > tolerance

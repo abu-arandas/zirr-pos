@@ -80,33 +80,21 @@ export function TabsModal({
             className="modal-card max-w-lg w-full overflow-hidden flex flex-col max-h-[80vh]"
           >
             <div className="p-4 flex justify-between items-center border-b border-border">
-              <h3
-                id="tabs-title"
-                className="font-semibold text-foreground text-sm flex items-center gap-2"
-              >
-                <div className="p-1.5 bg-muted rounded-lg text-foreground">
-                  <Receipt size={15} />
-                </div>
+              <h3 id="tabs-title" className="page-title flex items-center gap-2">
                 {t('register.openTabs')}
-                <span className="bg-muted text-muted-foreground border border-border font-mono px-1.5 py-px rounded-full text-xs ms-1">
-                  {live.length}
-                </span>
+                <span className="badge ms-1">{live.length}</span>
               </h3>
               <button
                 onClick={onClose}
                 aria-label={t('register.close')}
-                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-muted"
               >
                 <X size={15} />
               </button>
             </div>
 
             <div className="p-4 border-b border-border">
-              <button
-                onClick={onOpenTab}
-                disabled={cartCount === 0}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
-              >
+              <button onClick={onOpenTab} disabled={cartCount === 0} className="w-full btn-primary">
                 <Plus size={14} />
                 {t('register.openTabFromCart', { count: cartCount })}
               </button>
@@ -132,14 +120,14 @@ export function TabsModal({
                   return (
                     <div
                       key={tab.id}
-                      className="rounded-xl border border-border bg-secondary/30 p-3.5"
+                      className="rounded-card border border-border bg-secondary/30 p-3.5"
                     >
                       <div className="flex items-start justify-between gap-3 mb-2.5">
                         <div className="min-w-0">
                           <p className="font-semibold text-sm text-foreground truncate">
                             {tab.label}
                           </p>
-                          <div className="flex items-center gap-2.5 mt-1 text-xs text-muted-foreground font-mono">
+                          <div className="flex items-center gap-2.5 mt-1 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Clock3 size={10} />
                               {t('register.tabAge', { count: age })}
@@ -154,7 +142,7 @@ export function TabsModal({
                             </p>
                           )}
                         </div>
-                        <span className="font-mono font-bold text-base text-foreground num shrink-0">
+                        <span className="font-semibold text-base text-foreground num shrink-0">
                           {settings.currency}
                           {fmtAmount(total)}
                         </span>
@@ -175,7 +163,7 @@ export function TabsModal({
                                   ? `${line.productName} — ${line.variantName}`
                                   : line.productName}
                               </span>
-                              <span className="font-mono num shrink-0">
+                              <span className="num shrink-0">
                                 {settings.currency}
                                 {fmtAmount(line.price * line.quantity)}
                               </span>
@@ -188,7 +176,7 @@ export function TabsModal({
                         <button
                           onClick={() => onAddRound(tab)}
                           disabled={cartCount === 0}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold border border-border text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-control text-xs font-semibold border border-border text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           <Plus size={12} />
                           {t('register.addRound')}
@@ -196,7 +184,7 @@ export function TabsModal({
                         <button
                           onClick={() => onSettle(tab)}
                           disabled={empty}
-                          className="settle-tab-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-foreground text-background disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                          className="settle-tab-btn flex-1 btn-primary"
                         >
                           <CreditCard size={12} />
                           {t('register.settleTab')}
@@ -205,7 +193,7 @@ export function TabsModal({
                           onClick={() => onDiscard(tab)}
                           aria-label={t('register.discardTab')}
                           title={t('register.discardTab')}
-                          className="p-2 rounded-lg text-muted-foreground hover:text-bad hover:bg-rose-500/10 transition-colors"
+                          className="icon-btn hover:text-bad hover:bg-bad/10"
                         >
                           <Trash2 size={13} />
                         </button>

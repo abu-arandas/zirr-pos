@@ -1,8 +1,8 @@
 export const receiptCfg = {
-  customerTitle: 'Customer Receipt',
+  customerTitle: 'Customer receipt',
   customerHint: 'Choose what prints on the customer receipt, and preview it live.',
-  kitchenTitle: 'Kitchen Ticket',
-  docTitle: 'POS Receipts',
+  kitchenTitle: 'Kitchen ticket',
+  docTitle: 'POS receipts',
   kitchenHint: 'Trim the kitchen ticket to what the line cooks need.',
   header: 'Header text',
   footer: 'Footer text',

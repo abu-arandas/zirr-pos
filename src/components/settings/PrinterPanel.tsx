@@ -58,17 +58,13 @@ export function PrinterPanel({
   // Also used outside the list: the OS-printer datalist and the auto-scan toggle.
   const { detectedPrinters, networkScanSupported } = discovery;
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
+    <div className="bg-card border border-border rounded-card p-5 shadow-2xs max-w-4xl mx-auto space-y-6">
       <ConnectedPrinters
         t={t}
         discovery={discovery}
         renderRowActions={(p) => (
           <>
-            {p.isDefault && (
-              <span className="text-xs uppercase font-semibold px-1.5 py-0.5 rounded border bg-secondary text-foreground border-border">
-                {t('settings.printerDefault')}
-              </span>
-            )}
+            {p.isDefault && <span className="badge">{t('settings.printerDefault')}</span>}
             {p.kind === 'network' && p.ipAddress && (
               <button
                 type="button"
@@ -92,17 +88,16 @@ export function PrinterPanel({
                   : t('settings.useThisPrinter')}
               </button>
             )}
-            <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="dot text-good" aria-hidden="true" />
           </>
         )}
         footer={
           networkScanSupported() ? (
-            <label className="mt-2.5 flex items-center gap-2 text-xs font-medium text-muted-foreground cursor-pointer">
+            <label className="label mt-2.5 flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={autoScanPrinters}
                 onChange={(e) => onAutoScanPrintersChange(e.target.checked)}
-                className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
               />
               {t('settings.autoScanPrinters')}
             </label>
@@ -111,9 +106,7 @@ export function PrinterPanel({
       />
 
       <div className="pt-2 border-t border-border">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono mb-3">
-          {t('settings.connectionType')}
-        </h3>
+        <h3 className="section-title mb-3">{t('settings.connectionType')}</h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {printerTypes.map((pt) => {
             const Icon = pt.icon;
@@ -129,9 +122,9 @@ export function PrinterPanel({
                     type: pt.id as PrinterConfig['type'],
                   })
                 }
-                className={`flex flex-col items-center justify-center p-3 rounded-lg border transition-all ${
+                className={`flex flex-col items-center justify-center p-3 rounded-control border transition-all ${
                   isSelected
-                    ? 'border-foreground bg-foreground text-background font-semibold shadow-2xs'
+                    ? 'chosen'
                     : 'border-border bg-secondary/30 hover:bg-secondary/60 text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -145,10 +138,7 @@ export function PrinterPanel({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label
-            htmlFor="set-paper-size"
-            className="block text-xs font-medium text-muted-foreground mb-1.5"
-          >
+          <label htmlFor="set-paper-size" className="label block mb-1.5">
             {t('settings.paperSize')}
           </label>
           <select
@@ -160,7 +150,7 @@ export function PrinterPanel({
                 paperSize: e.target.value as PrinterConfig['paperSize'],
               })
             }
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full"
           >
             <option value="58mm">58mm</option>
             <option value="80mm">80mm</option>
@@ -168,10 +158,7 @@ export function PrinterPanel({
         </div>
 
         <div>
-          <label
-            htmlFor="set-receipt-language"
-            className="block text-xs font-medium text-muted-foreground mb-1.5"
-          >
+          <label htmlFor="set-receipt-language" className="label block mb-1.5">
             {t('settings.receiptLanguage')}
           </label>
           <select
@@ -184,7 +171,7 @@ export function PrinterPanel({
                 receiptLanguage: e.target.value as NonNullable<PrinterConfig['receiptLanguage']>,
               })
             }
-            className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+            className="field w-full"
           >
             {RECEIPT_LANGUAGES.map((lang) => (
               <option key={lang} value={lang}>
@@ -206,10 +193,7 @@ export function PrinterPanel({
 
         {printerForm.type === 'network' && (
           <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
-            <label
-              htmlFor="set-ip-address"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-ip-address" className="label block mb-1.5">
               {t('settings.ipAddress')}
             </label>
             <input
@@ -219,16 +203,13 @@ export function PrinterPanel({
               placeholder="192.168.1.50"
               value={printerForm.ipAddress || ''}
               onChange={(e) => onPrinterFormChange({ ...printerForm, ipAddress: e.target.value })}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </motion.div>
         )}
         {printerForm.type === 'serial' && (
           <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
-            <label
-              htmlFor="set-baud-rate"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-baud-rate" className="label block mb-1.5">
               {t('settings.baudRate')}
             </label>
             <input
@@ -242,16 +223,13 @@ export function PrinterPanel({
                   baudRate: e.target.value ? parseInt(e.target.value, 10) : undefined,
                 })
               }
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground font-mono focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
           </motion.div>
         )}
         {(printerForm.type === 'windows' || printerForm.type === 'system') && (
           <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
-            <label
-              htmlFor="set-printer-name"
-              className="block text-xs font-medium text-muted-foreground mb-1.5"
-            >
+            <label htmlFor="set-printer-name" className="label block mb-1.5">
               {t('settings.printerName')}
             </label>
             <input
@@ -261,7 +239,7 @@ export function PrinterPanel({
               placeholder={t('settings.printerNamePlaceholder')}
               value={printerForm.printerName || ''}
               onChange={(e) => onPrinterFormChange({ ...printerForm, printerName: e.target.value })}
-              className="w-full bg-secondary/40 border border-border rounded-lg px-3 py-2 text-xs sm:text-sm text-foreground focus:outline-none focus:border-foreground/50 transition-colors"
+              className="field w-full"
             />
             <datalist id="os-printer-names">
               {detectedPrinters
@@ -283,30 +261,28 @@ export function PrinterPanel({
       )}
 
       <div className="space-y-2 pt-1">
-        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
           <input
             type="checkbox"
             checked={printerForm.showBarcode}
             onChange={(e) => onPrinterFormChange({ ...printerForm, showBarcode: e.target.checked })}
-            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.showBarcode')}</span>
         </label>
 
-        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+        <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
           <input
             type="checkbox"
             checked={printerForm.autoPrintOnCheckout}
             onChange={(e) =>
               onPrinterFormChange({ ...printerForm, autoPrintOnCheckout: e.target.checked })
             }
-            className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
           />
           <span className="text-xs font-medium text-foreground">{t('settings.autoPrint')}</span>
         </label>
 
         {kitchenEnabled && (
-          <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-lg cursor-pointer hover:bg-secondary/30 transition-colors">
+          <label className="flex items-center gap-3 p-3 bg-secondary/20 border border-border rounded-control cursor-pointer hover:bg-secondary/30 transition-colors">
             <input
               type="checkbox"
               checked={Boolean(printerForm.kitchenTicketOnCheckout)}
@@ -316,7 +292,6 @@ export function PrinterPanel({
                   kitchenTicketOnCheckout: e.target.checked,
                 })
               }
-              className="rounded border-border text-foreground focus:ring-foreground accent-foreground"
             />
             <span className="text-xs font-medium text-foreground">
               {t('settings.autoPrintKitchen')}
@@ -329,20 +304,11 @@ export function PrinterPanel({
         <p className="me-auto text-xs text-muted-foreground leading-relaxed">
           {t('settings.testPrintHint')}
         </p>
-        <button
-          id="test-print-btn"
-          type="button"
-          onClick={onTestPrint}
-          className="btn-secondary h-9 px-4 text-xs font-medium gap-1.5"
-        >
+        <button id="test-print-btn" type="button" onClick={onTestPrint} className="btn-secondary">
           <Printer size={15} />
           {t('settings.testPrint')}
         </button>
-        <button
-          id="save-printer-btn"
-          onClick={onSavePrinter}
-          className="btn-primary h-9 px-4 text-xs font-medium gap-1.5"
-        >
+        <button id="save-printer-btn" onClick={onSavePrinter} className="btn-primary">
           <Save size={15} />
           {t('settings.savePrinter')}
         </button>
@@ -350,7 +316,7 @@ export function PrinterPanel({
 
       {/* Customer receipt layout */}
       <div className="pt-5 border-t border-border">
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono flex items-center gap-1.5 mb-1">
+        <h3 className="section-title flex items-center gap-1.5 mb-1">
           <Receipt size={14} className="text-muted-foreground" />
           {t('receiptCfg.customerTitle')}
         </h3>

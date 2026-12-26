@@ -26,10 +26,10 @@ export const ChartTooltip = ({
   const { amount: fmtAmount } = useMoney();
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-card/95 backdrop-blur-md border border-border rounded-xl p-3 shadow-lg">
+    <div className="bg-card/95 backdrop-blur-md border border-border rounded-card p-3 shadow-lg">
       <p className="text-foreground font-semibold text-xs mb-1.5">{label}</p>
       {payload.map((entry, index) => (
-        <div key={index} className="flex items-center gap-2 text-xs font-mono mt-1">
+        <div key={index} className="flex items-center gap-2 text-xs mt-1">
           <span
             className="swatch size-2 rounded-full"
             style={{ '--swatch-color': entry.color } as CSSProperties}

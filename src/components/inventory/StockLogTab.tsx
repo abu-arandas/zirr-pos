@@ -19,12 +19,12 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex-1 border border-border rounded-xl bg-card shadow-2xs overflow-hidden flex flex-col"
+      className="flex-1 border border-border rounded-card bg-card shadow-2xs overflow-hidden flex flex-col"
     >
       <div className="flex-1 overflow-y-auto">
         <table className="w-full text-start border-collapse">
           <thead>
-            <tr className="bg-muted/50 text-muted-foreground text-xs font-medium uppercase tracking-wider font-mono border-b border-border sticky top-0 z-10 backdrop-blur-sm">
+            <tr className="label bg-muted/50 border-b border-border sticky top-0 z-10 backdrop-blur-sm">
               <th className="py-3 px-4 text-start">{t('inventory.logWhen')}</th>
               <th className="py-3 px-4 text-start">{t('inventory.productDetails')}</th>
               <th className="py-3 px-4 text-center">{t('inventory.logReason')}</th>
@@ -39,14 +39,14 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
                 <td colSpan={6}>
                   <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
                     <Layers size={40} className="opacity-20" />
-                    <p className="font-mono text-xs">{t('inventory.noAdjustments')}</p>
+                    <p className="text-xs">{t('inventory.noAdjustments')}</p>
                   </div>
                 </td>
               </tr>
             ) : (
               adjustments.map((a) => (
                 <tr key={a.id} className="hover:bg-muted/40 transition-colors">
-                  <td className="py-3 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                  <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
                     {showDateTime(a.createdAt)}
                   </td>
                   <td className="py-3 px-4">
@@ -54,7 +54,7 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
                       {a.variantName ? `${a.productName} — ${a.variantName}` : a.productName}
                     </span>
                     {a.supplierName && (
-                      <span className="text-xs text-muted-foreground font-mono mt-0.5 flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
                         <Truck size={12} /> {a.supplierName}
                       </span>
                     )}
@@ -63,24 +63,24 @@ export function InventoryStockLogTab({ t, adjustments }: InventoryStockLogTabPro
                     <span
                       className={`badge ${
                         a.reason === 'received'
-                          ? 'badge-emerald'
+                          ? 'badge-good'
                           : a.reason === 'waste'
-                            ? 'badge-rose'
+                            ? 'badge-bad'
                             : a.reason === 'correction'
-                              ? 'badge-amber'
-                              : 'badge-slate'
+                              ? 'badge-warn'
+                              : ''
                       }`}
                     >
                       {t(`inventory.reason_${a.reason}`, a.reason)}
                     </span>
                   </td>
                   <td
-                    className={`py-3 px-4 text-end font-mono font-semibold text-sm ${a.delta >= 0 ? 'text-good' : 'text-bad'}`}
+                    className={`py-3 px-4 text-end font-semibold text-sm ${a.delta >= 0 ? 'text-good' : 'text-bad'}`}
                   >
                     {a.delta >= 0 ? '+' : ''}
                     {a.delta}
                   </td>
-                  <td className="py-3 px-4 text-end font-mono font-medium text-muted-foreground text-sm">
+                  <td className="py-3 px-4 text-end font-medium text-muted-foreground text-sm">
                     {a.newStock}
                   </td>
                   <td className="py-3 px-4 text-muted-foreground text-xs">

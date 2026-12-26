@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import { ModalShell } from '../shared/ModalShell';
 import { ModalFooter } from '../shared/ModalFooter';
 import type { TFunction } from 'i18next';
-import { ClipboardList, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Product, StoreSettings, Supplier } from '../../types';
 import { availableStock, variantLabel } from '../../lib/variants';
 
@@ -59,20 +59,16 @@ export function PurchaseOrderFormModal({
     <ModalShell
       modalRef={modalRef}
       titleId="po-form-title"
-      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
+      className="max-w-2xl w-full flex flex-col max-h-[90vh] overflow-hidden rounded-window border border-border bg-card shadow-lg"
     >
       <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between">
-        <h3
-          id="po-form-title"
-          className="font-semibold text-foreground text-base flex items-center gap-2.5"
-        >
-          <ClipboardList size={18} className="text-muted-foreground" />{' '}
+        <h3 id="po-form-title" className="page-title">
           {t('inventory.newPurchaseOrder')}
         </h3>
         <button
           onClick={onClose}
           aria-label={t('inventory.cancel')}
-          className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
+          className="icon-btn hover:text-foreground hover:bg-secondary"
         >
           <X size={16} />
         </button>
@@ -81,17 +77,14 @@ export function PurchaseOrderFormModal({
       <div className="p-6 space-y-5 overflow-y-auto flex-1">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label
-              htmlFor="po-supplier-select"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="po-supplier-select" className="label block mb-1.5">
               {t('inventory.poSupplier')}
             </label>
             <select
               id="po-supplier-select"
               value={poSupplierId}
               onChange={(e) => onSupplierIdChange(e.target.value)}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground"
+              className="field w-full"
             >
               <option value="">{t('inventory.poNoSupplier')}</option>
               {suppliers.map((s) => (
@@ -102,10 +95,7 @@ export function PurchaseOrderFormModal({
             </select>
           </div>
           <div>
-            <label
-              htmlFor="po-note-input"
-              className="text-xs font-medium text-muted-foreground block mb-1.5"
-            >
+            <label htmlFor="po-note-input" className="label block mb-1.5">
               {t('inventory.poNote')}
             </label>
             <input
@@ -114,7 +104,7 @@ export function PurchaseOrderFormModal({
               value={poNote}
               onChange={(e) => onNoteChange(e.target.value)}
               placeholder={t('inventory.noteOptional')}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground placeholder:text-muted-foreground"
+              className="field w-full"
             />
           </div>
         </div>
@@ -129,7 +119,7 @@ export function PurchaseOrderFormModal({
                   value={lineRow.productId}
                   onChange={(e) => onLineChange(idx, { productId: e.target.value, variantId: '' })}
                   aria-label={t('inventory.products')}
-                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground min-w-40"
+                  className="field flex-1 min-w-40"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -142,7 +132,7 @@ export function PurchaseOrderFormModal({
                     value={lineRow.variantId ?? ''}
                     onChange={(e) => onLineChange(idx, { variantId: e.target.value })}
                     aria-label={t('inventory.variant')}
-                    className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-foreground min-w-32"
+                    className="field flex-1 min-w-32"
                   >
                     <option value="">{t('inventory.variantRequired')}</option>
                     {lineVariants.map((variant) => (
@@ -163,12 +153,10 @@ export function PurchaseOrderFormModal({
                   onChange={(e) => onLineChange(idx, { quantity: e.target.value })}
                   aria-label={t('inventory.poQty')}
                   placeholder={t('inventory.poQty')}
-                  className="w-20 bg-background border border-border rounded-lg px-2.5 py-2 text-sm text-foreground font-mono text-center focus:outline-none focus:border-foreground"
+                  className="field w-20 text-center"
                 />
-                <div className="w-28 flex items-center bg-background border border-border rounded-lg overflow-hidden focus-within:border-foreground">
-                  <span className="ps-2 text-muted-foreground font-mono text-xs">
-                    {settings.currency}
-                  </span>
+                <div className="field w-28 flex items-center overflow-hidden p-0">
+                  <span className="ps-2 text-muted-foreground text-xs">{settings.currency}</span>
                   <input
                     type="number"
                     min="0"
@@ -177,33 +165,28 @@ export function PurchaseOrderFormModal({
                     onChange={(e) => onLineChange(idx, { unitCost: e.target.value })}
                     aria-label={t('inventory.poUnitCost')}
                     placeholder={fmtAmount(0)}
-                    className="w-full bg-transparent p-2 text-sm text-foreground font-mono focus:outline-none"
+                    className="w-full bg-transparent p-2 text-sm text-foreground focus:outline-none"
                   />
                 </div>
                 <button
                   onClick={() => onRemoveLine(idx)}
                   disabled={poLines.length <= 1}
                   aria-label={t('inventory.poRemoveLine')}
-                  className="size-8 inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg disabled:opacity-20 transition-colors shrink-0"
+                  className="icon-btn hover:text-bad hover:bg-bad/10 disabled:opacity-20"
                 >
                   <X size={14} />
                 </button>
               </div>
             );
           })}
-          <button
-            onClick={onAddLine}
-            className="btn-secondary text-xs h-8 px-3 rounded-lg inline-flex items-center gap-1.5"
-          >
+          <button onClick={onAddLine} className="btn-secondary">
             + {t('inventory.poAddLine')}
           </button>
         </div>
 
         <div className="flex justify-between items-center pt-4 border-t border-border text-sm">
-          <span className="text-muted-foreground font-medium text-xs uppercase tracking-wider">
-            {t('inventory.poTotalCost')}
-          </span>
-          <span className="font-mono font-semibold text-foreground text-base">
+          <span className="label">{t('inventory.poTotalCost')}</span>
+          <span className="font-semibold text-foreground text-base">
             {settings.currency}
             {fmtAmount(
               poLines.reduce(

@@ -29,29 +29,22 @@ export function UsersPanel({
     cashier: t('settings.roleCashier'),
   };
   const roleStyle: Record<UserAccount['role'], string> = {
-    admin:
-      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-foreground/10 text-foreground border-foreground/20',
-    manager:
-      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-amber-500/10 text-warn border-amber-500/20',
-    cashier:
-      'text-xs uppercase font-semibold px-2 py-0.5 rounded border bg-secondary text-muted-foreground border-border',
+    admin: 'badge badge-primary',
+    manager: 'badge badge-warn',
+    cashier: 'badge',
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-2xs max-w-4xl mx-auto">
+    <div className="bg-card border border-border rounded-card overflow-hidden shadow-2xs max-w-4xl mx-auto">
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-xs sm:text-sm text-foreground flex items-center gap-2">
+          <h3 className="section-title flex items-center gap-2">
             <Users size={16} className="text-muted-foreground" />
             {t('settings.staffAccounts')}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">{t('settings.manageStaff')}</p>
         </div>
-        <button
-          id="add-user-btn"
-          onClick={onAddUser}
-          className="btn-primary h-9 px-3 text-xs font-medium gap-1.5"
-        >
+        <button id="add-user-btn" onClick={onAddUser} className="btn-primary">
           <UserPlus size={14} />
           {t('settings.addUser')}
         </button>
@@ -64,7 +57,7 @@ export function UsersPanel({
             className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-secondary/20 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0 text-foreground font-mono font-semibold text-xs">
+              <div className="size-9 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0 text-foreground font-semibold text-xs">
                 {u.name.substring(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -73,16 +66,12 @@ export function UsersPanel({
                     {u.name}
                   </span>
                   {currentUser?.id === u.id && (
-                    <span className="text-xs uppercase font-semibold text-foreground bg-foreground/10 px-1.5 py-px rounded border border-foreground/20">
-                      {t('settings.youBadge')}
-                    </span>
+                    <span className="badge">{t('settings.youBadge')}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-1">
                   <span className={roleStyle[u.role]}>{roleLabel[u.role]}</span>
-                  <span
-                    className={`text-xs font-mono uppercase ${u.active ? 'text-good' : 'text-muted-foreground'}`}
-                  >
+                  <span className={`text-xs ${u.active ? 'text-good' : 'text-muted-foreground'}`}>
                     {u.active ? t('settings.statusActive') : t('settings.statusInactive')}
                   </span>
                 </div>
@@ -92,7 +81,7 @@ export function UsersPanel({
               <button
                 onClick={() => onEditUser(u)}
                 aria-label={t('settings.editUser')}
-                className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-secondary"
               >
                 <Edit2 size={13} />
               </button>
@@ -100,7 +89,7 @@ export function UsersPanel({
                 id={`del-user-${u.id}`}
                 onClick={() => onRemoveUser(u)}
                 aria-label={t('settings.deleteUser')}
-                className="size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                className="icon-btn hover:text-bad hover:bg-bad/10"
               >
                 <Trash2 size={13} />
               </button>

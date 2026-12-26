@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { History as HistoryIcon, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { SaleTransaction } from '../types';
@@ -158,22 +158,15 @@ export default function History() {
         className="flex-1 flex flex-col min-w-0 pe-6 overflow-hidden"
       >
         <div id="history-header" className="mb-5 shrink-0 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-secondary/80 border border-border flex items-center justify-center text-foreground shrink-0">
-              <HistoryIcon size={20} />
-            </div>
-            <div>
-              <h2 className="font-sans font-semibold tracking-tight text-foreground text-xl">
-                {t('history.transactionLogs')}
-              </h2>
-              <p className="text-muted-foreground text-xs mt-0.5">{t('history.auditPastOrders')}</p>
-            </div>
+          <div>
+            <h2 className="page-title">{t('history.transactionLogs')}</h2>
+            <p className="text-muted-foreground text-xs mt-0.5">{t('history.auditPastOrders')}</p>
           </div>
           <button
             id="export-csv-btn"
             onClick={exportCsv}
             disabled={filteredTransactions.length === 0}
-            className="btn-secondary text-xs h-9 px-3 rounded-xl flex items-center gap-1.5 disabled:opacity-40"
+            className="btn-secondary"
           >
             <Download size={13} /> {t('history.exportCsv')}
           </button>
