@@ -6,7 +6,8 @@
 //   * the same loyalty points cannot be spent twice;
 //   * a refund comes out of the shift that paid it, and a closed shift never changes;
 //   * a sale that is brought back is the same sale, at today's prices and stock;
-//   * Undo puts back exactly what was taken off, and never more than there is.
+//   * Undo puts back exactly what was taken off, and never more than there is;
+//   * cash is read the way it was keyed in, and Exact always pays the bill without change.
 //
 // Run from the project root:   node scripts/check_money.mjs
 //
@@ -54,9 +55,11 @@ before(async () => {
     'components/register/openSale',
     'components/register/restoreSale',
     'components/register/useRegisterCart',
+    'lib/cashPad',
     'lib/checkout',
     'lib/money',
     'lib/payments',
+    'lib/pricing',
     'lib/refunds',
     'lib/shiftReport',
     'lib/tabs',
@@ -473,4 +476,73 @@ test('an emptied register keeps nothing', () => {
   openSale();
   openSale({ items: [], customerId: null, discountType: 'none', discountInput: '' });
   assert.equal(app.useSaleStore.getState().sale, null);
+});
+
+test('the number pad builds the amount that was pressed', () => {
+  const { pressPadKey } = app;
+  const press = (keys, digits = 3) =>
+    keys.reduce((amount, key) => pressPadKey(amount, key, digits), '');
+  assert.equal(press(['5', '.', '7', '5', '0']), '5.750');
+  assert.equal(
+    press(['5', '.', '7', '5', '0', '9']),
+    '5.750',
+    'a fourth decimal has nowhere to go',
+  );
+  assert.equal(press(['.', '5']), '0.5');
+  assert.equal(press(['0', '0', '5']), '5');
+  assert.equal(press(['5', '.', '.', '2']), '5.2');
+  assert.equal(press(['1', '2', 'back']), '1');
+  assert.equal(press(['back']), '');
+  assert.equal(press(['5', '.', '2'], 0), '52', 'a currency without small change has no point');
+  assert.equal(press([...'123456789']), '12345678', 'a stray scan cannot become a fortune');
+});
+
+test('cash is read from any keyboard', () => {
+  const { cleanAmount } = app;
+  assert.equal(cleanAmount('٢٥٫٥', 3), '25.5');
+  assert.equal(cleanAmount('۲۵', 3), '25');
+  assert.equal(cleanAmount('10,5', 3), '10.5');
+  assert.equal(cleanAmount('-10', 3), '10');
+  assert.equal(cleanAmount('JOD 10.250', 3), '10.250');
+  assert.equal(cleanAmount('abc', 3), '');
+});
+
+test('the notes offered always cover the bill', () => {
+  const { likelyNotes } = app;
+  assert.deepEqual(likelyNotes(5.8, 3), [6, 10, 20, 50, 100]);
+  assert.deepEqual(likelyNotes(0.75, 3), [1, 5, 10, 20, 50]);
+  assert.deepEqual(likelyNotes(20, 3), [50, 100]);
+  assert.deepEqual(likelyNotes(15_750, 0), [16_000, 20_000, 50_000, 100_000]);
+  assert.deepEqual(likelyNotes(0, 3), []);
+  for (let i = 0; i < 2_000; i += 1) {
+    const digits = i % 4;
+    const total = Number((Math.random() * 10 ** (i % 6)).toFixed(digits));
+    const notes = likelyNotes(total, digits);
+    assert.ok(notes.length <= 5, `${total}: ${notes}`);
+    assert.ok(
+      notes.every((note, at) => note > (at === 0 ? total : notes[at - 1])),
+      `${total}: ${notes}`,
+    );
+  }
+});
+
+test('Exact pays the bill to the last fil, without change', () => {
+  for (let i = 0; i < 500; i += 1) {
+    const price = 1 + Math.floor(Math.random() * 30_000);
+    const request = checkout({
+      cartItems: [{ ...coffee, price: price / 1000, quantity: 1 + (i % 4) }],
+      settings: settingsFor('JOD', { taxRate: 16 }),
+    });
+    const { totalAmount } = app.calculateOrderTotals(
+      request.cartItems,
+      request.discountType,
+      request.discountValue,
+      request.settings,
+    );
+    const cashPaidText = app.formatAmount(totalAmount, app.currencyDigits(request.settings));
+    const result = app.buildSaleTransaction({ ...request, cashPaidText });
+    assert.ok(result.success, `${cashPaidText}: ${result.error}`);
+    assert.equal(result.transaction.cashChange, 0);
+    assert.equal(result.transaction.cashPaid, result.transaction.total);
+  }
 });

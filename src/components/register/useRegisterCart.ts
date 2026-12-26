@@ -14,7 +14,6 @@ import { useAuthStore } from '../../stores/authStore';
 import { useSaleStore } from '../../stores/saleStore';
 import { snapshotCart } from './restoreSale';
 
-import { useMoney } from '../../lib/useMoney';
 export type RegisterDiscountType = 'none' | 'percentage' | 'fixed' | 'loyalty';
 
 export interface RegisterCartLine {
@@ -115,8 +114,6 @@ export interface RegisterCartResult {
   discountAmount: number;
   taxAmount: number;
   totalAmount: number;
-  cashSuggestions: number[];
-  cashChangeDue(cashPaidText: string): number;
   addToCart(product: Product, variant?: ProductVariant, modifiers?: SelectedModifier[]): void;
   updateCartQty(key: string, delta: number): void;
   removeFromCart(key: string): void;
@@ -139,11 +136,8 @@ export interface RegisterCartResult {
  */
 export function useRegisterCart(
   settings: StoreSettings,
-  settlingTotal: number | undefined,
   start: RegisterCartStart,
 ): RegisterCartResult {
-  const { round: roundAmt } = useMoney();
-
   const [cart, setCart] = useState<RegisterCartLine[]>(start.cart);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(start.customerId);
   const [discountType, setDiscountType] = useState<RegisterDiscountType>(start.discountType);
@@ -195,38 +189,6 @@ export function useRegisterCart(
   const { subtotal, discountAmount, taxAmount, totalAmount } = useMemo(
     () => calculateOrderTotals(cartItems, discountType, discountValue, settings),
     [cartItems, discountType, discountValue, settings],
-  );
-
-  // What a payment has to cover: the bill of the tab being settled when there is
-  // one, otherwise the cart. The cash helpers below must follow it — the cart can
-  // already hold the next table's order while a tab is being paid.
-  const payableAmount = settlingTotal ?? totalAmount;
-
-  const cashSuggestions = useMemo(() => {
-    if (payableAmount <= 0) return [];
-    const exact = payableAmount;
-    const next5 = Math.ceil(exact / 5) * 5;
-    const next10 = Math.ceil(exact / 10) * 10;
-    const next20 = Math.ceil(exact / 20) * 20;
-    const next50 = Math.ceil(exact / 50) * 50;
-    const options = new Set<number>([roundAmt(exact)]);
-    if (next5 > exact) options.add(next5);
-    if (next10 > exact && next10 !== next5) options.add(next10);
-    if (next20 > exact && next20 !== next10) options.add(next20);
-    if (next50 > exact && next50 !== next20) options.add(next50);
-    options.add(100);
-    return Array.from(options)
-      .filter((option) => option >= exact)
-      .slice(0, 5);
-  }, [payableAmount, roundAmt]);
-
-  const cashChangeDue = useCallback(
-    (cashPaidText: string) => {
-      const paid = parseFloat(cashPaidText) || 0;
-      if (paid < payableAmount) return 0;
-      return roundAmt(paid - payableAmount);
-    },
-    [payableAmount, roundAmt],
   );
 
   const addToCart = useCallback(
@@ -348,8 +310,6 @@ export function useRegisterCart(
     discountAmount,
     taxAmount,
     totalAmount,
-    cashSuggestions,
-    cashChangeDue,
     addToCart,
     updateCartQty,
     removeFromCart,

@@ -73,7 +73,7 @@ export const history = {
   paymentFilter: 'Payment:',
   each: 'each',
   standardPrintBlocked:
-    'Standard Print Blocked: Please allow popups for direct hardware system receipts formatting!',
+    'The browser blocked the print window. Allow pop-ups for this page, then print again.',
   storeLogo: 'Store logo',
   colItem: 'Item',
   colQty: 'Qty',

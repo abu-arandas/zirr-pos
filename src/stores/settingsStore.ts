@@ -8,6 +8,7 @@ import {
   ReceiptEmailTemplate,
   KitchenStation,
   ReceiptLayout,
+  DirectPaymentMethod,
 } from '../types';
 import { idbStorage } from '../lib/idbStorage';
 import { DEFAULT_EMAIL_TEMPLATE } from '../lib/emailTemplate';
@@ -49,6 +50,10 @@ interface SettingsState {
   // a sound faster than a toast — but a quiet room wants it off, and it is a
   // per-terminal preference like the printer, not an account setting.
   soundEffects: boolean;
+  // How the last sale on this terminal was paid, and so how the payment window
+  // opens on the next one: a counter that takes cash all day should not have to
+  // say so every time.
+  lastPaymentMethod: DirectPaymentMethod;
   // This terminal's store id for multi-store cloud scoping (see
   // src/db/multi-store-schema.sql). Empty = single-store mode: sync behaves exactly
   // as before (no store_id stamped or filtered).
@@ -80,6 +85,7 @@ interface SettingsState {
   setAutoScanPrinters: (on: boolean) => void;
   setShowProductImages: (on: boolean) => void;
   setSoundEffects: (on: boolean) => void;
+  setLastPaymentMethod: (method: DirectPaymentMethod) => void;
   setStoreId: (storeId: string) => void;
   setCloudAdoptedFor: (url: string) => void;
   setDarkMode: (darkMode: boolean) => void;
@@ -176,6 +182,7 @@ export const useSettingsStore = create<SettingsState>()(
       autoScanPrinters: true,
       showProductImages: false,
       soundEffects: true,
+      lastPaymentMethod: 'card',
       storeId: '',
       cloudAdoptedFor: '',
       // Dark-first: the whole UI is designed for a dark canvas. New terminals
@@ -197,6 +204,7 @@ export const useSettingsStore = create<SettingsState>()(
       setAutoScanPrinters: (autoScanPrinters) => set({ autoScanPrinters }),
       setShowProductImages: (showProductImages) => set({ showProductImages }),
       setSoundEffects: (soundEffects) => set({ soundEffects }),
+      setLastPaymentMethod: (lastPaymentMethod) => set({ lastPaymentMethod }),
       setStoreId: (storeId) => set({ storeId }),
       setCloudAdoptedFor: (cloudAdoptedFor) => set({ cloudAdoptedFor }),
       setDarkMode: (darkMode) => {

@@ -7,6 +7,7 @@ import { safeImageUrl } from '../../lib/imageUrl';
 import { useMoney } from '../../lib/useMoney';
 import { showDate, showDateTime } from '../../lib/formatDate';
 import { receiptFooter } from '../../lib/printing/receiptFormat';
+import { PrintFailedNote } from '../PrintFailedNote';
 export interface TransactionDetailPanelProps {
   transaction: SaleTransaction;
   settings: StoreSettings;
@@ -14,6 +15,9 @@ export interface TransactionDetailPanelProps {
   onClose: () => void;
   onPrint: (tx: SaleTransaction) => void;
   onRefund: (tx: SaleTransaction) => void;
+  /** Why this receipt did not print, while nobody has dealt with it. */
+  printFailure: string | null;
+  onDismissFailure: () => void;
 }
 
 /**
@@ -28,6 +32,8 @@ export function TransactionDetailPanel({
   onClose,
   onPrint,
   onRefund,
+  printFailure,
+  onDismissFailure,
 }: TransactionDetailPanelProps) {
   const { amount: fmtAmount } = useMoney();
 
@@ -188,6 +194,15 @@ export function TransactionDetailPanel({
           </div>
         </div>
       </div>
+
+      {printFailure && (
+        <PrintFailedNote
+          message={printFailure}
+          onPrintAgain={() => onPrint(transaction)}
+          onDismiss={onDismissFailure}
+          className="mx-4 my-3"
+        />
+      )}
 
       <div className="p-4 bg-card border-t border-border flex gap-2">
         <button

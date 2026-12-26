@@ -71,8 +71,10 @@ function SyncBadge() {
   // "Offline · 12" tells them twelve sales are sitting on this machine and
   // nowhere else, which is the fact that decides whether they keep trading,
   // call someone, or think twice before closing the drawer.
-  const label =
-    pending > 0 ? `${t(`sidebar.sync_${state}`)} · ${pending}` : t(`sidebar.sync_${state}`);
+  //
+  // The count keeps its dot: on the narrow rail the two may go to a line of their own.
+  const word = t(`sidebar.sync_${state}`);
+  const label = pending > 0 ? `${word} ·\u00a0${pending}` : word;
 
   return (
     <span

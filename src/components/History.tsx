@@ -6,9 +6,11 @@ import { SaleTransaction } from '../types';
 import { useTransactionStore } from '../stores/transactionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAuthStore } from '../stores/authStore';
+import { usePrintFailureStore } from '../stores/printFailureStore';
 import { commitRefund } from '../services';
 import { printTransactions } from '../lib/printing/print';
-import { printReceipt, HardwarePrintOutcome } from '../lib/printing/hardwarePrint';
+import { printReceipt } from '../lib/printing/hardwarePrint';
+import { printFailureMessage } from '../lib/printing/outcomeMessage';
 import { notify } from '../lib/utils/ui';
 import { localDateKey } from '../lib/utils/dates';
 import { toCsv, downloadCsv, transactionsToCsvRows } from '../lib/csv';
@@ -40,6 +42,13 @@ export default function History() {
   const [selectedTxIds, setSelectedTxIds] = useState<string[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [refundModalTx, setRefundModalTx] = useState<SaleTransaction | null>(null);
+  // Shared with the register, so a receipt that failed there is said on its sale here, and the other way round.
+  const printFailure = usePrintFailureStore((s) => s.failure);
+  const {
+    report: reportPrintFailure,
+    printed: reportPrinted,
+    clear: clearPrintFailure,
+  } = usePrintFailureStore.getState();
 
   const canDelete = currentUser?.role === 'admin' || currentUser?.role === 'manager';
 
@@ -75,16 +84,13 @@ export default function History() {
     setRefundModalTx(null);
   };
 
-  const notifyPrint = (outcome: HardwarePrintOutcome) => {
-    if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
-    else if (outcome === 'unsupported')
-      notify(t('print.unsupported', { type: printerConfig.type.toUpperCase() }));
-    else if (outcome === 'no-device') notify(t('print.noDevice'));
-    else if (outcome === 'error') notify(t('print.error'));
-  };
-
-  const handlePrintReceipt = async (tx: SaleTransaction) => {
-    notifyPrint(await printReceipt(tx, settings, printerConfig, false, receiptLayout));
+  /** Prints one receipt, keeps account of whether it came out, and returns what to say when it did not. */
+  const printOne = async (tx: SaleTransaction): Promise<string | null> => {
+    const outcome = await printReceipt(tx, settings, printerConfig, false, receiptLayout);
+    const message = printFailureMessage(outcome, printerConfig.type, t);
+    if (message) reportPrintFailure(tx, 'receipt', message);
+    else reportPrinted(tx.id, 'receipt');
+    return message;
   };
 
   const handleToggleSelectAll = (checked: boolean) => {
@@ -115,15 +121,16 @@ export default function History() {
     const txsToPrint = transactions.filter((tx) => selectedTxIds.includes(tx.id));
     if (printerConfig.type === 'system') {
       const outcome = printTransactions(txsToPrint, settings, printerConfig, receiptLayout);
-      if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
+      if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'), 'error');
+      else txsToPrint.forEach((tx) => reportPrinted(tx.id, 'receipt'));
       return;
     }
     // Sequential on purpose: one printer, and a failure stops the run rather
     // than firing the rest of the batch at a device that is already unhappy.
     for (const tx of txsToPrint) {
-      const outcome = await printReceipt(tx, settings, printerConfig, false, receiptLayout);
-      if (outcome !== 'printed') {
-        notifyPrint(outcome);
+      const message = await printOne(tx);
+      if (message) {
+        notify(message, 'error');
         break;
       }
     }
@@ -202,8 +209,15 @@ export default function History() {
             settings={settings}
             receiptLayout={receiptLayout}
             onClose={() => setSelectedTxId(null)}
-            onPrint={handlePrintReceipt}
+            onPrint={(tx) => void printOne(tx)}
             onRefund={setRefundModalTx}
+            printFailure={
+              printFailure?.sale.id === activeTransaction.id &&
+              printFailure.printouts.includes('receipt')
+                ? printFailure.message
+                : null
+            }
+            onDismissFailure={clearPrintFailure}
           />
         )}
       </AnimatePresence>

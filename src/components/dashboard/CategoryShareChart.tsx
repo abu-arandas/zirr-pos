@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
+import { useMoney } from '../../lib/useMoney';
 import { ChartTooltip } from './ChartTooltip';
 import {
   barCategoryAxis,
@@ -28,6 +29,7 @@ export interface CategoryShareChartProps {
 /** Revenue per category over the range, with a legend of every row. */
 export function CategoryShareChart({ data, currency }: CategoryShareChartProps) {
   const { t } = useTranslation();
+  const { amount: fmtAmount } = useMoney();
 
   return (
     <motion.div
@@ -73,7 +75,7 @@ export function CategoryShareChart({ data, currency }: CategoryShareChartProps) 
               <span className="text-xs text-muted-foreground truncate max-w-24">{item.name}</span>
               <span className="text-xs font-semibold text-foreground font-mono">
                 {currency}
-                {item.value.toFixed(0)}
+                {fmtAmount(item.value)}
               </span>
             </div>
           </div>

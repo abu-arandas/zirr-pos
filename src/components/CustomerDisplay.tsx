@@ -92,6 +92,15 @@ export function CustomerDisplay() {
     return unsubscribe;
   }, []);
 
+  // The till keeps a finished sale up until the next one begins. The customer has read their change long
+  // before that, so the display goes back to its welcome by itself.
+  const thankedFor = cfdData.status === 'completed' ? cfdData.orderNumber : undefined;
+  useEffect(() => {
+    if (!thankedFor) return;
+    const timer = setTimeout(() => setCfdData((shown) => ({ ...shown, status: 'idle' })), 20_000);
+    return () => clearTimeout(timer);
+  }, [thankedFor]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});

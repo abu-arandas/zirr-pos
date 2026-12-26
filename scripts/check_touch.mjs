@@ -1,10 +1,13 @@
-/* global document, getComputedStyle, NodeFilter -- the functions given to run() work inside the page */
+/* global document, getComputedStyle, KeyboardEvent, NodeFilter -- the functions given to run() work inside the page */
 // Opens the app on a sample shop and measures every screen as a cashier meets it, on the smallest till it
 // supports, in Arabic and English, light and dark:
 //
 //   * everything that can be pressed is at least 44 x 44 pixels;
 //   * no text is under 12 pixels;
 //   * text stands out from what is behind it by at least 4.5 to 1.
+//
+// On the way it pays, and checks that an exact cash sale takes three taps, that the next item begins the next
+// sale, and that leaving a table's bill with Escape does not put it on the next customer.
 //
 // Run from the project root:   npm run check:touch
 // On Linux without a screen:   xvfb-run -a npm run check:touch
@@ -52,11 +55,20 @@ const literal = (value) =>
     (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
 
+const DIALOG = '[role=dialog], [role=alertdialog]';
+const PAYMENT = '#payment-modal';
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Fills the stores with a small café: products low and out of stock, open tables, tickets, sales, a shift. */
 async function seed(language, theme) {
-  const load = (name) => import(/* @vite-ignore */ `/src/stores/${name}.ts`);
+  const load = async (name) => {
+    const module = await import(/* @vite-ignore */ `/src/stores/${name}.ts`);
+    // What a store finds on disk replaces what was put in it before, so nothing goes in until it has looked.
+    const store = Object.values(module).find((value) => value?.persist);
+    while (!store.persist.hasHydrated()) await new Promise((resolve) => setTimeout(resolve, 20));
+    return module;
+  };
   const { useSettingsStore } = await load('settingsStore');
   const { useProductStore } = await load('productStore');
   const { useCustomerStore } = await load('customerStore');
@@ -76,6 +88,8 @@ async function seed(language, theme) {
     onboardingComplete: true,
     businessProfile: legacyProfile(),
     settings: { ...settings.settings, taxRate: 16, loyaltyPointValue: 0.01 },
+    // A printer without an address, so that a sale ends the way it does when the receipt fails to print.
+    printerConfig: { ...settings.printerConfig, type: 'network', ipAddress: '' },
   });
   const products = [
     ['Espresso', 1.5, 40],
@@ -301,9 +315,11 @@ async function inspect(url, language, theme) {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     }, selector);
-  const click = async (selector) => {
+  /** Presses something and waits for what it opens, if it opens anything. */
+  const click = async (selector, opens = 'body') => {
     await appears(selector);
     await run((s) => document.querySelector(s).click(), selector);
+    await appears(opens);
     await run(settle);
   };
   const open = async (screen) => {
@@ -312,8 +328,15 @@ async function inspect(url, language, theme) {
     await run(settle);
   };
 
+  const textOf = (selector) => run((s) => document.querySelector(s)?.textContent ?? null, selector);
+  const isPressed = (selector) =>
+    run((s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', selector);
+
   let views = 0;
   const problems = [];
+  const expect = (holds, rule) => {
+    if (!holds) throw new Error(`${language} ${theme}: ${rule}`);
+  };
   const look = async (name) => {
     views += 1;
     let found = await run(measure);
@@ -352,18 +375,46 @@ async function inspect(url, language, theme) {
   await click('#cart-promos-box button');
   await look('adding a discount');
   await click('#cart-promos-box button:last-child');
-  await click('#hold-order-btn');
+  await click('#hold-order-btn', DIALOG);
   await look('naming a parked order');
   await click('[role=dialog] .btn-primary, [role=alertdialog] .btn-primary');
-  await click('#open-held-orders-btn');
+  await click('#open-held-orders-btn', DIALOG);
   await look('parked orders');
   await click('[role=dialog] .btn-primary');
   await click('#cart-items-container .icon-btn.ms-auto');
   await look('a line just removed');
   await click('#undo-remove-btn');
-  await click('#cart-section .btn-main');
-  await click('.pay-method-btn + .pay-method-btn');
+
+  await click('#open-tabs-btn', DIALOG);
+  await look('open tabs');
+  await click('.settle-tab-btn', PAYMENT);
+  await look("paying a table's bill");
+  const tabBill = await textOf('#amount-to-pay');
+  await run(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+  await run(settle);
+  await click('#cart-section .btn-main', PAYMENT);
+  expect(
+    (await textOf('#amount-to-pay')) !== tabBill,
+    "after Escape the next checkout still asks for the table's bill",
+  );
+  await click('#split-toggle-btn');
+  await look('splitting a payment');
+  await click('#pay-method-cash');
   await look('paying in cash');
+  await click('.pad-key');
+  await look('too little cash');
+  await click('.quick-cash-btn');
+  await click('#complete-order-btn', '#sale-done-panel');
+  await look('a finished sale whose receipt did not print');
+  expect((await textOf('#cart-section')) === null, 'the finished sale is not where the cart was');
+
+  // From the last item, an exact cash sale is Checkout, Exact and Complete Order: the cash is remembered.
+  await click('.product-card');
+  await look('the next sale, with the receipt still to print');
+  await click('#cart-section .btn-main', PAYMENT);
+  expect(await isPressed('#pay-method-cash'), 'the payment window forgot that cash was used last');
+  await click('.quick-cash-btn');
+  await click('#complete-order-btn', '#sale-done-panel');
   await click('#sidebar-user-card button:last-child');
   await look('the lock screen');
 

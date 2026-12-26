@@ -1,87 +1,20 @@
-import { useState, type ComponentType, type Ref } from 'react';
+import type { ComponentType, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X, CreditCard, Check } from 'lucide-react';
+import { X, Check, Split } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Payment, PaymentMethod } from '../../types';
+import type { DirectPaymentMethod, Payment } from '../../types';
 
 import { moneyTolerance } from '../../lib/money';
 import { useMoney } from '../../lib/useMoney';
-/**
- * The amount box on one split-tender line.
- *
- * It holds the operator's raw KEYSTROKES and reports the parsed number
- * upwards, rather than being driven straight off the number. Bound to the
- * number, the box could not be typed into left to right: "0" parses to 0,
- * `value={amount || ''}` rendered that as empty, React put the empty string
- * back in the box, and "0.50" was simply unreachable. The same applies to a
- * trailing decimal point — "4." parses to 4 and was rewritten to "4" under the
- * caret before the operator could type the pence.
- *
- * The number stays authoritative: when it changes from outside (a line
- * removed, a sale reset) and disagrees with what is typed, the text resyncs.
- */
-function SplitAmountInput({
-  amount,
-  currency,
-  label,
-  onChange,
-}: {
-  amount: number;
-  currency: string;
-  label: string;
-  onChange: (amount: number) => void;
-}) {
-  const { amount: fmtAmount, step: moneyStep } = useMoney();
-
-  const [text, setText] = useState(() => (amount === 0 ? '' : String(amount)));
-  const [seenAmount, setSeenAmount] = useState(amount);
-
-  // Adjusted during render rather than in an effect — React's own pattern for
-  // state that follows a prop. An effect would render once with the stale text,
-  // then again to correct it, and the rows are keyed by index: removing a line
-  // reuses this instance with a different line's amount, so that first render
-  // would briefly show the removed line's figure.
-  if (amount !== seenAmount) {
-    setSeenAmount(amount);
-    const typed = Number.parseFloat(text);
-    // Only when the number genuinely disagrees with what is typed, so "4." and
-    // "0.5" survive their own keystrokes.
-    if ((Number.isFinite(typed) ? typed : 0) !== amount) {
-      setText(amount === 0 ? '' : String(amount));
-    }
-  }
-
-  return (
-    <div className="flex-1 flex items-center px-3">
-      <span className="font-mono text-muted-foreground font-bold text-sm">{currency}</span>
-      <input
-        type="number"
-        step={moneyStep}
-        min="0"
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          const parsed = Number.parseFloat(e.target.value);
-          onChange(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
-        }}
-        aria-label={label}
-        className="flex-1 bg-transparent text-foreground text-base font-mono font-bold px-2 py-2.5 focus:outline-none w-full"
-        placeholder={fmtAmount(0)}
-      />
-    </div>
-  );
-}
-
-// The single-payment selector offers these four (no loyalty); split lines use
-// the full PaymentMethod.
-type SinglePaymentMethod = 'cash' | 'card' | 'mobile' | 'gift';
+import { CashPayment } from './CashPayment';
+import { SplitPayment } from './SplitPayment';
 
 /**
  * One selectable tender type, with the icon and active styling the payment
  * modal renders it with.
  */
 export interface PaymentMethodOption {
-  id: SinglePaymentMethod;
+  id: DirectPaymentMethod;
   label: string;
   icon: ComponentType<{ size?: number }>;
   activeClass: string;
@@ -91,62 +24,61 @@ interface PaymentModalProps {
   open: boolean;
   /** Ref for the dialog card, from useModalA11y (focus trap / Escape / restore). */
   dialogRef: Ref<HTMLDivElement>;
-  currency: string;
   totalAmount: number;
   paymentMethods: readonly PaymentMethodOption[];
-  paymentMethod: SinglePaymentMethod;
-  onSelectMethod: (method: SinglePaymentMethod) => void;
+  paymentMethod: DirectPaymentMethod;
+  /** Pays the whole amount this way, and leaves a split if one was begun. */
+  onSelectMethod: (method: DirectPaymentMethod) => void;
   splitMode: boolean;
-  onToggleSplit: () => void;
+  onSplit: () => void;
   splitPayments: Payment[];
   splitRemaining: number;
   splitPaidTotal: number;
   onAddSplit: () => void;
   onUpdateSplit: (index: number, patch: Partial<Payment>) => void;
   onRemoveSplit: (index: number) => void;
-  cashSuggestions: number[];
   cashPaidText: string;
   onCashPaidChange: (value: string) => void;
-  cashChangeDue: number;
   onComplete: () => void;
   onClose: () => void;
 }
 
 /**
- * The checkout / payment modal: single or split payment, cash tendering with
- * change, and order completion. Extracted from Register, which keeps ownership
- * of the payment state and passes it (plus the derived totals and handlers) as
- * props, so behavior is unchanged.
+ * The checkout / payment modal: one payment or several, and order completion.
+ * Register keeps ownership of the payment state and passes it down with the
+ * derived totals and handlers.
+ *
+ * The window is the same size whichever way is chosen, so no button moves from
+ * under a finger.
  */
 export function PaymentModal({
   open,
   dialogRef,
-  currency,
   totalAmount,
   paymentMethods,
   paymentMethod,
   onSelectMethod,
   splitMode,
-  onToggleSplit,
+  onSplit,
   splitPayments,
   splitRemaining,
   splitPaidTotal,
   onAddSplit,
   onUpdateSplit,
   onRemoveSplit,
-  cashSuggestions,
   cashPaidText,
   onCashPaidChange,
-  cashChangeDue,
   onComplete,
   onClose,
 }: PaymentModalProps) {
-  const { amount: fmtAmount, step: moneyStep, digits } = useMoney();
-  // Half the smallest unit of the store currency, not a fixed half-cent: on a
-  // dinar terminal a split 0.004 short is short, and the checkout refuses it.
-  const tolerance = moneyTolerance(digits);
-
+  const { currency, amount: fmtAmount, digits } = useMoney();
   const { t } = useTranslation();
+
+  const isCovered = splitMode
+    ? splitPaidTotal >= totalAmount - moneyTolerance(digits)
+    : paymentMethod !== 'cash' || (parseFloat(cashPaidText) || 0) >= totalAmount;
+  const methodClass = 'pay-method-btn justify-center text-sm';
+
   return (
     <AnimatePresence>
       {open && (
@@ -164,217 +96,104 @@ export function PaymentModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 28 }}
             transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            className="modal-card max-w-lg w-full overflow-hidden flex flex-col"
+            className="modal-card max-w-3xl w-full max-h-full overflow-hidden flex flex-col"
           >
-            <div className="modal-divider-bottom p-4 flex justify-between items-center">
-              <div>
-                <h3
-                  id="payment-modal-title"
-                  className="font-semibold text-foreground text-base tracking-tight"
-                >
-                  {t('register.selectPaymentMethod')}
-                </h3>
-                <p className="text-xs text-muted-foreground font-mono mt-0.5 flex items-center gap-2">
-                  {t('register.amountToPay')}
-                  <span className="font-bold text-lg text-foreground tracking-tight font-mono num">
-                    {currency}
-                    {fmtAmount(totalAmount)}
-                  </span>
-                </p>
-              </div>
+            <div className="modal-divider-bottom shrink-0 py-2 pe-2 ps-4 flex justify-between items-center gap-3">
+              <h3 id="payment-modal-title" className="font-semibold text-foreground text-lg">
+                {t('register.selectPaymentMethod')}
+              </h3>
+              <p className="ms-auto flex items-baseline gap-2 text-sm text-muted-foreground">
+                {t('register.amountToPay')}
+                <span id="amount-to-pay" className="num text-2xl font-bold text-foreground">
+                  {currency}
+                  {fmtAmount(totalAmount)}
+                </span>
+              </p>
               <button
-                onClick={() => onClose()}
+                onClick={onClose}
                 aria-label={t('register.close')}
-                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                className="icon-btn hover:text-foreground hover:bg-muted"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="p-4 space-y-4">
-              <button
-                id="split-toggle-btn"
-                onClick={onToggleSplit}
-                className={`toggle-pill w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium ${
-                  splitMode ? 'is-active' : ''
-                }`}
-              >
-                <CreditCard size={14} />
-                {splitMode ? t('register.singlePayment') : t('register.splitPayment')}
-              </button>
-
-              {!splitMode && (
-                <div className="grid grid-cols-4 gap-2.5 min-h-[56px]">
-                  {paymentMethods.map((m) => {
-                    const MIcon = m.icon;
-                    const isSel = paymentMethod === m.id;
-                    return (
-                      <motion.button
-                        key={m.id}
-                        id={`pay-method-${m.id}`}
-                        onClick={() => onSelectMethod(m.id)}
-                        whileTap={{ scale: 0.93 }}
-                        aria-pressed={isSel}
-                        className={`pay-method-btn ${isSel ? m.activeClass : ''}`}
-                      >
-                        <MIcon size={20} />
-                        <span>{m.label}</span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {splitMode && (
-                <div className="space-y-2.5">
-                  {splitPayments.map((p, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <div className="field-shell flex-1 flex items-center rounded-xl overflow-hidden transition-all">
-                        <select
-                          value={p.method}
-                          onChange={(e) =>
-                            onUpdateSplit(idx, { method: e.target.value as PaymentMethod })
-                          }
-                          aria-label={t('register.method')}
-                          className="field-shell-divider bg-transparent text-xs font-semibold ps-3 pe-7 py-3 text-muted-foreground focus:outline-none cursor-pointer"
-                        >
-                          <option value="cash">{t('register.payCash')}</option>
-                          <option value="card">{t('register.payCard')}</option>
-                          <option value="mobile">{t('register.payMobile')}</option>
-                          <option value="gift">{t('register.payGift')}</option>
-                        </select>
-                        <SplitAmountInput
-                          amount={p.amount}
-                          currency={currency}
-                          label={t('register.amountToPay')}
-                          onChange={(amount) => onUpdateSplit(idx, { amount })}
-                        />
-                      </div>
-                      <button
-                        onClick={() => onRemoveSplit(idx)}
-                        disabled={splitPayments.length <= 1}
-                        aria-label={t('register.removePayment')}
-                        className="field-shell p-2.5 text-muted-foreground hover:text-bad hover:bg-rose-500/10 rounded-xl disabled:opacity-25 transition-colors"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ))}
-                  <div className="flex items-center justify-between pt-1">
-                    <button
-                      onClick={onAddSplit}
-                      className="btn-dashed-add text-xs font-bold px-3 py-1.5 rounded-lg"
+            <div className="min-h-0 overflow-y-auto p-4 space-y-4">
+              <div className="grid grid-cols-5 gap-2">
+                {paymentMethods.map((m) => {
+                  const MIcon = m.icon;
+                  const isSelected = !splitMode && paymentMethod === m.id;
+                  return (
+                    <motion.button
+                      key={m.id}
+                      id={`pay-method-${m.id}`}
+                      // Whichever way was used last has the focus, where a stray scan can do no harm.
+                      data-autofocus={isSelected || undefined}
+                      onClick={() => onSelectMethod(m.id)}
+                      whileTap={{ scale: 0.96 }}
+                      aria-pressed={isSelected}
+                      className={`${methodClass} ${isSelected ? m.activeClass : ''}`}
                     >
-                      + {t('register.addPayment')}
-                    </button>
-                    <span
-                      className={`text-xs font-mono font-bold px-3 py-1.5 rounded-lg badge ${
-                        Math.abs(splitRemaining) < tolerance ? 'badge-emerald' : 'badge-amber'
-                      }`}
-                    >
-                      {splitRemaining > tolerance
-                        ? `${t('register.remaining')}: ${currency}${fmtAmount(splitRemaining)}`
-                        : splitRemaining < -tolerance
-                          ? `${t('register.changeDue')}: ${currency}${fmtAmount(Math.abs(splitRemaining))}`
-                          : t('register.splitBalanced')}
+                      <MIcon size={20} />
+                      <span>{m.label}</span>
+                    </motion.button>
+                  );
+                })}
+                <motion.button
+                  id="split-toggle-btn"
+                  onClick={onSplit}
+                  whileTap={{ scale: 0.96 }}
+                  aria-pressed={splitMode}
+                  className={`${methodClass} ${splitMode ? 'active-split' : ''}`}
+                >
+                  <Split size={20} />
+                  <span>{t('register.splitPayment')}</span>
+                </motion.button>
+              </div>
+
+              <div className="grid min-h-[21.25rem]">
+                {splitMode ? (
+                  <SplitPayment
+                    payments={splitPayments}
+                    remaining={splitRemaining}
+                    onAdd={onAddSplit}
+                    onUpdate={onUpdateSplit}
+                    onRemove={onRemoveSplit}
+                  />
+                ) : paymentMethod === 'cash' ? (
+                  <CashPayment
+                    totalAmount={totalAmount}
+                    cashText={cashPaidText}
+                    onCashChange={onCashPaidChange}
+                  />
+                ) : (
+                  // What the cashier types into the card machine or reads out to the customer.
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-muted/40 p-4 text-center">
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {t('register.amountToPay')}
                     </span>
+                    <span className="num text-5xl font-bold leading-tight tracking-tight text-foreground">
+                      {fmtAmount(totalAmount)}
+                    </span>
+                    <span className="text-sm font-medium text-muted-foreground">{currency}</span>
                   </div>
-                </div>
-              )}
-
-              <AnimatePresence mode="wait">
-                {!splitMode && paymentMethod === 'cash' && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="modal-divider-top space-y-4 pt-4 overflow-hidden"
-                  >
-                    <div>
-                      <label className="text-xs font-medium text-muted-foreground block mb-2 uppercase tracking-wider">
-                        {t('register.quickCashPay')}
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {cashSuggestions.map((val) => (
-                          <motion.button
-                            key={val}
-                            whileTap={{ scale: 0.94 }}
-                            onClick={() => onCashPaidChange(fmtAmount(val))}
-                            className={`quick-cash-btn num text-sm font-semibold px-3 rounded-lg ${
-                              cashPaidText === fmtAmount(val) ? 'is-active' : ''
-                            }`}
-                          >
-                            {currency}
-                            {fmtAmount(val)}
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label
-                          htmlFor="cash-tendered-input"
-                          className="text-xs font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider"
-                        >
-                          {t('register.cashTendered')}
-                        </label>
-                        <div className="input-shell flex items-center rounded-xl overflow-hidden transition-all">
-                          <span className="font-mono text-muted-foreground ps-3 font-semibold text-sm">
-                            {currency}
-                          </span>
-                          <input
-                            id="cash-tendered-input"
-                            type="number"
-                            step={moneyStep}
-                            min={totalAmount}
-                            placeholder={fmtAmount(0)}
-                            value={cashPaidText}
-                            onChange={(e) => onCashPaidChange(e.target.value)}
-                            aria-label={t('register.cashTendered')}
-                            className="flex-1 bg-transparent text-foreground text-lg font-mono font-bold p-2 focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground block mb-1.5 uppercase tracking-wider">
-                          {t('register.changeDue')}
-                        </label>
-                        <div className="change-due-box rounded-xl px-3.5 flex items-center justify-between border border-border">
-                          <span className="text-muted-foreground text-xs font-medium uppercase tracking-wider">
-                            {t('register.returnAmount')}
-                          </span>
-                          <span className="text-xl font-mono font-bold text-foreground num">
-                            {currency}
-                            {fmtAmount(cashChangeDue)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
                 )}
-              </AnimatePresence>
+              </div>
             </div>
 
-            <div className="modal-divider-top p-4 flex items-center gap-2.5">
+            <div className="modal-divider-top shrink-0 p-4 flex items-center gap-2.5">
               <button
-                onClick={() => onClose()}
+                onClick={onClose}
                 className="btn-secondary h-14 px-4 rounded-xl text-sm font-medium gap-1.5"
               >
                 {t('register.cancel')}
                 <span className="kbd text-xs">Esc</span>
               </button>
               <motion.button
+                id="complete-order-btn"
                 whileTap={{ scale: 0.98 }}
                 onClick={onComplete}
-                disabled={
-                  splitMode
-                    ? splitPaidTotal < totalAmount - tolerance
-                    : paymentMethod === 'cash' &&
-                      totalAmount > 0 &&
-                      (parseFloat(cashPaidText) || 0) < totalAmount
-                }
+                disabled={!isCovered}
                 className="btn-primary btn-main flex-1 disabled:opacity-30"
               >
                 <Check size={18} strokeWidth={2.2} />

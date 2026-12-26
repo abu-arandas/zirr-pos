@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   CreditCard,
-  DollarSign,
+  Banknote,
   Smartphone,
   Gift,
   Printer,
@@ -11,10 +11,12 @@ import {
   ChefHat,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { SaleTransaction, HeldOrder, Payment, Tab } from '../types';
+import { DirectPaymentMethod, SaleTransaction, HeldOrder, Payment, Tab } from '../types';
 import ProductGrid from './ProductGrid';
 import CartPanel from './CartPanel';
 import { useRegisterCart, type RegisterCartLine } from './register/useRegisterCart';
+import { SaleDonePanel } from './register/SaleDonePanel';
+import { PrintFailedNote } from './PrintFailedNote';
 import { rebuildCart, restoreDiscount, snapshotCart } from './register/restoreSale';
 import { readOpenSale } from './register/openSale';
 const TabsModal = lazy(() =>
@@ -30,9 +32,6 @@ const AddCustomerModal = lazy(() =>
     default: AddCustomerModal,
   })),
 );
-const ReceiptModal = lazy(() =>
-  import('./register/ReceiptModal').then(({ ReceiptModal }) => ({ default: ReceiptModal })),
-);
 const PaymentModal = lazy(() =>
   import('./register/PaymentModal').then(({ PaymentModal }) => ({ default: PaymentModal })),
 );
@@ -46,6 +45,7 @@ import { calculateModifierPriceDelta } from '../lib/modifiers';
 import { isTabEmpty, tabTotal } from '../lib/tabs';
 import { useHeldOrderStore } from '../stores/heldOrderStore';
 import { useSaleStore } from '../stores/saleStore';
+import { usePrintFailureStore, type Printout } from '../stores/printFailureStore';
 import { useDialogStore } from '../stores/dialogStore';
 import { useShiftStore } from '../stores/shiftStore';
 import type { CheckoutRequest } from '../lib/checkout';
@@ -56,6 +56,7 @@ import {
   openCashDrawer,
   HardwarePrintOutcome,
 } from '../lib/printing/hardwarePrint';
+import { printFailureMessage } from '../lib/printing/outcomeMessage';
 import { shareReceipt, emailReceipt } from '../lib/digitalReceipt';
 import { useBarcodeScanner } from '../lib/useBarcodeScanner';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -142,8 +143,6 @@ function RegisterScreen() {
     discountAmount,
     taxAmount,
     totalAmount,
-    cashSuggestions,
-    cashChangeDue: calculateCashChangeDue,
     addToCart,
     updateCartQty,
     removeFromCart,
@@ -151,28 +150,26 @@ function RegisterScreen() {
     emptyCart,
     removed,
     undoRemove,
-  } = useRegisterCart(settings, settlingTotal, openedSale);
+  } = useRegisterCart(settings, openedSale);
   // The one amount a payment must cover: the settled tab's bill, else the cart.
   const payableTotal = settlingTotal ?? totalAmount;
   const [checkoutModalOpen, setCheckoutModalOpen] = useState<boolean>(false);
   const [addCustomerOpen, setAddCustomerOpen] = useState<boolean>(false);
-  const [receiptModalOpen, setReceiptModalOpen] = useState<boolean>(false);
-  const [activeReceipt, setActiveReceipt] = useState<SaleTransaction | null>(null);
-  const [receiptPrinted, setReceiptPrinted] = useState(false);
-
-  // Auto-close only after the hardware transport confirms success. A failed
-  // print keeps the receipt visible so the operator can retry or use a backup.
-  useEffect(() => {
-    if (!receiptModalOpen || !receiptPrinted) return;
-    const timer = setTimeout(() => setReceiptModalOpen(false), 3000);
-    return () => clearTimeout(timer);
-  }, [receiptModalOpen, receiptPrinted]);
+  // The sale just made. It stands where the cart does until the next one begins, so the change is there to be
+  // read for as long as it takes to count out.
+  const [finishedSale, setFinishedSale] = useState<SaleTransaction | null>(null);
+  const printFailure = usePrintFailureStore((s) => s.failure);
+  const reportPrintFailure = usePrintFailureStore((s) => s.report);
+  const reportPrinted = usePrintFailureStore((s) => s.printed);
+  const clearPrintFailure = usePrintFailureStore((s) => s.clear);
 
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('');
   const [custEmail, setCustEmail] = useState('');
 
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'mobile' | 'gift'>('card');
+  const lastPaymentMethod = useSettingsStore((s) => s.lastPaymentMethod);
+  const setLastPaymentMethod = useSettingsStore((s) => s.setLastPaymentMethod);
+  const [paymentMethod, setPaymentMethod] = useState<DirectPaymentMethod>(lastPaymentMethod);
   const [cashPaidText, setCashPaidText] = useState<string>('');
 
   const [splitMode, setSplitMode] = useState(false);
@@ -186,16 +183,40 @@ function RegisterScreen() {
 
   const heldModalRef = useModalA11y(heldModalOpen, () => setHeldModalOpen(false));
   const tabsModalRef = useModalA11y(tabsModalOpen, () => setTabsModalOpen(false));
-  const checkoutModalRef = useModalA11y(checkoutModalOpen, () => setCheckoutModalOpen(false));
+  /** Opens the payment window: on the tab given, or on the cart. */
+  const openPayment = useCallback(
+    (tab: Tab | null) => {
+      setSettlingTab(tab);
+      setPaymentMethod(lastPaymentMethod);
+      setCashPaidText('');
+      setSplitMode(false);
+      setSplitPayments([]);
+      setCheckoutModalOpen(true);
+    },
+    [lastPaymentMethod],
+  );
+  // The second half of a double tap on Complete Order would land on the product behind it, and begin a sale
+  // nobody asked for in place of the change to hand back.
+  const [ignoresTaps, setIgnoresTaps] = useState(false);
+  useEffect(() => {
+    if (!ignoresTaps) return;
+    const timer = setTimeout(() => setIgnoresTaps(false), 500);
+    return () => clearTimeout(timer);
+  }, [ignoresTaps]);
+  // The one way out without paying, Escape included. A tab left behind here would be settled by the next
+  // ordinary checkout, in place of the cart.
+  const closePayment = useCallback(() => {
+    setCheckoutModalOpen(false);
+    setSettlingTab(null);
+    setIgnoresTaps(true);
+  }, []);
+  const checkoutModalRef = useModalA11y(checkoutModalOpen, closePayment);
   const addCustomerModalRef = useModalA11y(addCustomerOpen, () => setAddCustomerOpen(false));
-  const receiptModalRef = useModalA11y(receiptModalOpen, () => setReceiptModalOpen(false));
 
   const activeCustomer = useMemo(
     () => customers.find((customer) => customer.id === selectedCustomerId) || null,
     [customers, selectedCustomerId],
   );
-
-  const cashChangeDue = calculateCashChangeDue(cashPaidText);
 
   // Says what changed about a sale that was brought back, and asks an operator who did not start it what to do
   // with it. Once only: the answer settles it, and a second question would be about their own sale.
@@ -243,7 +264,7 @@ function RegisterScreen() {
   // money. No cost, no stock, no customer record — the screen faces the shop.
   useEffect(() => {
     broadcastCfdUpdate({
-      status: receiptModalOpen
+      status: finishedSale
         ? 'completed'
         : checkoutModalOpen
           ? 'paying'
@@ -268,11 +289,11 @@ function RegisterScreen() {
       subtotal,
       discount: discountAmount,
       tax: taxAmount,
-      total: receiptModalOpen && activeReceipt ? activeReceipt.total : totalAmount,
-      paidAmount: activeReceipt?.cashPaid,
-      changeDue: receiptModalOpen ? activeReceipt?.cashChange : undefined,
-      paymentMethod: receiptModalOpen ? activeReceipt?.paymentMethod : paymentMethod,
-      orderNumber: receiptModalOpen ? activeReceipt?.id : undefined,
+      total: finishedSale?.total ?? totalAmount,
+      paidAmount: finishedSale?.cashPaid,
+      changeDue: finishedSale?.cashChange,
+      paymentMethod: finishedSale?.paymentMethod ?? paymentMethod,
+      orderNumber: finishedSale?.id,
     });
   }, [
     cart,
@@ -285,10 +306,18 @@ function RegisterScreen() {
     moneyDigits,
     roundAmt,
     checkoutModalOpen,
-    receiptModalOpen,
-    activeReceipt,
+    finishedSale,
     paymentMethod,
   ]);
+
+  /** Puts an item in the cart. The first one after a payment begins the next sale. */
+  const addItem = useCallback<typeof addToCart>(
+    (...item) => {
+      setFinishedSale(null);
+      addToCart(...item);
+    },
+    [addToCart],
+  );
 
   // Barcode scan: match an exact SKU and add it, with brief feedback.
   //
@@ -318,10 +347,10 @@ function RegisterScreen() {
         setScanFeedback({ ok: false, text: `${name} — ${t('register.outOfStock')}` });
         return;
       }
-      addToCart(product, variant);
+      addItem(product, variant);
       setScanFeedback({ ok: true, text: name });
     },
-    [addToCart, t],
+    [addItem, t],
   );
 
   // A code scanned while the till is asking something would be added behind the question.
@@ -334,7 +363,6 @@ function RegisterScreen() {
       !isAsking &&
       !checkoutModalOpen &&
       !addCustomerOpen &&
-      !receiptModalOpen &&
       !heldModalOpen &&
       !tabsModalOpen,
     minLength: scannerConfig.minLength,
@@ -478,15 +506,13 @@ function RegisterScreen() {
   );
 
   /** Starts settlement: the payment modal now pays off this tab, not the cart. */
-  const handleSettleTab = useCallback((tab: Tab) => {
-    setSettlingTab(tab);
-    setTabsModalOpen(false);
-    setPaymentMethod('card');
-    setCashPaidText('');
-    setSplitMode(false);
-    setSplitPayments([]);
-    setCheckoutModalOpen(true);
-  }, []);
+  const handleSettleTab = useCallback(
+    (tab: Tab) => {
+      setTabsModalOpen(false);
+      openPayment(tab);
+    },
+    [openPayment],
+  );
 
   const handleDiscardTab = useCallback(
     async (tab: Tab) => {
@@ -516,13 +542,8 @@ function RegisterScreen() {
   }, [tabsModalOpen]);
 
   const handleCheckoutClick = useCallback(() => {
-    if (cart.length === 0) return;
-    setPaymentMethod('card');
-    setCashPaidText('');
-    setSplitMode(false);
-    setSplitPayments([]);
-    setCheckoutModalOpen(true);
-  }, [cart]);
+    if (cart.length > 0) openPayment(null);
+  }, [cart, openPayment]);
 
   const splitPaidTotal = useMemo(
     () => splitPayments.reduce((s, p) => s + (p.amount || 0), 0),
@@ -544,16 +565,70 @@ function RegisterScreen() {
     [],
   );
 
-  const notifyPrint = useCallback(
-    (outcome: HardwarePrintOutcome) => {
-      if (outcome === 'popup-blocked') notify(t('history.standardPrintBlocked'));
-      else if (outcome === 'unsupported')
-        notify(t('print.unsupported', { type: printerConfig.type.toUpperCase() }));
-      else if (outcome === 'no-device') notify(t('print.noDevice'));
-      else if (outcome === 'error') notify(t('print.error'));
+  // A print outlives this screen: by the time a printer gives up, another one may be open.
+  const isOnScreen = useRef(false);
+  useEffect(() => {
+    isOnScreen.current = true;
+    return () => {
+      isOnScreen.current = false;
+    };
+  }, []);
+
+  /**
+   * Prints one document of a sale. A failure waits beside the sale, or in the cart once the next one has
+   * begun; on another screen it is also said in passing.
+   */
+  const printDocument = useCallback(
+    async (sale: SaleTransaction, printout: Printout, opensDrawer = false) => {
+      let outcome: HardwarePrintOutcome = 'error';
+      try {
+        if (printout === 'receipt') {
+          outcome = await printReceipt(sale, settings, printerConfig, opensDrawer, receiptLayout);
+        } else {
+          // One lookup table, rather than a search through the catalogue for every line of the ticket.
+          const categories = new Map(
+            useProductStore.getState().products.map((product) => [product.id, product.category]),
+          );
+          outcome = await printKitchenTickets(
+            sale,
+            settings,
+            printerConfig,
+            kitchenStations,
+            (productId) => categories.get(productId),
+            kitchenLayout,
+          );
+        }
+      } catch (err) {
+        console.error(`Printing failed (${printout}):`, err);
+      }
+      const message = printFailureMessage(outcome, printerConfig.type, t);
+      if (!message) {
+        reportPrinted(sale.id, printout);
+        return;
+      }
+      reportPrintFailure(sale, printout, message);
+      if (!isOnScreen.current) notify(message, 'error');
     },
-    [t, printerConfig],
+    [
+      settings,
+      printerConfig,
+      receiptLayout,
+      kitchenStations,
+      kitchenLayout,
+      reportPrintFailure,
+      reportPrinted,
+      t,
+    ],
   );
+
+  const handlePrintAgain = useCallback(async () => {
+    if (!printFailure) return;
+    clearPrintFailure();
+    // One after the other: they may share a printer.
+    for (const printout of printFailure.printouts) {
+      await printDocument(printFailure.sale, printout);
+    }
+  }, [printFailure, clearPrintFailure, printDocument]);
 
   const handleCompletePayment = useCallback(() => {
     // Two ways in, one way out. Settling a tab reads the tab's own lines rather
@@ -593,8 +668,7 @@ function RegisterScreen() {
       // so the operator can fix the cause and settle again.
       if (result.error === 'unknown-tab' || result.error === 'already-settled') {
         notify(t('register.tabGone'), 'error');
-        setSettlingTab(null);
-        setCheckoutModalOpen(false);
+        closePayment();
         return;
       }
       if (result.error === 'empty-tab') {
@@ -632,15 +706,15 @@ function RegisterScreen() {
     const { transaction, isCashSale } = result.sale;
 
     playSuccessChime();
-    setActiveReceipt(transaction);
-    setReceiptPrinted(false);
-    setCheckoutModalOpen(false);
-    setReceiptModalOpen(true);
+    if (!splitMode && transaction.paymentMethod === paymentMethod) {
+      setLastPaymentMethod(paymentMethod);
+    }
+    setFinishedSale(transaction);
+    closePayment();
     // A settled tab took its lines from the tab, not the cart, so there is
     // nothing to clear — and clearing would throw away the next order the
     // operator may already have started ringing up.
-    if (settlingTab) setSettlingTab(null);
-    else clearCart();
+    if (!settlingTab) clearCart();
 
     if (!printerConfig.autoPrintOnCheckout && isCashSale) openCashDrawer(printerConfig);
 
@@ -650,44 +724,10 @@ function RegisterScreen() {
     // out garbled, so the receipt is finished before the kitchen ticket begins.
     void (async () => {
       if (printerConfig.autoPrintOnCheckout) {
-        try {
-          const outcome = await printReceipt(
-            transaction,
-            settings,
-            printerConfig,
-            isCashSale,
-            receiptLayout,
-          );
-          notifyPrint(outcome);
-          if (outcome === 'printed') setReceiptPrinted(true);
-        } catch (err) {
-          console.error('Receipt print failed:', err);
-          notifyPrint('error');
-        }
+        await printDocument(transaction, 'receipt', isCashSale);
       }
-
-      if (!kitchenEnabled || !printerConfig.kitchenTicketOnCheckout) return;
-      /*
-        Pre-computed product map to change O(N^2) category lookups in the kitchen
-        ticket loop into O(N) map build + O(1) loop lookups.
-      */
-      const { products } = useProductStore.getState();
-      const prodMap = new Map(products.map((p) => [p.id, p]));
-      const catOf = (productId: string) => prodMap.get(productId)?.category;
-      try {
-        notifyPrint(
-          await printKitchenTickets(
-            transaction,
-            settings,
-            printerConfig,
-            kitchenStations,
-            catOf,
-            kitchenLayout,
-          ),
-        );
-      } catch (err) {
-        console.error('Kitchen ticket print failed:', err);
-        notifyPrint('error');
+      if (kitchenEnabled && printerConfig.kitchenTicketOnCheckout) {
+        await printDocument(transaction, 'kitchen');
       }
     })();
   }, [
@@ -696,6 +736,7 @@ function RegisterScreen() {
     discountType,
     discountValue,
     paymentMethod,
+    setLastPaymentMethod,
     splitMode,
     splitPayments,
     cashPaidText,
@@ -705,46 +746,18 @@ function RegisterScreen() {
     currentShiftId,
     settings,
     printerConfig,
-    kitchenStations,
     kitchenEnabled,
-    receiptLayout,
-    kitchenLayout,
     clearCart,
+    closePayment,
+    printDocument,
     t,
-    notifyPrint,
   ]);
-
-  const handlePrintActiveReceipt = useCallback(async () => {
-    if (!activeReceipt) return;
-    notifyPrint(await printReceipt(activeReceipt, settings, printerConfig, false, receiptLayout));
-  }, [activeReceipt, settings, printerConfig, receiptLayout, notifyPrint]);
-
-  const handlePrintKitchenTicket = useCallback(async () => {
-    if (!activeReceipt) return;
-    /*
-      Pre-computed product map to change O(N^2) category lookups in the kitchen
-      ticket loop into O(N) map build + O(1) loop lookups.
-    */
-    const { products } = useProductStore.getState();
-    const prodMap = new Map(products.map((p) => [p.id, p]));
-    const catOf = (productId: string) => prodMap.get(productId)?.category;
-    notifyPrint(
-      await printKitchenTickets(
-        activeReceipt,
-        settings,
-        printerConfig,
-        kitchenStations,
-        catOf,
-        kitchenLayout,
-      ),
-    );
-  }, [activeReceipt, settings, printerConfig, kitchenStations, kitchenLayout, notifyPrint]);
 
   const paymentMethodsArray = useMemo(
     () =>
       [
         { id: 'card', label: t('register.payCard'), icon: CreditCard, activeClass: 'active-card' },
-        { id: 'cash', label: t('register.payCash'), icon: DollarSign, activeClass: 'active-cash' },
+        { id: 'cash', label: t('register.payCash'), icon: Banknote, activeClass: 'active-cash' },
         {
           id: 'mobile',
           label: t('register.payMobile'),
@@ -786,18 +799,28 @@ function RegisterScreen() {
     [t, custName, custPhone, custEmail],
   );
 
-  const receiptActionsArray = useMemo(
-    () => [
-      { icon: Printer, label: t('register.print'), onClick: handlePrintActiveReceipt },
+  const receiptActionsArray = useMemo(() => {
+    if (!finishedSale) return [];
+    return [
+      {
+        icon: Printer,
+        label: t('register.print'),
+        onClick: () => void printDocument(finishedSale, 'receipt'),
+      },
       ...(kitchenEnabled
-        ? [{ icon: ChefHat, label: t('register.kitchen'), onClick: handlePrintKitchenTicket }]
+        ? [
+            {
+              icon: ChefHat,
+              label: t('register.kitchen'),
+              onClick: () => void printDocument(finishedSale, 'kitchen'),
+            },
+          ]
         : []),
       {
         icon: Share2,
         label: t('register.share'),
         onClick: async () => {
-          if (!activeReceipt) return;
-          const r = await shareReceipt(activeReceipt, settings, printerConfig);
+          const r = await shareReceipt(finishedSale, settings, printerConfig);
           if (r === 'copied') setScanFeedback({ ok: true, text: t('register.copied') });
         },
       },
@@ -805,26 +828,21 @@ function RegisterScreen() {
         icon: Mail,
         label: t('register.email'),
         onClick: () => {
-          if (!activeReceipt) return;
-          const email = activeReceipt.customerId
-            ? customers.find((c) => c.id === activeReceipt.customerId)?.email
-            : undefined;
-          emailReceipt(activeReceipt, settings, email || undefined, emailTemplate, printerConfig);
+          const email = customers.find((c) => c.id === finishedSale.customerId)?.email;
+          emailReceipt(finishedSale, settings, email || undefined, emailTemplate, printerConfig);
         },
       },
-    ],
-    [
-      t,
-      handlePrintActiveReceipt,
-      handlePrintKitchenTicket,
-      kitchenEnabled,
-      activeReceipt,
-      settings,
-      customers,
-      emailTemplate,
-      printerConfig,
-    ],
-  );
+    ];
+  }, [
+    t,
+    printDocument,
+    kitchenEnabled,
+    finishedSale,
+    settings,
+    customers,
+    emailTemplate,
+    printerConfig,
+  ]);
 
   return (
     <div id="register-root" className="app-canvas flex flex-1 h-full overflow-hidden">
@@ -832,41 +850,66 @@ function RegisterScreen() {
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
         cart={cart}
-        addToCart={addToCart}
+        addToCart={addItem}
       />
-      <CartPanel
-        cart={cart}
-        updateCartQty={updateCartQty}
-        removeFromCart={removeFromCart}
-        emptyCart={emptyCart}
-        removed={removed}
-        undoRemove={undoRemove}
-        activeCustomer={activeCustomer}
-        selectedCustomerId={selectedCustomerId}
-        setSelectedCustomerId={setSelectedCustomerId}
-        setAddCustomerOpen={setAddCustomerOpen}
-        discountType={discountType}
-        setDiscountType={setDiscountType}
-        discountInput={discountInput}
-        setDiscountInput={setDiscountInput}
-        loyaltyPointsToUse={loyaltyPointsToUse}
-        setLoyaltyPointsToUse={setLoyaltyPointsToUse}
-        showPromoInput={showPromoInput}
-        setShowPromoInput={setShowPromoInput}
-        subtotal={subtotal}
-        discountAmount={discountAmount}
-        taxAmount={taxAmount}
-        totalAmount={totalAmount}
-        handleCheckoutClick={handleCheckoutClick}
-        onHoldOrder={handleHoldOrder}
-        heldCount={heldOrders.length}
-        onOpenHeldOrders={() => setHeldModalOpen(true)}
-        openTabCount={tabs.filter((tab) => tab.status === 'open').length}
-        onOpenTabs={() => {
-          setTabsNow(Date.now());
-          setTabsModalOpen(true);
-        }}
-      />
+      {finishedSale ? (
+        <SaleDonePanel
+          sale={finishedSale}
+          settings={settings}
+          printerConfig={printerConfig}
+          receiptLayout={receiptLayout}
+          actions={receiptActionsArray}
+          printFailure={printFailure?.sale.id === finishedSale.id ? printFailure.message : null}
+          onPrintAgain={handlePrintAgain}
+          onDismissFailure={clearPrintFailure}
+          cartIsWaiting={cart.length > 0}
+          onClose={() => setFinishedSale(null)}
+        />
+      ) : (
+        <CartPanel
+          cart={cart}
+          updateCartQty={updateCartQty}
+          removeFromCart={removeFromCart}
+          emptyCart={emptyCart}
+          removed={removed}
+          undoRemove={undoRemove}
+          activeCustomer={activeCustomer}
+          selectedCustomerId={selectedCustomerId}
+          setSelectedCustomerId={setSelectedCustomerId}
+          setAddCustomerOpen={setAddCustomerOpen}
+          discountType={discountType}
+          setDiscountType={setDiscountType}
+          discountInput={discountInput}
+          setDiscountInput={setDiscountInput}
+          loyaltyPointsToUse={loyaltyPointsToUse}
+          setLoyaltyPointsToUse={setLoyaltyPointsToUse}
+          showPromoInput={showPromoInput}
+          setShowPromoInput={setShowPromoInput}
+          subtotal={subtotal}
+          discountAmount={discountAmount}
+          taxAmount={taxAmount}
+          totalAmount={totalAmount}
+          handleCheckoutClick={handleCheckoutClick}
+          onHoldOrder={handleHoldOrder}
+          heldCount={heldOrders.length}
+          onOpenHeldOrders={() => setHeldModalOpen(true)}
+          openTabCount={tabs.filter((tab) => tab.status === 'open').length}
+          onOpenTabs={() => {
+            setTabsNow(Date.now());
+            setTabsModalOpen(true);
+          }}
+          notice={
+            printFailure && (
+              <PrintFailedNote
+                message={`${printFailure.sale.id.slice(0, 11)}: ${printFailure.message}`}
+                onPrintAgain={handlePrintAgain}
+                onDismiss={clearPrintFailure}
+                className="mx-2.5 mb-2"
+              />
+            )
+          }
+        />
+      )}
 
       {/* Barcode scan feedback toast */}
       <AnimatePresence>
@@ -931,15 +974,17 @@ function RegisterScreen() {
           <PaymentModal
             open
             dialogRef={checkoutModalRef}
-            currency={settings.currency}
             totalAmount={payableTotal}
             paymentMethods={paymentMethodsArray}
             paymentMethod={paymentMethod}
-            onSelectMethod={setPaymentMethod}
+            onSelectMethod={(method) => {
+              setPaymentMethod(method);
+              setSplitMode(false);
+            }}
             splitMode={splitMode}
-            onToggleSplit={() => {
-              setSplitMode((m) => !m);
-              if (!splitMode && splitPayments.length === 0) {
+            onSplit={() => {
+              setSplitMode(true);
+              if (splitPayments.length === 0) {
                 setSplitPayments([{ method: 'cash', amount: roundAmt(Math.max(0, payableTotal)) }]);
               }
             }}
@@ -949,20 +994,15 @@ function RegisterScreen() {
             onAddSplit={addSplitPayment}
             onUpdateSplit={updateSplitPayment}
             onRemoveSplit={removeSplitPayment}
-            cashSuggestions={cashSuggestions}
             cashPaidText={cashPaidText}
             onCashPaidChange={setCashPaidText}
-            cashChangeDue={cashChangeDue}
             onComplete={handleCompletePayment}
-            onClose={() => {
-              setCheckoutModalOpen(false);
-              // Otherwise the next ordinary checkout would silently settle this
-              // tab instead of ringing up the cart.
-              setSettlingTab(null);
-            }}
+            onClose={closePayment}
           />
         </Suspense>
       )}
+
+      {ignoresTaps && <div aria-hidden="true" className="fixed inset-0 z-40" />}
 
       {addCustomerOpen && (
         <Suspense fallback={null}>
@@ -972,22 +1012,6 @@ function RegisterScreen() {
             fields={addCustomerFieldsArray}
             onSubmit={handleAddNewCustomer}
             onClose={() => setAddCustomerOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {receiptModalOpen && (
-        <Suspense fallback={null}>
-          <ReceiptModal
-            open
-            dialogRef={receiptModalRef}
-            receipt={activeReceipt}
-            settings={settings}
-            printerConfig={printerConfig}
-            receiptLayout={receiptLayout}
-            showBarcode={printerConfig.showBarcode}
-            actions={receiptActionsArray}
-            onClose={() => setReceiptModalOpen(false)}
           />
         </Suspense>
       )}
