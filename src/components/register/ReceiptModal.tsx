@@ -114,7 +114,7 @@ export function ReceiptModal({
                 {t('register.paymentSuccessful')}
               </h3>
               <p className="text-muted-foreground font-mono text-xs font-medium bg-muted px-2.5 py-0.5 rounded-full border border-border">
-                {t('register.receipt')} {receipt.id}
+                {t('register.receipt')} <span dir="ltr">{receipt.id.substring(0, 11)}</span>
               </p>
             </div>
 
@@ -159,9 +159,11 @@ export function ReceiptModal({
                     </div>
                   )}
                   {show.receiptNumber && (
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-3">
                       <span>{t('register.receipt').toUpperCase()}:</span>
-                      <span>{receipt.id}</span>
+                      <span dir="ltr" className="min-w-0 break-all text-end">
+                        {receipt.id}
+                      </span>
                     </div>
                   )}
                   {show.operator && (
@@ -299,7 +301,10 @@ export function ReceiptModal({
                     <div className="bg-white rounded p-1">
                       <BarcodeSvg data={receipt.id} options={{ height: 40, moduleWidth: 1.4 }} />
                     </div>
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-slate-500">
+                    <span
+                      dir="ltr"
+                      className="font-mono text-[10px] tracking-wider text-center break-all text-slate-500"
+                    >
                       {receipt.id}
                     </span>
                   </div>
@@ -313,7 +318,7 @@ export function ReceiptModal({
                   <button
                     key={label}
                     onClick={onClick}
-                    className="btn-secondary flex-1 flex justify-center items-center gap-1.5 py-2 rounded-xl text-xs font-medium"
+                    className="btn-secondary flex-1 gap-1.5 px-1 py-2 rounded-xl text-xs font-medium"
                   >
                     <Icon size={14} />
                     <span>{label}</span>

@@ -89,7 +89,7 @@ export const register = {
   youSaved: 'لقد وفّرت',
   pointsEarned: 'النقاط المكتسبة',
   share: 'مشاركة',
-  email: 'بريد إلكتروني',
+  email: 'بريد',
   copied: 'تم نسخ الإيصال إلى الحافظة',
   newSale: 'عملية بيع جديدة',
   close: 'إغلاق',
