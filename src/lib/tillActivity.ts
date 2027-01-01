@@ -17,7 +17,7 @@ const STORES = [
 /** What the till is in the middle of right now. */
 function currentActivity() {
   const [lastSale] = useTransactionStore.getState().transactions;
-  const soldAt = lastSale ? Date.parse(lastSale.createdAt) : NaN;
+  const soldAt = lastSale ? Date.parse(lastSale.date) : NaN;
   return {
     openWork:
       useShiftStore.getState().currentShiftId !== null ||

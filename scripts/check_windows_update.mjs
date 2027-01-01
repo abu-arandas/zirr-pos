@@ -119,6 +119,8 @@ function command({ webSocketDebuggerUrl }, method, params = {}) {
   return new Promise((done, failed) => {
     const socket = new WebSocket(webSocketDebuggerUrl);
     socket.onerror = () => failed(new Error(`The app did not answer ${method}`));
+    // Nothing else says so when the app closes before it has answered.
+    socket.onclose = () => failed(new Error(`The app closed during ${method}`));
     socket.onopen = () => socket.send(JSON.stringify({ id: 1, method, params }));
     socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
