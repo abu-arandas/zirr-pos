@@ -19,11 +19,12 @@
 // certificate's subject on its own, and Azure Trusted Signing does not.
 // app-builder-lib's WindowsSignAzureManager returns null for the publisher name
 // with a TODO next to it, so on Azure it must be supplied explicitly or
-// app-update.yml ships without one — and electron/updatePolicy.cjs then refuses
-// unattended updates on a build that is, in fact, properly signed.
+// app-update.yml ships without one, and electron-updater then never looks at the
+// signature of what it downloads. (A till also checks GitHub's proof of who built
+// the file, signed or not: electron/updateProof.cjs.)
 //
 // Kept pure and dependency-free so it unit-tests off-device, like
-// updatePolicy.cjs and validation.cjs.
+// updateFlow.cjs and validation.cjs.
 
 // Azure Trusted Signing needs a service principal (read by the TrustedSigning
 // PowerShell module through Azure's EnvironmentCredential) plus the coordinates
@@ -74,8 +75,7 @@ function resolveWindowsSigning(env = {}) {
     }
     if (!publisherName) {
       // Not a nicety. Without it the build is signed but app-update.yml carries
-      // no publisherName, so updatePolicy.cjs downgrades to operator-confirmed
-      // updates and nothing explains why.
+      // no publisherName, so no till would ever check that signature.
       throw new Error(
         'WINDOWS_PUBLISHER_NAME is required with Azure Trusted Signing: unlike signtool, it ' +
           'cannot derive the publisher from the certificate, and without it electron-updater ' +
@@ -117,10 +117,8 @@ function resolveWindowsSigning(env = {}) {
   }
 
   // Unsigned. publisherName is deliberately NOT carried over even when the
-  // variable is set: app-update.yml is what updatePolicy.cjs reads to decide
-  // whether signature verification is genuinely in force, and an unsigned build
-  // claiming a publisher would re-enable unattended updates with nothing
-  // actually checking who built the installer.
+  // variable is set: electron-updater would then look for a signature that no
+  // installer has, and every till would refuse every update.
   return { mode: 'none', publisherName: null, winOverrides: {} };
 }
 

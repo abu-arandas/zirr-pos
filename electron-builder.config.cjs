@@ -45,11 +45,14 @@ module.exports = {
     icon: 'buildResources/icon.ico',
     ...signing.winOverrides,
   },
+  // Installed for the Windows user who runs the till, not for the whole computer. Windows asks for
+  // an administrator at every change to Program Files, so a till there could never update itself.
+  // buildResources/installer.nsh takes away the copy an older version left in Program Files.
   nsis: {
-    oneClick: false,
-    perMachine: true,
-    allowElevation: true,
-    allowToChangeInstallationDirectory: true,
+    oneClick: true,
+    perMachine: false,
+    packElevateHelper: false,
+    include: 'buildResources/installer.nsh',
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
     runAfterFinish: true,

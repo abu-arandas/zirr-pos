@@ -7,7 +7,7 @@ const { rateLimit } = require('express-rate-limit');
 const os = require('os');
 const net = require('net');
 const { fileURLToPath } = require('url');
-const { hasPublisherName, resolveUpdatePolicy } = require('./updatePolicy.cjs');
+const { createUpdater } = require('./updater.cjs');
 const { selectLocalIp, pickListenHost, shouldRebindMenuServer } = require('./menuServer.cjs');
 const { saveDeviceLogin, loadDeviceLogin, forgetDeviceLogin } = require('./deviceLogin.cjs');
 const {
@@ -423,6 +423,8 @@ ipcMain.handle('print-raw', async (event, payload) => {
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
 let mainWindow;
+// True once the till's own window has been opened.
+let tillOpened = false;
 
 function createWindow() {
   // Create the browser window.
@@ -482,126 +484,8 @@ function cleanupTempFiles() {
   }
 }
 
-let autoUpdater = null;
-try {
-  autoUpdater = require('electron-updater').autoUpdater;
-} catch {
-  console.log('electron-updater not available in dev mode');
-}
-
-// Reads the publisher name out of the packaged app-update.yml — the only thing
-// that makes electron-updater actually verify an update's signature.
-function updateSignatureVerified() {
-  try {
-    const ymlPath = path.join(process.resourcesPath, 'app-update.yml');
-    return hasPublisherName(fs.readFileSync(ymlPath, 'utf8'));
-  } catch {
-    return false; // unreadable/absent config => assume unverified
-  }
-}
-
-let updatePolicy = { enabled: false, installSilently: false, reason: 'not-initialized' };
-
-function setupAutoUpdater() {
-  if (!autoUpdater) return;
-
-  updatePolicy = resolveUpdatePolicy({
-    signatureVerified: updateSignatureVerified(),
-    isPackaged: app.isPackaged,
-  });
-  autoUpdater.autoDownload = updatePolicy.autoDownload;
-  autoUpdater.autoInstallOnAppQuit = updatePolicy.autoInstallOnAppQuit;
-
-  if (updatePolicy.reason === 'unverified-no-publisher-name') {
-    console.warn(
-      'AutoUpdater: no publisherName in app-update.yml, so downloaded updates ' +
-        'are NOT signature-verified. Automatic installation is disabled, which ' +
-        'is what an unsigned build gets. Sign the build to restore unattended ' +
-        'updates.',
-    );
-  }
-
-  autoUpdater.on('checking-for-update', () => {
-    console.log('AutoUpdater: Checking for updates...');
-  });
-
-  autoUpdater.on('update-available', (info) => {
-    console.log('AutoUpdater: Update available:', info?.version);
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('update-available', info);
-    }
-  });
-
-  autoUpdater.on('update-downloaded', (info) => {
-    console.log('AutoUpdater: Update downloaded:', info?.version);
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('update-downloaded', info);
-    }
-    // Only install unattended when the artifact's signature was actually
-    // checked. Without that, silently running a downloaded installer as
-    // administrator means trusting whoever served the file.
-    if (updatePolicy.installSilently) {
-      autoUpdater.quitAndInstall(false, true);
-    } else {
-      console.warn(
-        'AutoUpdater: update staged but not installed (unverified build). ' +
-          'It will be applied when an operator confirms.',
-      );
-    }
-  });
-
-  autoUpdater.on('error', (err) => {
-    console.error('AutoUpdater Error:', err?.message);
-  });
-
-  // Perform initial check on startup
-  if (app.isPackaged) {
-    autoUpdater.checkForUpdates().catch((err) => {
-      console.error('Initial update check failed:', err?.message);
-    });
-  }
-
-  // Schedule daily check every 24 hours
-  const DAILY_MS = 24 * 60 * 60 * 1000;
-  setInterval(() => {
-    if (app.isPackaged) {
-      autoUpdater.checkForUpdates().catch((err) => {
-        console.error('Daily update check failed:', err?.message);
-      });
-    }
-  }, DAILY_MS);
-}
-
-ipcMain.handle('check-for-updates', async () => {
-  if (!autoUpdater || !app.isPackaged) return { status: 'dev' };
-  try {
-    const result = await autoUpdater.checkForUpdates();
-    return {
-      status: 'ok',
-      version: result?.updateInfo?.version,
-      // So the UI can tell the operator whether an update will apply on its own
-      // or is waiting on them (see resolveUpdatePolicy).
-      policy: updatePolicy.reason,
-      installSilently: updatePolicy.installSilently,
-    };
-  } catch (err) {
-    return { status: 'error', error: err?.message };
-  }
-});
-
-// Applies an already-downloaded update on the operator's say-so. This is the
-// path for unsigned builds, where unattended installation is refused: a person
-// is choosing to trust the artifact.
-ipcMain.handle('install-update', () => {
-  if (!autoUpdater || !app.isPackaged) return false;
-  try {
-    autoUpdater.quitAndInstall(false, true);
-    return true;
-  } catch (err) {
-    console.error('install-update failed:', err?.message);
-    return false;
-  }
-});
+// Finds and installs new versions at opening (see updater.cjs).
+const updater = createUpdater({ isTillWindow });
 
 // Navigation lockdown. The renderer shows operator-supplied content (a store
 // logo URL, product image URLs, receipt text), so a stray or hostile link must
@@ -696,22 +580,32 @@ app.on('web-contents-created', (_event, contents) => {
 // Someone launched the app again (desktop shortcut, another double-click).
 // Surface the window we already have instead of starting a second terminal.
 app.on('second-instance', () => {
+  updater.focus();
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
   }
 });
 
-app.on('ready', () => {
+app.on('ready', async () => {
   cleanupTempFiles();
+  // A new version is installed here or not at all: once the window is there, somebody may be selling.
+  const installing = await updater.runAtOpening();
+  if (installing) {
+    app.quit();
+    return;
+  }
   createWindow();
-  setupAutoUpdater();
+  tillOpened = true;
+  updater.tillIsOpen();
 });
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
 app.on('window-all-closed', function () {
+  // The update window can be closed before the till's own is there, and the till still has to open.
+  if (!tillOpened) return;
   if (process.platform !== 'darwin') {
     app.quit();
   }

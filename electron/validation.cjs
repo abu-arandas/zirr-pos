@@ -14,7 +14,7 @@
 // at its own guard. All three failed silently, in packaged builds only.
 //
 // Kept dependency-free so it unit-tests off-device, exactly like
-// updatePolicy.cjs.
+// updateFlow.cjs.
 
 const MAX_MENU_DATA_BYTES = 5 * 1024 * 1024;
 const MAX_MENU_RECORDS = 5_000;

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Zirr POS</title>
+    <style>
+      :root {
+        --background: #f7f5f0;
+        --text: #18202e;
+        --muted: #5a6475;
+        --track: #dfdcd3;
+        --primary: #2b4c8c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0d121c;
+          --text: #eef2fa;
+          --muted: #a3aec2;
+          --track: #273145;
+          --primary: #8eaef0;
+        }
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        box-sizing: border-box;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        background: var(--background);
+        color: var(--text);
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        user-select: none;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      progress {
+        width: 100%;
+        height: 8px;
+        border: 0;
+        border-radius: 999px;
+        overflow: hidden;
+        appearance: none;
+        background: var(--track);
+      }
+      progress::-webkit-progress-bar {
+        background: var(--track);
+      }
+      progress::-webkit-progress-value {
+        background: var(--primary);
+      }
+      button {
+        align-self: flex-start;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--track);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p id="detail"></p>
+    <progress id="bar" max="100" hidden></progress>
+    <button id="open" type="button"></button>
+    <script>
+      const words = {
+        ar: {
+          checking: ['جارٍ البحث عن نسخة جديدة', 'سيفتح Zirr POS بعد لحظات.'],
+          downloading: ['جارٍ تنزيل نسخة جديدة', 'ستُثبَّت وحدها، ثم يفتح Zirr POS.'],
+          proving: ['جارٍ التأكد من النسخة الجديدة', 'سيفتح Zirr POS بعد قليل.'],
+          copying: ['جارٍ نسخ بيانات الجهاز احتياطياً', 'سيفتح Zirr POS بعد قليل.'],
+          installing: ['جارٍ تثبيت النسخة الجديدة', 'سيُغلق Zirr POS ثم يفتح وحده. لا تطفئ الجهاز.'],
+          open: 'افتح الآن',
+        },
+        en: {
+          checking: ['Looking for a new version', 'Zirr POS opens in a moment.'],
+          downloading: ['Downloading a new version', 'It installs by itself, then Zirr POS opens.'],
+          proving: ['Checking the new version', 'Zirr POS opens shortly.'],
+          copying: ["Copying this till's data to be safe", 'Zirr POS opens shortly.'],
+          installing: [
+            'Installing the new version',
+            'Zirr POS closes, then opens by itself. Keep the computer on.',
+          ],
+          open: 'Open now',
+        },
+      };
+      const english = new URLSearchParams(location.search).get('lang') === 'en';
+      const text = english ? words.en : words.ar;
+      document.documentElement.lang = english ? 'en' : 'ar';
+      document.documentElement.dir = english ? 'ltr' : 'rtl';
+
+      const byId = (id) => document.getElementById(id);
+      const show = ({ step, percent }) => {
+        const [title, detail] = text[step];
+        byId('title').textContent = title;
+        byId('detail').textContent = detail;
+        byId('bar').hidden = step !== 'downloading';
+        byId('bar').value = percent ?? 0;
+        // From here on the till waits for what is already under way.
+        byId('open').hidden = step !== 'checking' && step !== 'downloading';
+      };
+      byId('open').textContent = text.open;
+      byId('open').addEventListener('click', () => window.updating.openTill());
+      show({ step: 'checking' });
+      window.updating.onStep(show);
+    </script>
+  </body>
+</html>

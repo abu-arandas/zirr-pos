@@ -170,15 +170,40 @@ The till was called EA POS until November 2026. It keeps that name's app id and 
 (`%APPDATA%\EA POS`), so an update installs over the old copy and every sale, product and staff
 account carries on.
 
+It installs for the Windows user who runs the till (`%LOCALAPPDATA%\Programs`), because Windows asks
+for an administrator at every change to Program Files. Versions before 1.2.0 were in Program Files;
+the installer takes that copy away first (`buildResources/installer.nsh`), and Windows asks for an
+administrator that one time.
+
 If the build fails with `EPERM`, close any Explorer window or terminal sitting inside `release/` —
 Windows locks files while they are being viewed.
 
+#### How a till updates itself
+
+Each time it opens, before its window is there, an installed till looks at the newest release on
+GitHub, fetches it, checks who built it, copies its data aside and installs it. Nobody is asked. The
+steps and their limits are in `electron/updateFlow.cjs`.
+
+- **The till always opens.** With no internet it opens at once. A download that takes more than two
+  minutes goes on behind the open till and is installed at the next opening; "Open now" does the same
+  sooner. A version whose copy or installer fails twice is left alone
+  for a week.
+- **Never in the middle of the day.** A till reopened within four hours with a shift, bill or order
+  open, or within an hour of a sale, opens at once and updates at a later opening, after a week at the
+  latest.
+- **Its data is copied first** to `%APPDATA%\EA POS\before-update\<version>`. The newest two copies are
+  kept. To go back to one, close the till and copy its contents over the folder above.
+- **Only what this repository built.** The release workflow has GitHub write a proof of the file, the
+  repository, the workflow and the branch (`electron/updateProof.cjs`). A till refuses anything else.
+  The proof doesn't protect against somebody who can merge into `main` or use this GitHub account:
+  whoever can do that can change every till. Keep two-factor sign-in on.
+
+Tills on 1.1.1 or older don't have this, and need 1.2.0 or newer installed by hand once.
+
 #### Code signing
 
-Without a certificate the installer is unsigned, and three things follow: browsers flag the
-download, SmartScreen warns on first run, and the auto-updater will not install updates
-unattended — it stages them for an operator instead. No build setting suppresses any of that.
-Signing is the only fix.
+Without a certificate the installer is not signed for Windows: browsers flag the download, and
+SmartScreen warns when it is run by hand. Updates that a till fetches itself don't depend on it.
 
 A `.pfx` file is no longer something a public CA will issue; since June 2023 the CA/Browser
 Forum requires code-signing keys to live on certified hardware. Two paths work, and the build
@@ -210,15 +235,17 @@ what was typed (`src/lib/errorReports.ts`). Sentry also sees the till's IP addre
 
 #### Publishing a release
 
-A release is cut by bumping `version` in `package.json`; the tag is `v<version>`. A push to `main`
-that leaves the version alone — docs, a dependency bump — still builds and verifies, then
-**skips publishing with a notice** because that version is already released. It does not fail.
-A manual dispatch of the workflow is a request to publish, so on an already-released version it
-_does_ fail, rather than quietly doing nothing.
+**Publishing updates every till at its next opening.** A release is cut by bumping `version` in
+`package.json` and adding `release-notes/<version>.md`; the tag is `v<version>`. A push to `main` that
+leaves the version alone still builds and verifies, then **skips publishing with a notice**. A manual
+dispatch of the workflow is a request to publish, so on an already-released version it _does_ fail.
 
-Until a release is signed, verify a download by hand: the workflow publishes `SHA256SUMS.txt`
-beside the installer, so compare it against
-`Get-FileHash .\Zirr-POS-Setup-<version>.exe -Algorithm SHA256`.
+Before anything is published, the workflow updates an older till to the new installer on Windows and
+puts it through what can go wrong (`scripts/check_windows_update.mjs`).
+
+To stop a version that has gone wrong, open its release on GitHub and tick "Set as a pre-release":
+tills no longer see it. Tills that have it need a higher version, because a till never goes back to a
+lower one. Don't rename `build-windows.yml`: installed tills expect that name in the proof.
 
 ---
 
@@ -551,7 +578,7 @@ nothing will now tell you when one breaks — so they are listed here rather tha
 Before opening a pull request:
 
 ```bash
-npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run check:sync && npm run check:design && npm run build && npm run perf:check
+npm run lint && npm run format:check && npm run check:locales && npm run check:money && npm run check:sync && npm run check:updates && npm run check:design && npm run build && npm run perf:check
 npm run check:touch
 ```
 
@@ -631,6 +658,7 @@ screen, run it as `xvfb-run -a npm run check:touch`.
 | `check:locales`           | English and Arabic match, and no message lacks a value    |
 | `check:money`             | Sales, refunds, table bills and shifts always add up      |
 | `check:sync`              | Syncing never loses a sale or empties a till              |
+| `check:updates`           | The till always opens, and updates only to real versions  |
 | `check:design`            | Colours, corners, heights and movement are the named ones |
 | `check:touch`             | Sizes and contrast, measured on every running screen      |
 | `format` / `format:check` | Prettier                                                  |

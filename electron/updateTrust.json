@@ -1,0 +1,6 @@
+{
+  "repositoryId": "1293771887",
+  "workflow": ".github/workflows/build-windows.yml",
+  "ref": "refs/heads/main",
+  "proofUrl": "https://github.com/abu-arandas/zirr-pos/releases/download/v{version}/{file}.sigstore.json"
+}
