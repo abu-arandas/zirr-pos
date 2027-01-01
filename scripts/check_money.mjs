@@ -303,10 +303,12 @@ test('a return recorded by 1.1.0, without its line, is never paid twice', () => 
     { ...withShot, quantity: 1 },
     { ...coffee, quantity: 3 },
   ];
-  const overpaid = { ...old(2, 50, items), subtotal: 45, total: 45 };
-  const rest = app.computeRefund(overpaid, app.refundableQuantities(overpaid), 0, 0, 3);
+  const points = { customerId: 'k', pointsEarned: 45 };
+  const overpaid = { ...old(2, 50, items), ...points, subtotal: 45, total: 45 };
+  const rest = app.computeRefund(overpaid, app.refundableQuantities(overpaid), 1, 0, 3);
   assert.equal(rest.refundAmount, 0);
   assert.equal(rest.refundedAmount, 50, 'what left the drawer stays on record');
+  assert.equal(rest.pointsReversal, 0, 'the points went back with that money');
   assert.equal(rest.status, 'refunded');
 });
 

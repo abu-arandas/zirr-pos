@@ -92,8 +92,11 @@ function computePointsReversal(
   const share = (subtotal: number) =>
     tx.subtotal > 0 ? Math.round(earned * (subtotal / tx.subtotal)) : 0;
   const priorPoints = share(priorRefundedSubtotal);
-  const cumulativePoints = fullyRefunded ? earned : share(cumulativeSubtotal);
-  let pointsReversal = -(cumulativePoints - priorPoints);
+  const cumulativePoints = Math.max(
+    fullyRefunded ? earned : share(cumulativeSubtotal),
+    priorPoints,
+  );
+  let pointsReversal = priorPoints - cumulativePoints;
 
   if (fullyRefunded && tx.discountType === 'loyalty') {
     // Return only what the redeemed points were actually worth. Sales written
@@ -157,13 +160,24 @@ export function computeRefund(
   // those two sums differ in the last bit — enough, when the prorated figure
   // sits on a half unit, to round this return's "before" the other way from the
   // previous return's "after" and lose a unit between the two.
-  const priorRefundedSubtotal = subtotalOf(tx, returnedBefore, digits);
-  const cumulativeSubtotal = roundMoney(priorRefundedSubtotal + refundLineSubtotal, digits);
-  // Up to 1.1.0 a sale with two lines of one product could pay back more than the units that came back were worth.
-  // What has left the drawer already counts in full, so the rest of that sale never pays the difference again.
-  const paidBefore = Math.max(prorate(priorRefundedSubtotal), tx.refundedAmount ?? 0);
-  const paidAfter = Math.max(fullyRefunded ? tx.total : prorate(cumulativeSubtotal), paidBefore);
-  const refundAmount = roundMoney(paidAfter - paidBefore, digits);
+  const returnedSubtotal = subtotalOf(tx, returnedBefore, digits);
+  // Up to 1.1.0 a sale with two lines of one product could pay back, and take points for, more than the units that
+  // came back were worth. What was paid already counts in full, so the rest of that sale never settles it again.
+  const paid = tx.refundedAmount ?? 0;
+  const priorRefundedSubtotal =
+    tx.total > 0 && paid > prorate(returnedSubtotal)
+      ? tx.subtotal * (paid / tx.total)
+      : returnedSubtotal;
+  const cumulativeSubtotal = Math.max(
+    roundMoney(returnedSubtotal + refundLineSubtotal, digits),
+    priorRefundedSubtotal,
+  );
+  const cumulativeBefore = prorate(priorRefundedSubtotal);
+  const cumulativeAfter = Math.max(
+    fullyRefunded ? tx.total : prorate(cumulativeSubtotal),
+    cumulativeBefore,
+  );
+  const refundAmount = roundMoney(cumulativeAfter - cumulativeBefore, digits);
 
   const pointsReversal = computePointsReversal(
     tx,
@@ -177,7 +191,7 @@ export function computeRefund(
   // Persist the cumulative prorated figure. It is self-correcting: a row that
   // was missing refundedAmount, or drifted by earlier rounding, still lands on
   // exactly tx.total once every line has been returned.
-  const refundedAmount = paidAfter;
+  const refundedAmount = cumulativeAfter;
 
   return {
     refundAmount,

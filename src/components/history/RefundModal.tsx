@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { WINDOW } from '../../lib/motion';
 import { X, Lock, ChevronRight, Minus, Plus } from 'lucide-react';
@@ -53,9 +53,8 @@ export function RefundModal({
   const registerPinSuccess = usePinAttemptStore((s) => s.registerSuccess);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [selection, setSelection] = useState<RefundSelection>(() => ({
-    ...refundableQuantities(transaction),
-  }));
+  const refundable = useMemo(() => refundableQuantities(transaction), [transaction]);
+  const [selection, setSelection] = useState<RefundSelection>(() => ({ ...refundable }));
   const [overridePin, setOverridePin] = useState('');
   const [overrideError, setOverrideError] = useState('');
 
@@ -200,7 +199,7 @@ export function RefundModal({
                 const displayName = [item.productName, item.variantName, addOns]
                   .filter(Boolean)
                   .join(' — ');
-                const max = refundableQuantities(transaction)[line];
+                const max = refundable[line];
                 if (max <= 0) return null;
                 const current = selection[line] || 0;
                 return (
