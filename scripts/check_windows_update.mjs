@@ -5,6 +5,7 @@
 //   * it opens, and stays as it was, with no internet, in the middle of the day, when the download breaks off,
 //     when the installer was changed on the way, and when there is no proof of who built it;
 //   * "Open now" opens the till while a slow download goes on;
+//   * the proof is refused when it names another repository, branch or workflow;
 //   * the installer takes the place of the copy that 1.1.1 and older put in Program Files, and keeps its data.
 //
 // It makes a Windows user and installs programs, so it belongs on a machine that is thrown away. GitHub runs it
@@ -33,6 +34,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
+const { checkInstaller } = require('../electron/updateProof.cjs');
 const [installer, proof, previousInstaller] = process.argv.slice(2).map((path) => resolve(path));
 const ref = process.env.GITHUB_REF;
 const version = /Setup-(.+)\.exe$/.exec(installer)[1];
@@ -335,6 +337,23 @@ const forgetDownload = () =>
 
 mkdirSync(SHARED, { recursive: true });
 mkdirSync(PICTURES, { recursive: true });
+
+await check('The proof names this repository, this workflow and this branch, and no other', async () => {
+  const trust = { ...require('../electron/updateTrust.json'), ref };
+  const ask = (changes) =>
+    checkInstaller({
+      file: installer,
+      version,
+      proof: JSON.parse(readFileSync(proof, 'utf8')),
+      trust: { ...trust, ...changes },
+      cachePath: join(SHARED, 'sigstore'),
+    });
+  await ask({});
+  // Anybody can have a repository with a workflow of this name, and a real proof for what it builds.
+  await assert.rejects(ask({ repositoryId: '1' }), /57264\.1\.15/);
+  await assert.rejects(ask({ ref: 'refs/heads/other' }), /identity/);
+  await assert.rejects(ask({ workflow: '.github/workflows/other.yml' }), /identity/);
+});
 
 await check('The new version replaces 1.1.1 in Program Files, and keeps its data', async () => {
   const before = 'C:\\Program Files\\Zirr POS';
