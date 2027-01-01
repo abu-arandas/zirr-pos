@@ -67,7 +67,7 @@ const powershell = (script) =>
   execFileSync(
     'powershell.exe',
     ['-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference='Stop'; ${script}`],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: 5 * 60 * 1000 },
   ).trim();
 
 const installedVersion = (exe) =>
@@ -98,8 +98,10 @@ function asTill(program, args = '', { waitForIt = false } = {}) {
   powershell(
     `$password = ConvertTo-SecureString '${PASSWORD}' -AsPlainText -Force; ` +
       `$who = New-Object System.Management.Automation.PSCredential('${USER}', $password); ` +
-      `Start-Process cmd.exe -ArgumentList '/c ${script}' -Credential $who -LoadUserProfile ` +
-      `-WorkingDirectory '${SHARED}' -WindowStyle Hidden -Wait`,
+      `$process = Start-Process cmd.exe -ArgumentList '/c ${script}' -Credential $who ` +
+      `-LoadUserProfile -WorkingDirectory '${SHARED}' -WindowStyle Hidden -PassThru; ` +
+      // Not -Wait, which also waits for everything the program has started: the till itself.
+      '$process.WaitForExit()',
   );
 }
 
