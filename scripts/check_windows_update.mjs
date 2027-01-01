@@ -338,22 +338,25 @@ const forgetDownload = () =>
 mkdirSync(SHARED, { recursive: true });
 mkdirSync(PICTURES, { recursive: true });
 
-await check('The proof names this repository, this workflow and this branch, and no other', async () => {
-  const trust = { ...require('../electron/updateTrust.json'), ref };
-  const ask = (changes) =>
-    checkInstaller({
-      file: installer,
-      version,
-      proof: JSON.parse(readFileSync(proof, 'utf8')),
-      trust: { ...trust, ...changes },
-      cachePath: join(SHARED, 'sigstore'),
-    });
-  await ask({});
-  // Anybody can have a repository with a workflow of this name, and a real proof for what it builds.
-  await assert.rejects(ask({ repositoryId: '1' }), /57264\.1\.15/);
-  await assert.rejects(ask({ ref: 'refs/heads/other' }), /identity/);
-  await assert.rejects(ask({ workflow: '.github/workflows/other.yml' }), /identity/);
-});
+await check(
+  'The proof names this repository, this workflow and this branch, and no other',
+  async () => {
+    const trust = { ...require('../electron/updateTrust.json'), ref };
+    const ask = (changes) =>
+      checkInstaller({
+        file: installer,
+        version,
+        proof: JSON.parse(readFileSync(proof, 'utf8')),
+        trust: { ...trust, ...changes },
+        cachePath: join(SHARED, 'sigstore'),
+      });
+    await ask({});
+    // Anybody can have a repository with a workflow of this name, and a real proof for what it builds.
+    await assert.rejects(ask({ repositoryId: '1' }), /57264\.1\.15/);
+    await assert.rejects(ask({ ref: 'refs/heads/other' }), /identity/);
+    await assert.rejects(ask({ workflow: '.github/workflows/other.yml' }), /identity/);
+  },
+);
 
 await check('The new version replaces 1.1.1 in Program Files, and keeps its data', async () => {
   const before = 'C:\\Program Files\\Zirr POS';
