@@ -34,11 +34,20 @@ export interface PublicMenuSettings {
   digits?: number;
 }
 
-// Subset of electron-updater's UpdateInfo that the renderer actually reads.
-export interface UpdateInfo {
-  version?: string;
-  releaseName?: string | null;
-  releaseDate?: string;
+/** What the till is in the middle of: it updates at opening only when that is nothing. */
+export interface TillActivity {
+  /** A shift, a bill, a held order or a sale is open. */
+  openWork: boolean;
+  /** When the last sale was made, in milliseconds, or null before the first one. */
+  lastSaleAt: number | null;
+  language: string;
+}
+
+/** How the look for a new version went at the last opening (electron/updateFlow.cjs). */
+export interface UpdateStatus {
+  outcome: string | null;
+  /** The newer version this till has found and not installed yet. */
+  waiting: string | null;
 }
 
 /** The Supabase Auth account a till syncs as, and the project it belongs to. */
@@ -88,19 +97,9 @@ declare global {
       // these receive the message alone — see electron/preload.cjs for why the
       // event must not cross the bridge.
       onMenuServerError?: (callback: (message: string) => void) => () => void;
-      checkForUpdates?: () => Promise<{
-        status: string;
-        version?: string;
-        error?: string;
-        // Why the updater is behaving as it is — see electron/updatePolicy.cjs.
-        policy?: string;
-        // False when the build is unsigned: a downloaded update waits for an
-        // operator to apply it via installUpdate().
-        installSilently?: boolean;
-      }>;
-      installUpdate?: () => Promise<boolean>;
-      onUpdateAvailable?: (callback: (info: UpdateInfo) => void) => () => void;
-      onUpdateDownloaded?: (callback: (info: UpdateInfo) => void) => () => void;
+      reportActivity?: (activity: TillActivity) => void;
+      // Null in the browser version and in a development build, which don't update themselves.
+      getUpdateStatus?: () => Promise<UpdateStatus | null>;
     };
   }
 }

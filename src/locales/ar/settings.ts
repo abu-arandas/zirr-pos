@@ -228,4 +228,12 @@ export const settings = {
   soundEffectsHint: 'أصوات إضافة الأصناف ولوحة الأرقام ونغمة إتمام البيع وجرس المطبخ.',
   loyaltyRatePlaceholder: 'مثال: نقطة لكل 1 يُنفق',
   loyaltyValuePlaceholder: 'مثال: 0.05',
+  version: 'Zirr POS النسخة {{version}}',
+  updateAutomatic: 'يبحث الجهاز عن نسخة جديدة في كل مرة يفتح فيها، ويثبّتها وحده.',
+  updateWaiting: 'تُثبَّت النسخة {{version}} وحدها عند فتح الجهاز في المرة القادمة.',
+  updateGaveUp: 'لم تُثبَّت النسخة {{version}} بعد محاولتين. ثبّتها يدوياً.',
+  updateNotProved:
+    'لم تُثبَّت النسخة {{version}} لأن الجهاز لم يستطع التأكد ممن بناها. سيحاول مرة أخرى عند فتحه.',
+  updateNoCopy:
+    'لم تُثبَّت النسخة {{version}} لعدم وجود مساحة لنسخ بيانات الجهاز أولاً. أفرغ مساحة على القرص.',
 };

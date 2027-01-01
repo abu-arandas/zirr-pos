@@ -29,6 +29,7 @@ import {
   SupabasePanel,
   UserModal,
   UsersPanel,
+  VersionPanel,
 } from './settings/index';
 import { serialSupported, networkScanSupported } from '../lib/printing/printerDiscovery';
 import { printReceipt } from '../lib/printing/hardwarePrint';
@@ -825,6 +826,7 @@ export default function Settings() {
                   onLanguageChange={setLanguage}
                   onEmailTemplateChange={setEmailTemplate}
                 />
+                <VersionPanel t={t} />
               </div>
             )}
 

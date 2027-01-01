@@ -1,7 +1,7 @@
 // Pure helpers for the LAN QR-menu server.
 //
 // Extracted from main.cjs for the same reason validation.cjs and
-// updatePolicy.cjs were: main.cjs is only ever checked by `node --check`, which
+// updateFlow.cjs were: main.cjs is only ever checked by `node --check`, which
 // parses and nothing more. The address-selection logic below decides which
 // interface customers are told to point their phones at, and when it picks
 // wrong the menu is simply unreachable — silently, and only once packaged.

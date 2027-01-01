@@ -16,3 +16,5 @@ export { DangerZonePanel } from './DangerZonePanel';
 export type { DangerZonePanelProps } from './DangerZonePanel';
 export { UserModal } from './UserModal';
 export type { UserModalProps } from './UserModal';
+export { VersionPanel } from './VersionPanel';
+export type { VersionPanelProps } from './VersionPanel';

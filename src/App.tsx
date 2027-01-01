@@ -61,6 +61,7 @@ import NotificationCenter from './components/NotificationCenter';
 import DialogCenter from './components/DialogCenter';
 import { notify } from './lib/utils/ui';
 import { mayLeave } from './lib/unsavedWork';
+import { startTillActivity } from './lib/tillActivity';
 
 function ScreenLoader() {
   return (
@@ -272,6 +273,8 @@ export default function App() {
       settings: menuSettings,
     });
   }, [menuProducts, menuCategories, menuSettings]);
+
+  useEffect(() => startTillActivity(), []);
 
   useEffect(() => {
     if (!window.electronAPI?.onMenuServerError) return;

@@ -229,4 +229,12 @@ export const settings = {
   soundEffectsHint: 'Cart blips, keypad ticks, the checkout chime and the kitchen bell.',
   loyaltyRatePlaceholder: 'e.g. 1 point per 1 spent',
   loyaltyValuePlaceholder: 'e.g. 0.05',
+  version: 'Zirr POS version {{version}}',
+  updateAutomatic: 'Each time it opens, the till looks for a new version and installs it by itself.',
+  updateWaiting: 'Version {{version}} installs by itself the next time the till opens.',
+  updateGaveUp: 'Version {{version}} could not install itself after two tries. Install it by hand.',
+  updateNotProved:
+    'Version {{version}} was not installed, because the till could not check who built it. It tries again the next time it opens.',
+  updateNoCopy:
+    'Version {{version}} was not installed, because there was no room to copy this till\u2019s data first. Free some space on the disk.',
 };

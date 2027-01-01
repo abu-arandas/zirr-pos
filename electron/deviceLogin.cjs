@@ -10,7 +10,7 @@
 // Where there is no such key, nothing is written: a login in plain text on disk
 // would be worse than asking for it again.
 //
-// Electron's parts are passed in, so this runs off-device like updatePolicy.cjs.
+// Electron's parts are passed in, so this runs off-device like updateFlow.cjs.
 const fs = require('fs');
 
 const MAX_FIELD_LENGTH = 1_024;

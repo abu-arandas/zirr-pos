@@ -1,11 +1,23 @@
 # Builds the native Windows installer (.exe) for Zirr POS on GitHub's own
 # windows-latest runner, which has the unrestricted internet access
 # electron-builder needs to fetch the Electron runtime + NSIS/winCodeSign
-# toolchain. The finished installer is uploaded as a workflow artifact and,
-# when it is signed, published as a GitHub Release asset for direct download.
+# toolchain. The finished installer is uploaded as a workflow artifact, tried on
+# a till that updates itself to it, and published as a GitHub Release from main.
 #
-# Signing is what makes the download trusted. Two paths are supported, and
-# electron-builder.config.cjs picks between them from the environment:
+# PUBLISHING UPDATES EVERY TILL. Installed tills look at the newest release each
+# time they open and install it without asking. To stop one that has gone wrong,
+# mark its release as a pre-release: tills then no longer see it. Then publish a
+# higher version, because a till never goes back to a lower one.
+#
+# A till installs only what this workflow built on main. The `vouch` job has
+# GitHub write that down in a proof, published beside the installer, and the till
+# checks it (electron/updateProof.cjs). Renaming this file, or building releases
+# from another branch, makes every installed till refuse the next version.
+#
+# A Windows certificate is a separate matter: it is what takes away SmartScreen's
+# warning when an installer is downloaded and run by hand. Two paths are
+# supported, and electron-builder.config.cjs picks between them from the
+# environment:
 #
 #   Azure Trusted Signing  AZURE_* secrets + WINDOWS_PUBLISHER_NAME. The path
 #                          that works with a certificate bought today.
@@ -68,8 +80,9 @@ jobs:
       - name: Lint and typecheck
         run: npm run lint
 
+      # When something is off, the log shows how it should look.
       - name: Check formatting
-        run: npm run format:check
+        run: npm run format:check || { npm run format > /dev/null; git diff; exit 1; }
 
       - name: Check translations
         run: npm run check:locales
@@ -81,6 +94,10 @@ jobs:
       # Runs the app's own sync code against a pretend cloud.
       - name: Check that syncing loses nothing
         run: npm run check:sync
+
+      # Runs the update at opening with everything that can go wrong going wrong.
+      - name: Check that a till always opens
+        run: npm run check:updates
 
       - name: Check sizes and colours
         run: npm run check:design
@@ -235,22 +252,119 @@ jobs:
             release/*.blockmap
           if-no-files-found: error
 
+  # GitHub vouches for the installer: that this workflow built exactly this file,
+  # from this repository and this branch. Kept away from the build, so nothing that
+  # runs there can ask for a proof. A pull request from a fork, or from Dependabot,
+  # has no right to one.
+  vouch:
+    needs: build-windows
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Zirr-POS-Windows-Installer
+          path: release
+
+      - name: Write the proof of who built it
+        id: proof
+        uses: actions/attest@v4
+        with:
+          subject-path: release/Zirr-POS-Setup-*.exe
+
+      # The name electron/updateTrust.json tells a till to look for.
+      - name: Put the proof beside the installer
+        shell: bash
+        env:
+          BUNDLE: ${{ steps.proof.outputs.bundle-path }}
+        run: |
+          installer=$(basename release/Zirr-POS-Setup-*.exe)
+          mkdir proof
+          jq -ce . "$BUNDLE" > "proof/${installer}.sigstore.json"
+          cat "proof/${installer}.sigstore.json" | jq '.mediaType'
+
+      - name: Upload the proof
+        uses: actions/upload-artifact@v7
+        with:
+          name: Zirr-POS-Installer-Proof
+          path: proof/*.sigstore.json
+          if-no-files-found: error
+
+  # An older till updates itself to the installer above, as a Windows user without
+  # administrator rights, and is then put through everything that can go wrong.
+  # On main this is also the last look at the proof: a release that tills would
+  # refuse fails here instead of in a shop.
+  try-update:
+    needs: vouch
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build renderer (Vite)
+        run: npm run build
+
+      - name: Download installer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Zirr-POS-Windows-Installer
+          path: release
+
+      - name: Download the proof
+        uses: actions/download-artifact@v8
+        with:
+          name: Zirr-POS-Installer-Proof
+          path: release
+
+      - name: Download 1.1.1, the last version in Program Files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.1.1 --repo "$GITHUB_REPOSITORY" --pattern '*.exe' --dir previous
+
+      - name: Update a till
+        shell: bash
+        run: |
+          installer=$(ls release/Zirr-POS-Setup-*.exe)
+          node scripts/check_windows_update.mjs "$installer" "$installer.sigstore.json" previous/Zirr-POS-Setup-1.1.1.exe
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Update-Check-Pictures
+          path: release-check/
+          if-no-files-found: ignore
+
   publish-release:
     # A non-PR run on main publishes the generated installer the first time its
     # package.json version is seen; once `v<version>` exists, further pushes skip
-    # publishing without failing (see the tag check below). Signed builds are
-    # normal releases; unsigned builds are explicitly marked as pre-releases so
-    # electron-updater does not offer them to installed terminals. This keeps a
-    # push to main useful even before the repository's signing secrets exist.
+    # publishing without failing (see the tag check below). Every release is a
+    # normal one, which installed tills take at their next opening.
     #
     # The ref check is what keeps `workflow_dispatch` from turning any branch or
     # tag into a customer-visible installer. Dispatch stays enabled -- it is the
     # signal that a human wants a build published -- but only from main, so a
-    # release always corresponds to reviewed code. Without it, dispatching on a
-    # feature branch publishes a release under the same version tag, and
-    # electron-updater offers it to every installed terminal.
+    # release always corresponds to reviewed code.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build-windows, verify]
+    needs: [build-windows, verify, try-update]
     runs-on: ubuntu-latest
     # Downloads one artifact and calls `gh release create`; minutes, not tens.
     timeout-minutes: 15
@@ -261,6 +375,12 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: Zirr-POS-Windows-Installer
+          path: release
+
+      - name: Download the proof
+        uses: actions/download-artifact@v8
+        with:
+          name: Zirr-POS-Installer-Proof
           path: release
 
       # Only the hand-written notes for this version are needed, read from the
@@ -281,9 +401,9 @@ jobs:
           SIGNING_MODE: ${{ needs.build-windows.outputs.signing_mode }}
         run: |
           shopt -s nullglob
-          assets=(release/Zirr-POS-Setup-*.exe release/latest.yml release/SHA256SUMS.txt release/*.blockmap)
-          if (( ${#assets[@]} < 3 )); then
-            echo "::error::Missing installer, checksums, or Electron update metadata in release/."
+          assets=(release/Zirr-POS-Setup-*.exe release/latest.yml release/SHA256SUMS.txt release/*.blockmap release/*.sigstore.json)
+          if (( ${#assets[@]} < 5 )); then
+            echo "::error::Missing installer, proof, checksums, or Electron update metadata in release/."
             exit 1
           fi
           # Tag with the application version, not the run number: that is what
@@ -341,30 +461,15 @@ jobs:
 
           "
           fi
+          title="Zirr POS ${version}"
           if [[ "$SIGNED" == "true" ]]; then
-            title="Zirr POS ${version}"
-            prerelease=""
-            notes="${whats_new}Signed Windows installer for version ${version}, built from ${GITHUB_SHA}.
-
-          Code signing: \`${SIGNING_MODE}\`. The Authenticode signature was verified on the runner before publishing.
-
-          Includes \`latest.yml\` and the blockmap metadata electron-updater needs to discover this version, verify the download hash, and resume large downloads.
-
-          ### SHA-256
-
-          \`\`\`
-          ${checksums}
-          \`\`\`
-
-          Compare that against \`Get-FileHash .\\${installer} -Algorithm SHA256\` before running the installer."
+            publisher="Signed for Windows (\`${SIGNING_MODE}\`). The signature was verified before publishing."
           else
-            title="Zirr POS ${version} (unsigned test build)"
-            prerelease="--prerelease"
-            notes="${whats_new}**This installer is UNSIGNED.** Windows SmartScreen will warn that the publisher is unrecognised, and Chrome/Edge may block the download. It is published for internal testing only — do not distribute it to customers.
+            publisher="Windows does not know the publisher yet, so SmartScreen warns when the file is run by hand: choose \"More info\", then \"Run anyway\"."
+          fi
+          notes="${whats_new}${publisher}
 
-          Built from ${GITHUB_SHA}. Marked as a pre-release so electron-updater does not offer it to installed terminals.
-
-          Verify the download against its checksum before running it:
+          Built from ${GITHUB_SHA}. GitHub's proof of that is \`${installer}.sigstore.json\`. Installed tills check it before they update.
 
           ### SHA-256
 
@@ -372,10 +477,7 @@ jobs:
           ${checksums}
           \`\`\`
 
-          Compare that against \`Get-FileHash .\\${installer} -Algorithm SHA256\` before running the installer.
-
-          To produce a trusted installer, configure code signing: the AZURE_* secrets plus WINDOWS_PUBLISHER_NAME, or CSC_LINK and CSC_KEY_PASSWORD."
-          fi
+          To check a download by hand, compare that with \`Get-FileHash .\\${installer} -Algorithm SHA256\`."
 
           # A publish that fails must fail the job. This used to end in
           # `|| echo "::warning::..."`, which swallowed EVERY error — a network
@@ -393,7 +495,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$title" \
-            $prerelease \
+            --latest \
             --notes "$notes" 2>&1)
           status=$?
           set -e

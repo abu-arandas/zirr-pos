@@ -46,11 +46,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   scanNetworkPrinters: (opts) => ipcRenderer.invoke('scan-network-printers', opts),
   // Listen for fatal errors from the embedded QR menu server
   onMenuServerError: (callback) => subscribe('menu-server-error', callback),
-  // Auto-updater API for daily checks & installation.
-  checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
-  // Applies a downloaded update now. Needed for unsigned builds, where the main
-  // process refuses to install unattended (see electron/updatePolicy.cjs).
-  installUpdate: () => ipcRenderer.invoke('install-update'),
-  onUpdateAvailable: (callback) => subscribe('update-available', callback),
-  onUpdateDownloaded: (callback) => subscribe('update-downloaded', callback),
+  // What the till is in the middle of, so that it isn't updated in the middle of the day.
+  // { openWork, lastSaleAt, language }. See electron/updater.cjs.
+  reportActivity: (activity) => ipcRenderer.send('till-activity', activity),
+  // How the last look for a new version went: { outcome, waiting }.
+  getUpdateStatus: () => ipcRenderer.invoke('update-status'),
 });
