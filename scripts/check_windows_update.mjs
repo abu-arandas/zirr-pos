@@ -426,6 +426,15 @@ await staysAsItWas('A slow download, and somebody who cannot wait', 'downloading
     run(small, "document.getElementById('bar').value > 10"),
   );
   await picture(small, 'The update window');
+  const tooTall = await run(
+    small,
+    `Object.keys(text).filter((step) => {
+      if (step === 'open') return false;
+      show({ step, percent: 50 });
+      return document.body.scrollHeight > innerHeight || document.body.scrollWidth > innerWidth;
+    }).join()`,
+  );
+  assert.equal(tooTall, '', 'the words have to fit in the window');
   await run(small, "document.getElementById('open').click()");
 });
 forgetDownload();
