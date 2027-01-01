@@ -140,6 +140,11 @@ export interface RefundedItem {
   productId: string;
   /** Present when the returned line was a variant; absent on plain products. */
   variantId?: string;
+  /**
+   * Which line of the sale came back: its place in `items`. One product sold with and without an add-on is two lines
+   * at two prices. Missing on returns recorded up to 1.1.0, which named only the product and its variant.
+   */
+  line?: number;
   quantity: number;
 }
 

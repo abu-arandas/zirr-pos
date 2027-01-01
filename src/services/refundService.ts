@@ -1,7 +1,7 @@
 import { Customer, Product, SaleTransaction } from '../types';
 import { currencyDigits } from '../lib/money';
-import { computeRefund, RefundComputation } from '../lib/refunds';
-import { applyStockDelta, parseLineKey } from '../lib/variants';
+import { computeRefund, RefundComputation, RefundSelection } from '../lib/refunds';
+import { applyStockDelta } from '../lib/variants';
 import { useProductStore } from '../stores/productStore';
 import { useCustomerStore } from '../stores/customerStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -34,7 +34,7 @@ export interface CommittedRefund {
  */
 export function commitRefund(
   transactionId: string,
-  selection: Record<string, number>,
+  selection: RefundSelection,
   authorizedBy: string,
   loyaltyPointsRate: number,
   loyaltyPointValue?: number,
@@ -61,9 +61,9 @@ export function commitRefund(
   // sale decrement is: a return of two variants of one product would otherwise
   // have the second credit, computed from the pre-restock record, undo the first.
   const workingByProduct = new Map<string, Product>();
-  for (const [key, quantity] of Object.entries(computation.appliedItems)) {
+  for (const [line, { productId, variantId }] of transaction.items.entries()) {
+    const quantity = computation.appliedItems[line];
     if (quantity <= 0) continue;
-    const { productId, variantId } = parseLineKey(key);
     const base = workingByProduct.get(productId) ?? liveById.get(productId);
     if (!base) continue; // product deleted since the sale; nothing to restock
     // A variant deleted since the sale has nowhere to put the units back. The

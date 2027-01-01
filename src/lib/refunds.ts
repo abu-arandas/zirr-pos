@@ -1,33 +1,35 @@
 import { SaleTransaction, RefundedItem } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, roundMoney } from './money';
-import { orderItemKey, parseLineKey, refundedItemKey } from './variants';
+import { orderItemKey, refundedItemKey } from './variants';
 
 /**
- * Remaining refundable quantity per sold line (original minus already returned).
+ * Units already returned of each line of the sale, in the order of its `items`.
  *
- * Keyed by product AND variant, like everything else that treats a line as an
- * identity. A sale of two smalls and one large is three units of one product
- * and two distinct lines; keying by product alone would let a return of "two"
- * come back against whichever line the map happened to hold, restock the wrong
- * size, and — once both lines were folded into one entry — report a sale as
- * fully refunded while one of its lines had never been returned at all.
+ * A line is known by its place in the sale, not by its product. A plain latte and one with an extra shot are the same
+ * product and two lines at two prices; told apart by product and variant alone, returning either one paid back both.
  *
- * For a plain product the key IS the product id, which is why sales, refund
- * rows and held orders written before variants existed keep working unchanged.
+ * Returns recorded up to 1.1.0 carry no line. That version paid back the quantity on every line of the product and
+ * variant, so that is how such a return is read: reading it as one line would pay the others a second time.
  */
-export function refundableQuantities(tx: SaleTransaction): Record<string, number> {
-  const already: Record<string, number> = {};
-  for (const r of tx.refundedItems ?? []) {
-    const key = refundedItemKey(r);
-    already[key] = (already[key] ?? 0) + r.quantity;
-  }
-  const remaining: Record<string, number> = {};
-  for (const item of tx.items) {
-    const key = orderItemKey(item);
-    remaining[key] = Math.max(0, item.quantity - (already[key] ?? 0));
-  }
-  return remaining;
+export function returnedQuantities(tx: Pick<SaleTransaction, 'items' | 'refundedItems'>): number[] {
+  return tx.items.map((item, line) => {
+    const returned = (tx.refundedItems ?? [])
+      .filter((r) =>
+        r.line === undefined ? refundedItemKey(r) === orderItemKey(item) : r.line === line,
+      )
+      .reduce((sum, r) => sum + r.quantity, 0);
+    return Math.min(item.quantity, returned);
+  });
 }
+
+/** Units of each line of the sale that can still be returned, in the order of its `items`. */
+export function refundableQuantities(tx: SaleTransaction): number[] {
+  const returned = returnedQuantities(tx);
+  return tx.items.map((item, line) => item.quantity - returned[line]);
+}
+
+/** How many units to return of which lines: a line's place in the sale -> units. */
+export type RefundSelection = Record<number, number>;
 
 /**
  * The full effect of a refund: what to pay back now, and the cumulative
@@ -40,49 +42,25 @@ export interface RefundComputation {
   refundedAmount: number; // NEW cumulative refunded currency to persist
   fullyRefunded: boolean; // true once every line has been fully returned
   status: 'partial' | 'refunded';
-  appliedItems: Record<string, number>; // The exact clamped quantities refunded in this operation, by line key
+  appliedItems: number[]; // The exact clamped quantities refunded in this operation, line by line
 }
 
 /**
  * Clamps a requested return to what the sale can still give back: never more
- * than a line's remaining quantity, never a fraction, never negative. Returns
- * the accepted quantities and their subtotal at the original line prices.
+ * than a line's remaining quantity, never a fraction, never negative.
  */
-function clampToRefundable(
-  tx: SaleTransaction,
-  remaining: Record<string, number>,
-  selection: Record<string, number>,
-): { accepted: Record<string, number>; lineSubtotal: number } {
-  const accepted: Record<string, number> = {};
-  let lineSubtotal = 0;
-  for (const item of tx.items) {
-    const key = orderItemKey(item);
-    const want = Math.max(0, Math.floor(selection[key] ?? 0));
-    const qty = Math.min(want, remaining[key] ?? 0);
-    if (qty > 0) {
-      accepted[key] = qty;
-      lineSubtotal += item.price * qty;
-    }
-  }
-  return { accepted, lineSubtotal };
+function clampToRefundable(remaining: number[], selection: RefundSelection): number[] {
+  return remaining.map((left, line) =>
+    Math.min(left, Math.max(0, Math.floor(selection[line] ?? 0))),
+  );
 }
 
-/**
- * This return folded into everything already returned, as a line key -> total
- * quantity map. That cumulative view is what decides whether the sale is now
- * fully refunded, and what gets persisted on the transaction.
- */
-function mergeReturnedQuantities(
-  tx: SaleTransaction,
-  accepted: Record<string, number>,
-): Record<string, number> {
-  const merged: Record<string, number> = {};
-  for (const r of tx.refundedItems ?? []) {
-    const key = refundedItemKey(r);
-    merged[key] = (merged[key] ?? 0) + r.quantity;
-  }
-  for (const [key, qty] of Object.entries(accepted)) merged[key] = (merged[key] ?? 0) + qty;
-  return merged;
+/** What the given units of each line were sold for, before discount and tax. */
+function subtotalOf(tx: SaleTransaction, quantities: number[], digits: number): number {
+  return roundMoney(
+    tx.items.reduce((sum, item, line) => sum + item.price * quantities[line], 0),
+    digits,
+  );
 }
 
 /**
@@ -132,7 +110,7 @@ function computePointsReversal(
 }
 
 /**
- * Computes the effect of returning `selection` (line key -> qty) from a sale.
+ * Computes the effect of returning `selection` from a sale.
  * The refund is a proportional share of the *total* so discount and tax are
  * prorated; a full return therefore refunds exactly the total. Earned points
  * are reversed proportionally; redeemed loyalty points are returned only on a
@@ -144,29 +122,25 @@ function computePointsReversal(
  */
 export function computeRefund(
   tx: SaleTransaction,
-  selection: Record<string, number>,
+  selection: RefundSelection,
   loyaltyPointsRate: number,
   loyaltyPointValue?: number,
   digits: number = DEFAULT_CURRENCY_DIGITS,
 ): RefundComputation | null {
-  const remaining = refundableQuantities(tx);
-  const { accepted: clean, lineSubtotal: refundLineSubtotal } = clampToRefundable(
-    tx,
-    remaining,
-    selection,
-  );
+  const returnedBefore = returnedQuantities(tx);
+  const appliedItems = clampToRefundable(refundableQuantities(tx), selection);
+  const refundLineSubtotal = subtotalOf(tx, appliedItems, digits);
   if (refundLineSubtotal <= 0) return null; // nothing to refund
 
-  const merged = mergeReturnedQuantities(tx, clean);
-  const refundedItems: RefundedItem[] = Object.entries(merged).map(([key, quantity]) => {
-    const { productId, variantId } = parseLineKey(key);
-    return variantId ? { productId, variantId, quantity } : { productId, quantity };
+  // This return folded into everything already returned. That cumulative view
+  // is what gets persisted, and what decides whether the sale is fully refunded.
+  const returnedAfter = returnedBefore.map((quantity, line) => quantity + appliedItems[line]);
+  const refundedItems: RefundedItem[] = tx.items.flatMap(({ productId, variantId }, line) => {
+    const quantity = returnedAfter[line];
+    if (quantity <= 0) return [];
+    return [variantId ? { productId, variantId, line, quantity } : { productId, line, quantity }];
   });
-
-  // Fully refunded once every original line is covered.
-  const fullyRefunded = tx.items.every(
-    (item) => (merged[orderItemKey(item)] ?? 0) >= item.quantity,
-  );
+  const fullyRefunded = tx.items.every((item, line) => returnedAfter[line] >= item.quantity);
 
   // Refund currency as the delta between the prorated total for everything
   // refunded so far (this op included) and the prorated total already refunded.
@@ -183,18 +157,13 @@ export function computeRefund(
   // those two sums differ in the last bit — enough, when the prorated figure
   // sits on a half unit, to round this return's "before" the other way from the
   // previous return's "after" and lose a unit between the two.
-  const priorRefundedSubtotal = roundMoney(
-    tx.items.reduce(
-      (sum, item) =>
-        sum + item.price * (item.quantity - (remaining[orderItemKey(item)] ?? item.quantity)),
-      0,
-    ),
-    digits,
-  );
+  const priorRefundedSubtotal = subtotalOf(tx, returnedBefore, digits);
   const cumulativeSubtotal = roundMoney(priorRefundedSubtotal + refundLineSubtotal, digits);
-  const cumulativeBefore = prorate(priorRefundedSubtotal);
-  const cumulativeAfter = fullyRefunded ? tx.total : prorate(cumulativeSubtotal);
-  const refundAmount = roundMoney(cumulativeAfter - cumulativeBefore, digits);
+  // Up to 1.1.0 a sale with two lines of one product could pay back more than the units that came back were worth.
+  // What has left the drawer already counts in full, so the rest of that sale never pays the difference again.
+  const paidBefore = Math.max(prorate(priorRefundedSubtotal), tx.refundedAmount ?? 0);
+  const paidAfter = Math.max(fullyRefunded ? tx.total : prorate(cumulativeSubtotal), paidBefore);
+  const refundAmount = roundMoney(paidAfter - paidBefore, digits);
 
   const pointsReversal = computePointsReversal(
     tx,
@@ -208,7 +177,7 @@ export function computeRefund(
   // Persist the cumulative prorated figure. It is self-correcting: a row that
   // was missing refundedAmount, or drifted by earlier rounding, still lands on
   // exactly tx.total once every line has been returned.
-  const refundedAmount = cumulativeAfter;
+  const refundedAmount = paidAfter;
 
   return {
     refundAmount,
@@ -217,6 +186,6 @@ export function computeRefund(
     refundedAmount,
     fullyRefunded,
     status: fullyRefunded ? 'refunded' : 'partial',
-    appliedItems: clean,
+    appliedItems,
   };
 }

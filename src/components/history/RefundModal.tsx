@@ -5,8 +5,8 @@ import { X, Lock, ChevronRight, Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SaleTransaction, StoreSettings, UserAccount } from '../../types';
 import { authorizeOverride, authorizerLabel, overrideCandidates } from '../../lib/managerOverride';
-import { computeRefund, refundableQuantities } from '../../lib/refunds';
-import { orderItemKey } from '../../lib/variants';
+import { computeRefund, refundableQuantities, type RefundSelection } from '../../lib/refunds';
+import { formatModifierSummary } from '../../lib/modifiers';
 import { lockoutStatus, formatRemaining } from '../../lib/pinThrottle';
 import { usePinAttemptStore } from '../../stores/pinAttemptStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -26,7 +26,7 @@ export interface RefundModalProps {
   users: UserAccount[];
   onClose: () => void;
   /** Called once the refund is authorized; the caller applies it. */
-  onCommit: (selection: Record<string, number>, authorizedBy: string) => void;
+  onCommit: (selection: RefundSelection, authorizedBy: string) => void;
 }
 
 /**
@@ -53,7 +53,7 @@ export function RefundModal({
   const registerPinSuccess = usePinAttemptStore((s) => s.registerSuccess);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [selection, setSelection] = useState<Record<string, number>>(() => ({
+  const [selection, setSelection] = useState<RefundSelection>(() => ({
     ...refundableQuantities(transaction),
   }));
   const [overridePin, setOverridePin] = useState('');
@@ -194,17 +194,18 @@ export function RefundModal({
           {step === 1 && (
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground mb-3">{t('history.selectQtyHint')}</p>
-              {transaction.items.map((item, idx) => {
-                const lineId = orderItemKey(item);
-                const displayName = item.variantName
-                  ? `${item.productName} — ${item.variantName}`
-                  : item.productName;
-                const max = refundableQuantities(transaction)[lineId] || 0;
+              {transaction.items.map((item, line) => {
+                // One product can be on the sale with and without an add-on, so the add-ons are part of its name.
+                const addOns = formatModifierSummary(item.modifiers);
+                const displayName = [item.productName, item.variantName, addOns]
+                  .filter(Boolean)
+                  .join(' — ');
+                const max = refundableQuantities(transaction)[line];
                 if (max <= 0) return null;
-                const current = selection[lineId] || 0;
+                const current = selection[line] || 0;
                 return (
                   <div
-                    key={idx}
+                    key={line}
                     className="flex items-center justify-between bg-secondary/30 p-3 rounded-card border border-border"
                   >
                     <div className="flex-1 min-w-0 pe-3">
@@ -213,6 +214,9 @@ export function RefundModal({
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {item.variantName}
                         </p>
+                      )}
+                      {addOns && (
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">{addOns}</p>
                       )}
                       <p className="text-xs text-muted-foreground mt-0.5">
                         {settings.currency}
@@ -224,7 +228,7 @@ export function RefundModal({
                         onClick={() =>
                           setSelection({
                             ...selection,
-                            [lineId]: Math.max(0, current - 1),
+                            [line]: Math.max(0, current - 1),
                           })
                         }
                         aria-label={`${t('history.decreaseRefundQty')} — ${displayName}`}
@@ -239,7 +243,7 @@ export function RefundModal({
                         onClick={() =>
                           setSelection({
                             ...selection,
-                            [lineId]: Math.min(max, current + 1),
+                            [line]: Math.min(max, current + 1),
                           })
                         }
                         aria-label={`${t('history.increaseRefundQty')} — ${displayName}`}

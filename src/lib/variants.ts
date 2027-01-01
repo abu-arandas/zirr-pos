@@ -35,13 +35,13 @@ export function findVariant(
 }
 
 /**
- * The identity of a cart line, a sold line, and a returned line.
+ * What a cart line, a sold line and a returned line are made of: the product and
+ * its variant, which is what stock is counted by.
  *
- * Two lines of the same product in different sizes are different things to
- * merge, to price, to decrement and to refund, so `productId` alone stopped
- * being an identity the moment variants existed. Plain products keep their bare
- * product id as the key, which is what lets pre-variant transactions,
- * refundedItems rows and held orders keep working untouched.
+ * It does not tell two lines of one sale apart. Add-ons and price do that, so a
+ * cart line adds its modifiers to this key and a return names its line. Plain
+ * products keep their bare product id as the key, which is what lets pre-variant
+ * transactions, refundedItems rows and held orders keep working untouched.
  */
 export function lineKey(productId: string, variantId?: string | null): string {
   return variantId ? `${productId}${KEY_SEPARATOR}${variantId}` : productId;
@@ -57,12 +57,12 @@ export function parseLineKey(key: string): { productId: string; variantId?: stri
   };
 }
 
-/** The line key of a sold line. */
+/** The product and variant of a sold line. */
 export function orderItemKey(item: Pick<OrderItem, 'productId' | 'variantId'>): string {
   return lineKey(item.productId, item.variantId);
 }
 
-/** The line key of a returned line. */
+/** The product and variant of a returned line. */
 export function refundedItemKey(item: Pick<RefundedItem, 'productId' | 'variantId'>): string {
   return lineKey(item.productId, item.variantId);
 }

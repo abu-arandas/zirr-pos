@@ -2,6 +2,7 @@
 //
 //   * a sale's lines, discount, tax, payments and change always agree with its total;
 //   * returning a sale piece by piece pays back exactly what was paid, points included;
+//   * a returned unit pays back its own line, also when the sale holds the product with and without an add-on;
 //   * a table's bill is recorded at the amount the operator was shown;
 //   * the same loyalty points cannot be spent twice;
 //   * a refund comes out of the shift that paid it, and a closed shift never changes;
@@ -62,6 +63,7 @@ before(async () => {
     'lib/businessProfile',
     'lib/checkout',
     'lib/customerStats',
+    'lib/dashboardMetrics',
     'lib/denominations',
     'lib/money',
     'lib/payments',
@@ -202,9 +204,9 @@ test("an older sale's refund comes out of today's drawer", () => {
   assert.equal(closed.expected, 120);
 
   const today = openShift(50);
-  app.commitRefund(sale.id, { a: 1 }, 'Ehab', 0, 0);
-  app.commitRefund(sale.id, { a: 1 }, 'Ehab', 0, 0);
-  app.commitRefund(card.id, { a: 2 }, 'Ehab', 0, 0);
+  app.commitRefund(sale.id, { 0: 1 }, 'Ehab', 0, 0);
+  app.commitRefund(sale.id, { 0: 1 }, 'Ehab', 0, 0);
+  app.commitRefund(card.id, { 0: 2 }, 'Ehab', 0, 0);
 
   assert.deepEqual(report(yesterday), closed, 'a closed shift never changes');
   const now = report(today);
@@ -217,7 +219,7 @@ test("an older sale's refund comes out of today's drawer", () => {
 test('a refund in the same shift still nets to zero', () => {
   const shift = openShift(100);
   const sale = sell();
-  app.commitRefund(sale.id, { a: 2 }, 'Ehab', 0, 0);
+  app.commitRefund(sale.id, { 0: 2 }, 'Ehab', 0, 0);
   const now = report(shift);
   assert.equal(now.grossSales, 0);
   assert.equal(now.cashSales, 20);
@@ -236,6 +238,76 @@ test('refunds made before they were recorded stay with their sale', () => {
     transactions: [{ ...sale, status: 'partial', refundedAmount: 10 }],
   });
   assert.equal(report(shift).expected, 110);
+});
+
+const shot = {
+  groupId: 'g',
+  groupName: 'Extras',
+  optionId: 'shot',
+  optionName: 'Extra shot',
+  priceDelta: 5,
+};
+const withShot = { ...coffee, price: 15, modifiers: [shot] };
+
+test('one product sold with and without an add-on is returned line by line', () => {
+  const shift = openShift(100);
+  const stock = () => app.useProductStore.getState().products[0].stock;
+  const sale = sell({
+    cartItems: [
+      { ...coffee, quantity: 2 },
+      { ...withShot, quantity: 1 },
+    ],
+    cashPaidText: '35',
+  });
+  assert.equal(sale.total, 35);
+  assert.deepEqual(app.refundableQuantities(sale), [2, 1]);
+  assert.equal(stock(), 997);
+
+  const plain = app.commitRefund(sale.id, { 0: 1 }, 'Ehab', 0, 0);
+  assert.equal(plain.computation.refundAmount, 10, 'one plain coffee and nothing else');
+  assert.equal(plain.transaction.status, 'partial');
+  assert.deepEqual(app.refundableQuantities(plain.transaction), [1, 1]);
+  assert.equal(stock(), 998);
+  const [best] = app.topProducts([plain.transaction], 5, 3);
+  assert.deepEqual([best.quantity, best.revenue], [2, 25], 'the best sellers lose that one only');
+
+  const rest = app.commitRefund(sale.id, { 0: 1, 1: 1 }, 'Ehab', 0, 0);
+  assert.equal(rest.computation.refundAmount, 25);
+  assert.equal(rest.transaction.status, 'refunded');
+  assert.equal(stock(), 1000, 'every unit is back on the shelf');
+  assert.equal(report(shift).expected, 100);
+});
+
+test('a return recorded by 1.1.0, without its line, is never paid twice', () => {
+  const sale = sell({
+    cartItems: [
+      { ...coffee, quantity: 2 },
+      { ...withShot, quantity: 1 },
+    ],
+    cashPaidText: '35',
+  });
+  const old = (quantity, refundedAmount, items = sale.items) => ({
+    ...sale,
+    items,
+    status: 'partial',
+    refundedItems: [{ productId: 'a', quantity }],
+    refundedAmount,
+  });
+  // It paid one unit of both lines for "one coffee": 10 and 15.
+  const left = app.refundableQuantities(old(1, 25));
+  assert.deepEqual(left, [1, 0]);
+  assert.equal(app.computeRefund(old(1, 25), left, 0, 0, 3).refundAmount, 10);
+
+  // With the add-on first it could pay back more than the sale: two of each for one with the shot and three plain.
+  const items = [
+    { ...withShot, quantity: 1 },
+    { ...coffee, quantity: 3 },
+  ];
+  const overpaid = { ...old(2, 50, items), subtotal: 45, total: 45 };
+  const rest = app.computeRefund(overpaid, app.refundableQuantities(overpaid), 0, 0, 3);
+  assert.equal(rest.refundAmount, 0);
+  assert.equal(rest.refundedAmount, 50, 'what left the drawer stays on record');
+  assert.equal(rest.status, 'refunded');
 });
 
 test('random sales, payments and returns always add up', () => {
@@ -257,9 +329,11 @@ test('random sales, payments and returns always add up', () => {
       assert.ok(Math.abs(a - b) < unit * 0.4, `${what}: ${a} is not ${b} (run ${run})`);
     const discountType = pick(['none', 'percentage', 'fixed', 'loyalty']);
     const request = checkout({
+      // The fourth and fifth lines are the first two products again, with an add-on and at their own price.
       cartItems: Array.from({ length: int(1, 5) }, (_, i) => ({
-        productId: `p${i}`,
-        productName: `P${i}`,
+        productId: `p${i % 3}`,
+        productName: `P${i % 3}`,
+        modifiers: i < 3 ? undefined : [shot],
         price: int(1, 60 / unit) * unit,
         cost: 0,
         quantity: int(1, 6),
@@ -306,15 +380,22 @@ test('random sales, payments and returns always add up', () => {
     for (;;) {
       const left = Object.entries(app.refundableQuantities(current)).filter(([, q]) => q > 0);
       if (left.length === 0) break;
-      const [key, quantity] = pick(left);
+      const [line, quantity] = pick(left);
+      const units = int(1, quantity);
       const refund = app.computeRefund(
         current,
-        { [key]: int(1, quantity) },
+        { [line]: units },
         settings.loyaltyPointsRate,
         settings.loyaltyPointValue,
         digits,
       );
       assert.ok(refund && refund.refundAmount >= 0, `refund (run ${run})`);
+      // Each piece is worth its own line's share, give or take the rounding before it and after it.
+      const share = (sale.total * sale.items[line].price * units) / sale.subtotal;
+      assert.ok(
+        Math.abs(refund.refundAmount - share) < unit * 1.1,
+        `a return of ${share} paid back ${refund.refundAmount} (run ${run})`,
+      );
       paidBack += refund.refundAmount;
       points += refund.pointsReversal;
       current = {
