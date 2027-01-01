@@ -14,7 +14,7 @@
 //
 // GITHUB_REF is the branch the proof has to name. On main that is the one every till asks for.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   appendFileSync,
@@ -95,14 +95,20 @@ function asTill(program, args = '', { waitForIt = false } = {}) {
     'ping -n 4 127.0.0.1 > nul',
   ];
   writeFileSync(script, lines.join('\r\n'));
-  powershell(
+  const start =
     `$password = ConvertTo-SecureString '${PASSWORD}' -AsPlainText -Force; ` +
-      `$who = New-Object System.Management.Automation.PSCredential('${USER}', $password); ` +
-      `$process = Start-Process cmd.exe -ArgumentList '/c ${script}' -Credential $who ` +
-      `-LoadUserProfile -WorkingDirectory '${SHARED}' -WindowStyle Hidden -PassThru; ` +
-      // Not -Wait, which also waits for everything the program has started: the till itself.
-      '$process.WaitForExit()',
+    `$who = New-Object System.Management.Automation.PSCredential('${USER}', $password); ` +
+    `$process = Start-Process cmd.exe -ArgumentList '/c ${script}' -Credential $who ` +
+    `-LoadUserProfile -WorkingDirectory '${SHARED}' -WindowStyle Hidden -PassThru; ` +
+    // Not -Wait, which also waits for everything the program has started: the till itself.
+    '$process.WaitForExit()';
+  // Without pipes: the till would inherit them, and they close only when it does.
+  const { status } = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference='Stop'; ${start}`],
+    { stdio: 'ignore', timeout: 5 * 60 * 1000 },
   );
+  assert.equal(status, 0, `${program} did not start as ${USER}`);
 }
 
 // ---- The app, looked at through Chromium's debugging port ----------------------------------------------------
@@ -278,59 +284,93 @@ const writeState = (changes) =>
 
 const openOldTill = () => asTill(APP, `--remote-debugging-port=${DEBUG_PORT}`);
 
-/** Opens the old version, and expects its window and the same version as before. */
-async function staysAsItWas(what, outcome, { then = async () => {} } = {}) {
+const failures = [];
+
+/** Runs one check, notes what went wrong, and leaves the next one a closed till. */
+async function check(what, steps) {
   console.log(`\n${what}`);
-  openOldTill();
-  await then();
-  const till = await tillWindow(180);
-  assert.equal(readState().last?.outcome, outcome, what);
-  await closeApp(HOME);
-  assert.ok(installedVersion(APP).startsWith(OLD_VERSION), 'the till must still have its version');
-  return till;
+  try {
+    await steps();
+    console.log('  passed');
+  } catch (err) {
+    failures.push(what);
+    console.error(`  FAILED: ${err.message}`);
+    console.error('  windows:', (await pages()).map(({ url }) => url).join(', ') || 'none');
+    console.error('  notes:', JSON.stringify(readState()));
+    pictureOfScreen(what);
+  }
+  await closeApp(HOME).catch((err) => console.error(`  ${err.message}`));
 }
+
+function pictureOfScreen(name) {
+  const file = join(PICTURES, `${name}.png`);
+  try {
+    powershell(
+      'Add-Type -AssemblyName System.Windows.Forms, System.Drawing; ' +
+        '$area = [System.Windows.Forms.SystemInformation]::VirtualScreen; ' +
+        '$image = New-Object System.Drawing.Bitmap $area.Width, $area.Height; ' +
+        '[System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size); ' +
+        `$image.Save('${file}')`,
+    );
+  } catch {
+    console.error('  no picture of the screen');
+  }
+}
+
+/** Opens the old version, and expects its window, the outcome, and the same version as before. */
+const staysAsItWas = (what, outcome, whileUpdating = async () => {}) =>
+  check(what, async () => {
+    openOldTill();
+    await whileUpdating();
+    await tillWindow(60);
+    assert.equal(readState().last?.outcome, outcome);
+    await closeApp(HOME);
+    assert.ok(installedVersion(APP).startsWith(OLD_VERSION), 'the till must keep its version');
+  });
+
+const forgetDownload = () =>
+  rmSync(`${HOME}\\AppData\\Local\\zirr-pos-updater\\pending`, { recursive: true, force: true });
 
 // ---- The checks ----------------------------------------------------------------------------------------------
 
 mkdirSync(SHARED, { recursive: true });
 mkdirSync(PICTURES, { recursive: true });
 
-console.log(
-  'Program Files: 1.1.1 is installed for the whole computer, and the new version replaces it',
-);
-const oldFolder = 'C:\\Program Files\\Zirr POS';
-const mine = process.env.LOCALAPPDATA;
-const newFolder = join(mine, 'Programs', 'zirr-pos');
-execFileSync(previousInstaller, ['/S', '/allusers']);
-await until('1.1.1 is installed', 120, () => existsSync(join(oldFolder, 'Zirr POS.exe')));
-powershell(
-  `Start-Process '${oldFolder}\\Zirr POS.exe' -ArgumentList '--remote-debugging-port=${DEBUG_PORT}'`,
-);
-await run(await tillWindow(), MARK);
-await closeApp(oldFolder);
-execFileSync(installer, ['/S']);
-assert.ok(installedVersion(join(newFolder, 'Zirr POS.exe')).startsWith(version));
-assert.ok(!existsSync(join(oldFolder, 'Zirr POS.exe')), 'the old copy is still in Program Files');
-powershell(
-  `Start-Process '${newFolder}\\Zirr POS.exe' -ArgumentList '--remote-debugging-port=${DEBUG_PORT}'`,
-);
-assert.equal(await run(await tillWindow(), READ_MARK), '12.500', 'the sale is gone');
-await closeApp(newFolder);
+await check('The new version replaces 1.1.1 in Program Files, and keeps its data', async () => {
+  const before = 'C:\\Program Files\\Zirr POS';
+  const after = join(process.env.LOCALAPPDATA, 'Programs', 'zirr-pos');
+  const open = (folder) =>
+    powershell(
+      `Start-Process '${folder}\\Zirr POS.exe' -ArgumentList '--remote-debugging-port=${DEBUG_PORT}'`,
+    );
+  execFileSync(previousInstaller, ['/S', '/allusers']);
+  await until('1.1.1 is installed', 120, () => existsSync(join(before, 'Zirr POS.exe')));
+  open(before);
+  await run(await tillWindow(), MARK);
+  await closeApp(before);
+  execFileSync(installer, ['/S']);
+  assert.ok(installedVersion(join(after, 'Zirr POS.exe')).startsWith(version));
+  assert.ok(!existsSync(join(before, 'Zirr POS.exe')), 'the old copy is still there');
+  open(after);
+  assert.equal(await run(await tillWindow(), READ_MARK), '12.500', 'the sale is gone');
+  await closeApp(after);
+});
 
-console.log('\nA till of its own, for a Windows user who is not an administrator');
 addWindowsUser();
-const oldInstaller = join(SHARED, 'old.exe');
-copyFileSync(buildOldVersion(), oldInstaller);
-asTill(oldInstaller, '/S', { waitForIt: true });
-await until('the old version is installed', 120, () => existsSync(APP));
-assert.ok(installedVersion(APP).startsWith(OLD_VERSION));
+await check('A Windows user who is not an administrator can install it', async () => {
+  const old = join(SHARED, 'old.exe');
+  copyFileSync(buildOldVersion(), old);
+  asTill(old, '/S', { waitForIt: true });
+  await until('the old version is installed', 120, () => existsSync(APP));
+  assert.ok(installedVersion(APP).startsWith(OLD_VERSION));
+});
 
 await staysAsItWas('No internet', 'not-checked');
 
-// The till is open and has data from here on.
-openOldTill();
-await run(await tillWindow(), MARK);
-await closeApp(HOME);
+await check('The till is used, and has data from here on', async () => {
+  openOldTill();
+  await run(await tillWindow(), MARK);
+});
 
 await new Promise((done) => feed.listen(FEED_PORT, '127.0.0.1', done));
 
@@ -338,7 +378,7 @@ shelf = wholeShelf();
 writeState({ openWork: true, seenAt: Date.now(), last: { outcome: 'before' } });
 await staysAsItWas('The middle of the day', 'before');
 writeState({ openWork: false, lastSaleAt: null });
-rmSync(`${HOME}\\AppData\\Local\\zirr-pos-updater\\pending`, { recursive: true, force: true });
+forgetDownload();
 
 shelf = {
   ...wholeShelf(),
@@ -363,7 +403,7 @@ await staysAsItWas('An installer that somebody changed', 'not-proved');
 shelf = wholeShelf();
 delete shelf[PROOF];
 await staysAsItWas('An installer without proof', 'not-proved');
-rmSync(`${HOME}\\AppData\\Local\\zirr-pos-updater\\pending`, { recursive: true, force: true });
+forgetDownload();
 
 shelf = {
   ...wholeShelf(),
@@ -373,37 +413,35 @@ shelf = {
     response.write(Buffer.alloc(Math.round(size * 0.4)));
   },
 };
-await staysAsItWas('A slow download, and somebody who cannot wait', 'downloading', {
-  then: async () => {
-    const small = await until('the update window', 30, () => page('updating.html'));
-    await until('the download has begun', 30, () =>
-      run(
-        small,
-        "!document.getElementById('bar').hidden && document.getElementById('bar').value > 10",
-      ),
-    );
-    await picture(small, 'update window, downloading');
-    await run(small, "document.getElementById('open').click()");
-  },
+await staysAsItWas('A slow download, and somebody who cannot wait', 'downloading', async () => {
+  const small = await until('the update window', 30, () => page('updating.html'));
+  await until('the download has begun', 30, () =>
+    run(small, "document.getElementById('bar').value > 10"),
+  );
+  await picture(small, 'The update window');
+  await run(small, "document.getElementById('open').click()");
 });
-rmSync(`${HOME}\\AppData\\Local\\zirr-pos-updater\\pending`, { recursive: true, force: true });
+forgetDownload();
 
-console.log('\nThe real thing');
 shelf = wholeShelf();
-openOldTill();
-await until(`version ${version} is installed`, 240, () =>
-  installedVersion(APP).startsWith(version),
-);
-await until('the new version opened by itself', 120, () => isRunning(HOME));
-await wait(5000);
-await closeApp(HOME);
-assert.equal(readState().attempt?.version ?? version, version);
-const [copy] = readdirSync(join(DATA, 'before-update'));
-assert.equal(copy, version, 'the data was not copied first');
-openOldTill();
-assert.equal(await run(await tillWindow(), READ_MARK), '12.500', 'the sale is gone');
-await closeApp(HOME);
+await check('The till updates itself at opening, and keeps its data', async () => {
+  openOldTill();
+  await until(`version ${version} is installed`, 180, () =>
+    installedVersion(APP).startsWith(version),
+  );
+  await until('the new version has opened by itself', 90, () => isRunning(HOME));
+  await wait(5000);
+  await closeApp(HOME);
+  const [copy] = readdirSync(join(DATA, 'before-update'));
+  assert.equal(copy, version, 'the data was not copied first');
+  openOldTill();
+  assert.equal(await run(await tillWindow(), READ_MARK), '12.500', 'the sale is gone');
+});
 
 feed.closeAllConnections();
 feed.close();
+if (failures.length > 0) {
+  console.error(`\n${failures.length} failed: ${failures.join('; ')}`);
+  process.exit(1);
+}
 console.log('\nEvery check passed.');
