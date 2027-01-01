@@ -186,7 +186,8 @@ steps and their limits are in `electron/updateFlow.cjs`.
 
 - **The till always opens.** With no internet it opens at once. A download that takes more than two
   minutes goes on behind the open till and is installed at the next opening; "Open now" does the same
-  sooner. A version that fails twice is left alone for a week.
+  sooner. A version whose copy or installer fails twice is left alone
+  for a week.
 - **Never in the middle of the day.** A till reopened within four hours with a shift, bill or order
   open, or within an hour of a sale, opens at once and updates at a later opening, after a week at the
   latest.

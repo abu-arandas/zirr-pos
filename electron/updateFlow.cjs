@@ -132,17 +132,24 @@ async function updateAtOpening({
     return open('not-proved', version);
   }
 
+  // A try begins here. What fails before is mostly the line, which may be back at the next opening.
+  // Written first: an installer that fails may never give the app the chance to write it after.
+  save({ attempt: { version, count: rested ? 1 : tried.count + 1, at: now() } });
+  const copying = new AbortController();
   try {
     show({ step: 'copying' });
-    if ((await within(backUp(version), limits.backup)) === LATE) return open('no-copy', version);
+    const copied = await within(backUp(version, copying.signal), limits.backup);
+    if (copied === LATE) {
+      // The till is about to write to what is being copied.
+      copying.abort();
+      return open('no-copy', version);
+    }
   } catch (err) {
     console.error('Update: could not copy the data aside:', err?.message);
     return open('no-copy', version);
   }
 
   show({ step: 'installing' });
-  // Written first: an installer that fails may never give the app the chance to write it after.
-  save({ attempt: { version, count: rested ? 1 : tried.count + 1, at: now() } });
   try {
     await install(file);
   } catch (err) {

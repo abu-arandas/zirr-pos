@@ -141,7 +141,7 @@ function createUpdater({ isTillWindow }) {
         check,
         download,
         prove,
-        backUp: (version) => backUp(folder, version),
+        backUp: (version, signal) => backUp(folder, version, signal),
         install,
         loadState: load,
         saveState: save,

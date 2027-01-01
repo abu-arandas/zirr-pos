@@ -90,6 +90,20 @@ for (const [what, changes, outcome] of [
   });
 }
 
+test('a copy that takes too long is stopped before the till opens, and counts as a try', async () => {
+  let signal;
+  const till = await openTill({
+    backUp: (_version, given) => {
+      signal = given;
+      return never();
+    },
+  });
+  assert.equal(signal.aborted, true);
+  assert.equal(till.state.attempt.count, 1);
+  const line = await openTill({ download: fails('reset') });
+  assert.equal(line.state.attempt, undefined, 'a bad line is not held against the version');
+});
+
 test('the till opens as soon as somebody presses Open now', async () => {
   const limits = { check: HOUR, download: HOUR, proof: HOUR, backup: HOUR };
   const skip = new Promise((resolve) => setTimeout(resolve, 20));
@@ -191,6 +205,10 @@ test("the shop's data is copied whole, without the caches, and two copies are ke
   assert.ok(!existsSync(copy('1.2.3', 'Cache')));
   assert.ok(existsSync(copy('1.2.2')));
   assert.ok(!existsSync(copy('1.2.1')));
+
+  await assert.rejects(files.backUp(folder, '1.2.4', AbortSignal.abort()));
+  assert.ok(!existsSync(copy('1.2.4')), 'half a copy must not look like a whole one');
+  assert.ok(existsSync(copy('1.2.2')), 'nor take the place of one');
 });
 
 test("the till's notes survive a damaged file", (t) => {

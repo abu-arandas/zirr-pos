@@ -7,6 +7,7 @@ const path = require('node:path');
 const STATE_FILE = 'update-state.json';
 const COPIES = 'before-update';
 const COPIES_KEPT = 2;
+const UNFINISHED = 'unfinished';
 
 // Everything that is the shop's: sales, products, staff, settings, and the cloud login with the
 // key Windows encrypted it with. The rest of the folder is Chromium's caches, which it refills.
@@ -36,24 +37,31 @@ function saveState(folder, state) {
   }
 }
 
-/** Copies the shop's data into `before-update/<version>`, and keeps the newest two copies. */
-async function backUp(folder, version) {
+/**
+ * Copies the shop's data into `before-update/<version>`, and keeps the newest two copies. A copy
+ * gets its name once it is whole: one that `signal` stops, or a power cut, never looks like one.
+ */
+async function backUp(folder, version, signal) {
   const { bavail, bsize } = await fs.promises.statfs(folder);
   if (bavail * bsize < ROOM_NEEDED) throw new Error('not enough room on the disk');
 
   const copies = path.join(folder, COPIES);
   const target = path.join(copies, version);
-  await fs.promises.rm(target, { recursive: true, force: true });
-  await fs.promises.mkdir(target, { recursive: true });
+  const unfinished = path.join(copies, UNFINISHED);
+  await fs.promises.rm(unfinished, { recursive: true, force: true });
+  await fs.promises.mkdir(unfinished, { recursive: true });
   for (const name of SHOP_DATA) {
     const source = path.join(folder, name);
     if (!fs.existsSync(source)) continue;
-    await fs.promises.cp(source, path.join(target, name), {
+    await fs.promises.cp(source, path.join(unfinished, name), {
       recursive: true,
       // A database's LOCK is empty, and Windows refuses to read one that is in use.
-      filter: (entry) => path.basename(entry) !== 'LOCK',
+      filter: (entry) => !signal?.aborted && path.basename(entry) !== 'LOCK',
     });
   }
+  signal?.throwIfAborted();
+  await fs.promises.rm(target, { recursive: true, force: true });
+  await fs.promises.rename(unfinished, target);
 
   const kept = (await fs.promises.readdir(copies, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
