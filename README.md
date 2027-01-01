@@ -572,8 +572,9 @@ emoji.
 ### Money
 
 `npm run check:money` runs the app's own sale, refund, table-bill and shift code: random sales
-returned piece by piece, points spent twice, a refund made in a later shift, a table's order on its way to the
-bill and the kitchen, sale numbers and a counted drawer. It needs nothing installed beyond the project.
+returned piece by piece, one product returned with and without its add-on, points spent twice, a refund made in a
+later shift, a table's order on its way to the bill and the kitchen, sale numbers and a counted
+drawer. It needs nothing installed beyond the project.
 
 ### Syncing
 

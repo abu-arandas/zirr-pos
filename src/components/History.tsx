@@ -11,6 +11,7 @@ import { commitRefund } from '../services';
 import { printTransactions } from '../lib/printing/print';
 import { printReceipt } from '../lib/printing/hardwarePrint';
 import { printFailureMessage } from '../lib/printing/outcomeMessage';
+import type { RefundSelection } from '../lib/refunds';
 import { notify } from '../lib/utils/ui';
 import { localDateKey } from '../lib/utils/dates';
 import { toCsv, downloadCsv, transactionsToCsvRows } from '../lib/csv';
@@ -79,7 +80,7 @@ export default function History({ onStartSale }: HistoryProps) {
   // live in commitRefund. It re-reads the transaction from the store first, so
   // a modal left open while another terminal's refund arrives cannot refund
   // against pre-refund quantities.
-  const handleCommitRefund = (selection: Record<string, number>, authorizedBy: string) => {
+  const handleCommitRefund = (selection: RefundSelection, authorizedBy: string) => {
     if (!refundModalTx) return;
     commitRefund(
       refundModalTx.id,

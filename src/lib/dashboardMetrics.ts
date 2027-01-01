@@ -13,6 +13,7 @@
 import { Category, Product, PurchaseOrder, SaleTransaction } from '../types';
 import { DEFAULT_CURRENCY_DIGITS, roundMoney } from './money';
 import { tenderBreakdown } from './payments';
+import { returnedQuantities } from './refunds';
 
 // Every aggregate below takes the store currency's `digits` (lib/money.ts), so a
 // dinar store's dashboard rounds to fils like its till does. Defaulting to two
@@ -176,10 +177,9 @@ export interface ProductSales {
 /**
  * Best sellers by net units sold.
  *
- * Returned units are subtracted, so a line that was rung up and then handed
- * back does not keep a product at the top of the chart. A product returned more
- * often than it sold can therefore go negative, and is left that way rather than
- * clamped — a negative best-seller is a real signal about that product.
+ * Returned units are subtracted from the line they came back on, so a line that
+ * was rung up and then handed back does not keep a product at the top of the
+ * chart, and a return of one size or add-on leaves the others sold.
  */
 export function topProducts(
   transactions: SaleTransaction[],
@@ -189,18 +189,15 @@ export function topProducts(
   const byProduct = new Map<string, ProductSales>();
 
   for (const tx of transactions) {
-    const refunded: Record<string, number> = {};
-    for (const item of tx.refundedItems ?? []) {
-      refunded[item.productId] = (refunded[item.productId] ?? 0) + item.quantity;
-    }
-    for (const item of tx.items) {
+    const returned = returnedQuantities(tx);
+    for (const [line, item] of tx.items.entries()) {
       const entry = byProduct.get(item.productId) ?? {
         productId: item.productId,
         name: item.productName,
         quantity: 0,
         revenue: 0,
       };
-      const netQuantity = item.quantity - (refunded[item.productId] ?? 0);
+      const netQuantity = item.quantity - returned[line];
       entry.quantity += netQuantity;
       entry.revenue += item.price * netQuantity;
       byProduct.set(item.productId, entry);
