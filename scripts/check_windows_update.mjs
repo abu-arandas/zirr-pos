@@ -72,8 +72,12 @@ const powershell = (script) =>
     { encoding: 'utf8', timeout: 5 * 60 * 1000 },
   ).trim();
 
+/** The version of a program, or none: while an installer replaces it, the file is gone for a moment. */
 const installedVersion = (exe) =>
-  existsSync(exe) ? powershell(`(Get-Item '${exe}').VersionInfo.ProductVersion`) : 'none';
+  powershell(
+    `$file = Get-Item '${exe}' -ErrorAction SilentlyContinue; ` +
+      "if ($file) { $file.VersionInfo.ProductVersion } else { 'none' }",
+  );
 
 const isRunning = (folder) =>
   powershell(
