@@ -410,7 +410,14 @@ shelf = {
   [INSTALLER]: (_request, response) => {
     const size = statSync(installer).size;
     response.writeHead(200, { 'content-length': size });
-    response.write(Buffer.alloc(Math.round(size * 0.4)));
+    // A little at a time, up to half, and then nothing more.
+    const piece = Buffer.alloc(Math.round(size / 50));
+    let pieces = 0;
+    const timer = setInterval(() => {
+      if (pieces++ < 25) response.write(piece);
+      else clearInterval(timer);
+    }, 200);
+    response.on('close', () => clearInterval(timer));
   },
 };
 await staysAsItWas('A slow download, and somebody who cannot wait', 'downloading', async () => {
