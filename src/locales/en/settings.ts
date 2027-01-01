@@ -230,7 +230,8 @@ export const settings = {
   loyaltyRatePlaceholder: 'e.g. 1 point per 1 spent',
   loyaltyValuePlaceholder: 'e.g. 0.05',
   version: 'Zirr POS version {{version}}',
-  updateAutomatic: 'Each time it opens, the till looks for a new version and installs it by itself.',
+  updateAutomatic:
+    'Each time it opens, the till looks for a new version and installs it by itself.',
   updateWaiting: 'Version {{version}} installs by itself the next time the till opens.',
   updateGaveUp: 'Version {{version}} could not install itself after two tries. Install it by hand.',
   updateNotProved:

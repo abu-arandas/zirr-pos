@@ -90,7 +90,9 @@ function asTill(program, args = '', { waitForIt = false } = {}) {
     `set TEMP=${local}\\Temp`,
     `set TMP=${local}\\Temp`,
     `set USERNAME=${USER}`,
-    program ? `start "" ${waitForIt ? '/wait ' : ''}"${program}" ${args}` : 'exit',
+    program ? `start "" ${waitForIt ? '/wait ' : ''}"${program}" ${args}` : '',
+    // Start-Process fails when the program it has just started is already over.
+    'ping -n 4 127.0.0.1 > nul',
   ];
   writeFileSync(script, lines.join('\r\n'));
   powershell(
@@ -231,7 +233,11 @@ function buildOldVersion() {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(join(folder, 'trust'), { recursive: true });
   const url = `http://127.0.0.1:${FEED_PORT}`;
-  const trust = { ...require('../electron/updateTrust.json'), ref, proofUrl: `${url}/{file}.sigstore.json` };
+  const trust = {
+    ...require('../electron/updateTrust.json'),
+    ref,
+    proofUrl: `${url}/{file}.sigstore.json`,
+  };
   writeFileSync(join(folder, 'trust', 'updateTrust.json'), JSON.stringify(trust));
   const config = {
     ...require('../electron-builder.config.cjs'),
@@ -287,7 +293,9 @@ async function staysAsItWas(what, outcome, { then = async () => {} } = {}) {
 mkdirSync(SHARED, { recursive: true });
 mkdirSync(PICTURES, { recursive: true });
 
-console.log('Program Files: 1.1.1 is installed for the whole computer, and the new version replaces it');
+console.log(
+  'Program Files: 1.1.1 is installed for the whole computer, and the new version replaces it',
+);
 const oldFolder = 'C:\\Program Files\\Zirr POS';
 const mine = process.env.LOCALAPPDATA;
 const newFolder = join(mine, 'Programs', 'zirr-pos');
@@ -367,7 +375,10 @@ await staysAsItWas('A slow download, and somebody who cannot wait', 'downloading
   then: async () => {
     const small = await until('the update window', 30, () => page('updating.html'));
     await until('the download has begun', 30, () =>
-      run(small, "!document.getElementById('bar').hidden && document.getElementById('bar').value > 10"),
+      run(
+        small,
+        "!document.getElementById('bar').hidden && document.getElementById('bar').value > 10",
+      ),
     );
     await picture(small, 'update window, downloading');
     await run(small, "document.getElementById('open').click()");
